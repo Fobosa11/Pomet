@@ -16,6 +16,18 @@ func advance_day(count: int = 1) -> void:
 			DogService.tick_day(dog, GameState.day)
 			EventBus.dog_changed.emit(dog.id)
 		GameState.process_births()
+		if not GameState.alive_dogs().is_empty():
+			var feeding_cost := int(Database.balance_value("costs.food_per_dog_day", 40))
+			if GameState.food_days > 0:
+				GameState.food_days -= 1
+			elif GameState.can_afford(feeding_cost):
+				GameState.add_money(-feeding_cost)
+				GameState.food_days = 0
+			else:
+				for dog in GameState.alive_dogs():
+					dog.health = clampf(dog.health - 2.0, 0.0, 100.0)
+					dog.mood = clampf(dog.mood - 3.0, 0.0, 100.0)
+		GameState.process_daily_events()
 		EventBus.day_advanced.emit(GameState.day)
 		advanced.emit(GameState.day)
 	_advancing = false

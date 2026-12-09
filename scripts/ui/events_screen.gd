@@ -1,0 +1,64 @@
+extends ScreenBase
+
+
+func _build() -> void:
+	add_paper_background()
+	add_top_bar(UIStrings.t("HUB_EVENTS", "События"))
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_top = 170
+	scroll.offset_bottom = -32
+	scroll.offset_left = 32
+	scroll.offset_right = -32
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var col := UIKit.vbox(12)
+	scroll.add_child(col)
+	col.add_child(UIKit.heading(Calendar.season_name(GameState.day), 38))
+	col.add_child(_calendar())
+	col.add_child(_today())
+	col.add_child(_letters())
+
+
+func _calendar() -> PanelContainer:
+	var panel := UIKit.card_panel(14)
+	var col := UIKit.vbox(10)
+	panel.add_child(col)
+	col.add_child(UIKit.icon_text(&"week", UIStrings.t("EVENT_CALENDAR", "Календарь сезона"), 34))
+	var grid := GridContainer.new()
+	grid.columns = 7
+	for i in range(28):
+		var day_number := i + 1
+		var lbl := UIKit.label("%d" % day_number, 20, PometTheme.INK if day_number == Calendar.day_of_season(GameState.day) else PometTheme.INK_SOFT)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.custom_minimum_size = Vector2(0, 58)
+		grid.add_child(lbl)
+	col.add_child(grid)
+	return panel
+
+
+func _today() -> PanelContainer:
+	var panel := UIKit.card_panel(12)
+	var col := UIKit.vbox(8)
+	panel.add_child(col)
+	col.add_child(UIKit.icon_text(&"letter", UIStrings.t("EVENT_TODAY", "Сегодня"), 32))
+	if GameState.pending_events.is_empty():
+		col.add_child(UIKit.label(UIStrings.t("EVENT_NONE", "Спокойный день"), 28))
+	else:
+		for ev in GameState.pending_events:
+			col.add_child(UIKit.label(String(ev.get("title", "")), 28))
+			col.add_child(UIKit.label(String(ev.get("body", "")), 24, PometTheme.INK_SOFT))
+	return panel
+
+
+func _letters() -> PanelContainer:
+	var panel := UIKit.card_panel(12)
+	var col := UIKit.vbox(8)
+	panel.add_child(col)
+	col.add_child(UIKit.icon_text(&"envelope", UIStrings.t("EVENT_LETTERS", "Письма"), 32))
+	if GameState.letters.is_empty():
+		col.add_child(UIKit.label(UIStrings.t("EVENT_NO_LETTERS", "Новых писем нет"), 28, PometTheme.INK_SOFT))
+	else:
+		for letter in GameState.letters:
+			col.add_child(UIKit.label(UIStrings.t("LETTER_FAMILY", "Письма из семьи"), 26))
+	return panel

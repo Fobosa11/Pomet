@@ -15,6 +15,7 @@ func _ready() -> void:
 	_suite_breeding()
 	_suite_save()
 	_suite_economy()
+	_suite_training_families()
 	_suite_time()
 	_suite_data()
 	_finish()
@@ -389,7 +390,7 @@ func _suite_save() -> void:
 	# Миграция v0 → v1
 	var old := {"day": 7, "money": 900}
 	var migrated := SaveService.migrate(old)
-	_eq(int(migrated.get("version", 0)), 1, "миграция поднимает версию до 1")
+	_eq(int(migrated.get("version", 0)), 2, "миграция поднимает версию до актуальной")
 	_eq(int(migrated.get("calendar", {}).get("day", 0)), 7, "миграция переносит day в calendar")
 
 	# Загрузка в GameState
@@ -412,6 +413,39 @@ func _suite_economy() -> void:
 	_eq(GameState.money, 1000, "доход возвращает баланс")
 	_eq(int(Database.balance_value("costs.food_per_dog_day", 0)), 40, "цена корма из balance/economy.json")
 	_eq(int(Database.balance_value("income.puppy_show", 0)), 30_000, "цена шоу-щенка из баланса")
+
+
+# ---------------------------------------------------------------- M3/M4
+func _suite_training_families() -> void:
+	_suite("тренировки и семьи")
+	GameState.new_game(2026)
+	var dog := GameState.get_dog(&"dog_0001")
+	var command: CommandDef = Database.commands.get(&"cmd_sit")
+	_check(dog != null and command != null, "собака и команда найдены")
+	if dog == null or command == null:
+		return
+	dog.energy = 100.0
+	var trained := GameState.train_command(dog.id, command.id, &"reward")
+	_check(bool(trained["ok"]), "поощрительное обучение проходит")
+	_check(float(dog.skills.get("cmd_sit", 0.0)) > 0.0, "навык команды увеличился")
+	_check(GameState.training_history.has(String(dog.id)), "история обучения сохраняется")
+
+	var food_before := GameState.food_days
+	var purchase := GameState.buy_food(7)
+	_check(bool(purchase["ok"]), "покупка кормового запаса проходит")
+	_check(GameState.food_days == food_before + 7, "запас корма увеличился")
+
+	var vet_money := GameState.money
+	var vet := GameState.vet_visit(dog.id)
+	_check(bool(vet["ok"]), "ветеринарный осмотр проходит")
+	_check(GameState.money == vet_money - int(Database.balance_value("costs.vet_visit", 600)),
+		"осмотр списывает стоимость")
+
+	var family: FamilyTemplate = Database.families.get(&"fam_family_kids")
+	_check(family != null, "семья-кандидат загружена")
+	if family != null:
+		var match_result := MatchingService.match(dog, family)
+		_check(match_result.has("score"), "матчинг возвращает совместимость")
 
 
 # ---------------------------------------------------------------- время

@@ -6,7 +6,7 @@ const SAVE_DIR := "user://saves"
 const SLOT_FMT := "user://saves/slot_%d.json"
 const AUTOSAVE_SLOT := 0
 const MANUAL_SLOTS := [1, 2, 3]
-const CURRENT_VERSION := 1
+const CURRENT_VERSION := 2
 
 var last_error: String = ""
 
@@ -103,6 +103,16 @@ func _migrate_step(from_version: int, data: Dictionary) -> Dictionary:
 			data["version"] = 1
 			if not data.has("calendar"):
 				data["calendar"] = {"day": int(data.get("day", 1))}
+			return data
+		1:
+			data["version"] = 2
+			data["inventory"] = data.get("inventory", {})
+			data["food_days"] = int(data.get("food_days", 14))
+			data["family_matches"] = data.get("family_matches", {})
+			data["letters"] = data.get("letters", [])
+			data["scheduled_events"] = data.get("scheduled_events", [])
+			data["tutorial_step"] = int(data.get("tutorial_step", 0))
+			data["training_history"] = data.get("training_history", {})
 			return data
 		_:
 			push_error("[SaveService] no migration from version %d" % from_version)

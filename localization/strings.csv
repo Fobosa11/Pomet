@@ -190,3 +190,38 @@ WEATHER_CLEAR,Ясно,Clear
 WEATHER_CLOUDY,Облачно,Cloudy
 WEATHER_RAIN,Дождь,Rain
 WEATHER_WIND,Ветер,Wind
+TRAIN_METHOD,Метод дрессировки,Training method
+TRAIN_REWARD,Поощрение,Reward
+TRAIN_CLICKER,Кликер,Clicker
+TRAIN_PRESSURE,Коррекция,Correction
+TRAIN_SOCIAL,Социальный,Social
+TRAIN_METHOD_REWARD,Поощрение усиливает связь,Reward strengthens the bond
+TRAIN_METHOD_CLICKER,Кликер даёт точную обратную связь,Clicker gives precise feedback
+TRAIN_METHOD_PRESSURE,Коррекция быстрее учит с риском стресса,Correction trains faster but adds stress
+TRAIN_METHOD_SOCIAL,Социальный метод мягко повышает доверие,Social method gently builds trust
+TRAIN_COMMANDS,Команды,Commands
+TRAIN_GO,Учить,Train
+TRAIN_DONE,%s: навык %d%%,%s: skill %d%%
+TRAIN_STAGE,Команда доступна начиная с подросткового возраста,Commands become available from the teen stage
+TRAIN_LOW_ENERGY,Недостаточно энергии,Not enough energy
+VET_CHECKUP,Осмотр,Check-up
+VET_VACCINE,Вакцинация,Vaccination
+VET_DONE,Осмотр завершён,Check-up complete
+VET_VACCINE_DONE,Вакцинация сделана,Vaccination complete
+SHOP_FOOD,Корм: %d дн.,Food: %d days
+SHOP_BUY_FOOD,Купить +7 дн.,Buy +7 days
+SHOP_BOUGHT,Покупка оформлена,Purchase complete
+FAMILIES_CANDIDATES,Кандидаты на щенков,Puppy candidates
+FAMILIES_NO_PUPPIES,Сейчас нет щенков для семьи,There are no puppies to place
+FAMILIES_PLACED,%s уехал к семье,%s went to a family
+FAMILIES_POOR_MATCH,Совместимость недостаточно высокая,Compatibility is too low
+EVENT_CALENDAR,Календарь сезона,Season calendar
+EVENT_TODAY,Сегодня,Today
+EVENT_NONE,Спокойный день,A quiet day
+EVENT_LETTERS,Письма,Letters
+EVENT_NO_LETTERS,Новых писем нет,No new letters
+LETTER_FAMILY,Письма из семьи,Letters from the family
+TUTORIAL_FEED,Кормите собаку и следите за запасом,Feed the dog and watch the supply
+TUTORIAL_TRAIN,Тренируйте команды поощрением,Train commands with rewards
+TUTORIAL_FAMILY,Подбирайте щенков подходящим семьям,Match puppies with suitable families
+HUB_TUTORIAL,Советы,Tips

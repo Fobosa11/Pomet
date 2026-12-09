@@ -19,6 +19,7 @@ func _build() -> void:
 	col.add_child(_postcard())
 	col.add_child(_dogs_panel())
 	col.add_child(_journal_panel())
+	col.add_child(_tutorial_panel())
 	col.add_child(_actions())
 	col.add_child(_next_day_button())
 
@@ -51,7 +52,10 @@ func _postcard() -> PanelContainer:
 	sb.shadow_offset = Vector2(0, 6)
 	frame.add_theme_stylebox_override("panel", sb)
 
-	var tex := UIKit.art("env/bg_farm.png")
+	var season := String(Calendar.season(GameState.day))
+	var tex := UIKit.art("env/house_" + season + ".png")
+	if tex == null:
+		tex = UIKit.art("env/bg_farm.png")
 	var picture := TextureRect.new()
 	picture.texture = tex
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -323,6 +327,19 @@ func _condition_tint(dog: DogData) -> Color:
 		_: return PometTheme.PAPER_DARK
 
 
+func _tutorial_panel() -> PanelContainer:
+	var panel := UIKit.card_panel(10)
+	var row := UIKit.hbox(12)
+	panel.add_child(row)
+	row.add_child(UIKit.icon_text(&"info", UIStrings.t("HUB_TUTORIAL", "Советы"), 30))
+	var tip := UIStrings.t("TUTORIAL_FEED", "Кормите собаку и следите за запасом")
+	match GameState.tutorial_step:
+		1: tip = UIStrings.t("TUTORIAL_TRAIN", "Тренируйте команды поощрением")
+		2: tip = UIStrings.t("TUTORIAL_FAMILY", "Подбирайте щенков подходящим семьям")
+	row.add_child(UIKit.label(tip, 24, PometTheme.INK_SOFT))
+	return panel
+
+
 func _actions() -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 3
@@ -331,11 +348,11 @@ func _actions() -> GridContainer:
 
 	var entries := [
 		[UIStrings.t("HUB_BREEDING", "Разведение"), &"bond", &"breeding"],
-		[UIStrings.t("HUB_TRAINING", "Тренировка"), &"cup", &""],
-		[UIStrings.t("HUB_VET", "Ветеринар"), &"stethoscope", &""],
-		[UIStrings.t("HUB_FAMILIES", "Семьи"), &"home", &""],
-		[UIStrings.t("HUB_EVENTS", "События"), &"letter", &""],
-		[UIStrings.t("HUB_SHOP", "Магазин"), &"coin", &""],
+		[UIStrings.t("HUB_TRAINING", "Тренировка"), &"cup", &"training"],
+		[UIStrings.t("HUB_VET", "Ветеринар"), &"stethoscope", &"vet"],
+		[UIStrings.t("HUB_FAMILIES", "Семьи"), &"home", &"families"],
+		[UIStrings.t("HUB_EVENTS", "События"), &"letter", &"events"],
+		[UIStrings.t("HUB_SHOP", "Магазин"), &"coin", &"shop"],
 	]
 	for entry in entries:
 		var target: StringName = entry[2]
@@ -369,4 +386,5 @@ func _next_day_number() -> int:
 
 func _on_next_day() -> void:
 	TimeService.advance_day(1)
+	GameState.advance_tutorial(2)
 	SceneRouter.goto(&"hub", {}, false)

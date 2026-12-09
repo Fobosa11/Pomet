@@ -229,19 +229,19 @@ func _actions() -> HBoxContainer:
 	var row := UIKit.hbox(12)
 	var train := UIKit.button(UIStrings.t("DOG_TRAIN", "Тренировать"), &"cup", 30)
 	train.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	train.pressed.connect(func() -> void: toast(UIStrings.t("SOON", "Раздел появится на следующем этапе")))
+	train.pressed.connect(func() -> void: SceneRouter.goto(&"training", {"dog_id": dog.id}))
 	row.add_child(train)
 
 	var vet := UIKit.button(UIStrings.t("DOG_VET", "Ветеринар"), &"stethoscope", 30)
 	vet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vet.pressed.connect(func() -> void: toast(UIStrings.t("SOON", "Раздел появится на следующем этапе")))
+	vet.pressed.connect(func() -> void: SceneRouter.goto(&"vet", {"dog_id": dog.id}))
 	row.add_child(vet)
 
 	var breed := UIKit.button(UIStrings.t("DOG_BREED", "Разведение"), &"bond", 30)
 	breed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var can_breed := dog.stage(GameState.day) == DogData.Stage.ADULT
 	UIKit.set_enabled_state(breed, can_breed)
-	breed.pressed.connect(func() -> void: toast(UIStrings.t("SOON", "Раздел появится на следующем этапе")))
+	breed.pressed.connect(func() -> void: SceneRouter.goto(&"breeding", {"dam": dog.id}))
 	row.add_child(breed)
 	return row
 

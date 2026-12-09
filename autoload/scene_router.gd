@@ -9,6 +9,11 @@ const SCREENS := {
 	&"breeding": "res://scenes/screens/breeding.tscn",
 	&"litter": "res://scenes/screens/litter.tscn",
 	&"settings": "res://scenes/screens/settings.tscn",
+	&"training": "res://scenes/screens/training.tscn",
+	&"vet": "res://scenes/screens/vet.tscn",
+	&"shop": "res://scenes/screens/shop.tscn",
+	&"families": "res://scenes/screens/families.tscn",
+	&"events": "res://scenes/screens/events.tscn",
 }
 
 signal screen_changed(screen: StringName)

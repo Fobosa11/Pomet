@@ -3,7 +3,7 @@ extends Node
 
 const START_MONEY := 12_000
 const START_REPUTATION := 0
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 var dogs: Dictionary = {}          # StringName -> DogData (собаки питомника)
 var external_dogs: Dictionary = {} # StringName -> DogData (предки и внешние производители)
@@ -20,6 +20,13 @@ var pending_events: Array = []
 var next_dog_number: int = 1
 var started: bool = false
 var created_at: String = ""
+var inventory: Dictionary = {}
+var food_days: int = 14
+var family_matches: Dictionary = {}
+var letters: Array = []
+var scheduled_events: Array = []
+var tutorial_step: int = 0
+var training_history: Dictionary = {}
 
 
 func new_game(p_seed: int = 0) -> void:
@@ -32,9 +39,18 @@ func new_game(p_seed: int = 0) -> void:
 	families.clear()
 	pending_events.clear()
 	flags = {}
+	inventory.clear()
+	family_matches.clear()
+	letters.clear()
+	scheduled_events.clear()
+	training_history.clear()
 	money = START_MONEY
 	reputation = START_REPUTATION
 	day = 1
+	next_dog_number = 1
+	next_litter_number = 1
+	food_days = int(Database.balance_value("start.food_days", 14))
+	tutorial_step = 0
 	next_dog_number = 1
 	created_at = Time.get_datetime_string_from_system(true)
 	var use_seed := p_seed
@@ -153,6 +169,10 @@ func add_money(delta: int) -> void:
 	EventBus.money_changed.emit(money)
 
 
+func advance_tutorial(max_step: int = 10) -> void:
+	tutorial_step = clampi(tutorial_step + 1, 0, max_step)
+
+
 func can_afford(amount: int) -> bool:
 	return money >= amount
 
@@ -262,6 +282,155 @@ func puppies_of(litter: Dictionary) -> Array[DogData]:
 	return out
 
 
+# ---------------------------------------------------------------- M3 экономика
+func item_count(item_id: StringName) -> int:
+	return int(inventory.get(String(item_id), 0))
+
+
+func add_item(item_id: StringName, count: int = 1) -> void:
+	inventory[String(item_id)] = maxi(0, item_count(item_id) + count)
+
+
+func buy_item(item_id: StringName) -> Dictionary:
+	var item: ItemDef = Database.items.get(item_id)
+	if item == null:
+		return {"ok": false, "error": &"unknown_item"}
+	var price := int(item.price)
+	if not can_afford(price):
+		return {"ok": false, "error": &"money"}
+	add_money(-price)
+	add_item(item_id)
+	EventBus.event_triggered.emit(item_id)
+	return {"ok": true, "item": item, "cost": price}
+
+
+func buy_food(days: int = 7) -> Dictionary:
+	var cost := int(Database.balance_value("costs.food_per_dog_day", 40)) \
+		* days * maxi(1, alive_dogs().size())
+	if not can_afford(cost):
+		return {"ok": false, "error": &"money"}
+	add_money(-cost)
+	food_days += days
+	return {"ok": true, "cost": cost, "days": food_days}
+
+
+func feed_dog(dog_id: StringName) -> Dictionary:
+	var dog := get_dog(dog_id)
+	if dog == null or not dog.is_alive():
+		return {"ok": false, "error": &"dog"}
+	if item_count(&"item_puppy_kit") > 0 and dog.stage(day) == DogData.Stage.PUPPY:
+		inventory["item_puppy_kit"] -= 1
+	if food_days <= 0:
+		return {"ok": false, "error": &"food"}
+	food_days -= 1
+	dog.energy = clampf(dog.energy + 18.0, 0.0, 100.0)
+	dog.mood = clampf(dog.mood + 4.0, 0.0, 100.0)
+	dog.health = clampf(dog.health + 1.0, 0.0, 100.0)
+	dog.bond = clampf(dog.bond + 2.0, 0.0, 100.0)
+	EventBus.dog_changed.emit(dog.id)
+	return {"ok": true}
+
+
+func vet_visit(dog_id: StringName) -> Dictionary:
+	var dog := get_dog(dog_id)
+	if dog == null or not dog.is_alive():
+		return {"ok": false, "error": &"dog"}
+	var cost := int(Database.balance_value("costs.vet_visit", 600))
+	if not can_afford(cost):
+		return {"ok": false, "error": &"money"}
+	add_money(-cost)
+	dog.health = clampf(dog.health + 25.0, 0.0, 100.0)
+	dog.stress = clampf(dog.stress + 8.0, 0.0, 100.0)
+	dog.flags["vet_day"] = day
+	EventBus.dog_changed.emit(dog.id)
+	return {"ok": true, "cost": cost}
+
+
+func vaccinate(dog_id: StringName) -> Dictionary:
+	var dog := get_dog(dog_id)
+	if dog == null or not dog.is_alive():
+		return {"ok": false, "error": &"dog"}
+	var cost := int(Database.balance_value("costs.vaccination", 900))
+	if not can_afford(cost):
+		return {"ok": false, "error": &"money"}
+	add_money(-cost)
+	dog.flags["vaccinated"] = true
+	dog.flags["vaccination_day"] = day
+	dog.health = clampf(dog.health + 8.0, 0.0, 100.0)
+	EventBus.dog_changed.emit(dog.id)
+	return {"ok": true, "cost": cost}
+
+
+func train_command(dog_id: StringName, command_id: StringName, method: StringName = &"reward") -> Dictionary:
+	var dog := get_dog(dog_id)
+	var command: CommandDef = Database.commands.get(command_id)
+	if dog == null or command == null:
+		return {"ok": false, "error": &"dog_or_command"}
+	var result := TrainingService.train(dog, command, method, day)
+	if bool(result["ok"]):
+		var history: Dictionary = training_history.get(String(dog_id), {})
+		history[String(command_id)] = int(result["skill"])
+		training_history[String(dog_id)] = history
+		EventBus.dog_changed.emit(dog.id)
+	return result
+
+
+# ---------------------------------------------------------------- M4 семьи и события
+func match_family(dog_id: StringName, family_id: StringName) -> Dictionary:
+	var dog := get_dog(dog_id)
+	var family: FamilyTemplate = Database.families.get(family_id)
+	if dog == null or family == null:
+		return {"ok": false, "error": &"dog_or_family"}
+	var result := MatchingService.match(dog, family)
+	if bool(result["ok"]):
+		family_matches[String(dog_id)] = family_id
+		dog.family_id = family_id
+		EventBus.reputation_changed.emit(reputation)
+	return result
+
+
+func place_dog(dog_id: StringName, family_id: StringName) -> Dictionary:
+	var match_result := match_family(dog_id, family_id)
+	if not bool(match_result["ok"]):
+		return match_result
+	var dog := get_dog(dog_id)
+	if dog == null:
+		return {"ok": false, "error": &"dog"}
+	var income := int(Database.balance_value("income.puppy_pet", 8000))
+	add_money(income)
+	dog.dead_day = day
+	dog.flags["placed"] = true
+	dog.flags["family_id"] = String(family_id)
+	letters.append({
+		"id": "letter_%04d" % (letters.size() + 1),
+		"dog_id": String(dog_id),
+		"family_id": String(family_id),
+		"title": "letter_family",
+		"due_day": day + 28,
+		"read": false,
+	})
+	EventBus.dog_changed.emit(dog.id)
+	return {"ok": true, "income": income}
+
+
+func process_daily_events() -> Array:
+	var triggered: Array = []
+	for entry in scheduled_events.duplicate():
+		var ev: Dictionary = entry
+		if int(ev.get("due_day", 0)) == day:
+			triggered.append(ev)
+	pending_events = triggered.duplicate(true)
+	if triggered.is_empty():
+		var event_result := EventService.roll(day, scheduled_events)
+		if not event_result.is_empty():
+			triggered.append(event_result)
+			pending_events.append(event_result)
+	for ev in triggered:
+		EventService.apply(ev, self)
+		EventBus.event_triggered.emit(StringName(String(ev.get("id", ""))))
+	return triggered
+
+
 func to_dict() -> Dictionary:
 	var dog_list: Array = []
 	for id in dog_order:
@@ -285,6 +454,13 @@ func to_dict() -> Dictionary:
 		"families": families.duplicate(true),
 		"pending_events": pending_events.duplicate(true),
 		"flags": flags.duplicate(true),
+		"inventory": inventory.duplicate(true),
+		"food_days": food_days,
+		"family_matches": family_matches.duplicate(true),
+		"letters": letters.duplicate(true),
+		"scheduled_events": scheduled_events.duplicate(true),
+		"tutorial_step": tutorial_step,
+		"training_history": training_history.duplicate(true),
 	}
 
 
@@ -317,6 +493,13 @@ func from_dict(data: Dictionary) -> void:
 	families = (data.get("families", {}) as Dictionary).duplicate(true)
 	pending_events = (data.get("pending_events", []) as Array).duplicate(true)
 	flags = (data.get("flags", {}) as Dictionary).duplicate(true)
+	inventory = (data.get("inventory", {}) as Dictionary).duplicate(true)
+	food_days = int(data.get("food_days", int(Database.balance_value("start.food_days", 14))))
+	family_matches = (data.get("family_matches", {}) as Dictionary).duplicate(true)
+	letters = (data.get("letters", []) as Array).duplicate(true)
+	scheduled_events = (data.get("scheduled_events", []) as Array).duplicate(true)
+	tutorial_step = int(data.get("tutorial_step", 0))
+	training_history = (data.get("training_history", {}) as Dictionary).duplicate(true)
 	for entry in data.get("dogs", []):
 		var dog := DogData.from_dict(entry)
 		dogs[dog.id] = dog
@@ -339,7 +522,14 @@ func reset_runtime() -> void:
 	families.clear()
 	pending_events.clear()
 	flags = {}
+	inventory.clear()
+	family_matches.clear()
+	letters.clear()
+	scheduled_events.clear()
+	training_history.clear()
 	money = START_MONEY
 	reputation = START_REPUTATION
 	day = 1
+	food_days = int(Database.balance_value("start.food_days", 14))
+	tutorial_step = 0
 	started = false
