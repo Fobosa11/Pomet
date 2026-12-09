@@ -11,6 +11,7 @@ func _ready() -> void:
 	print("=== Помёт: автотесты ===")
 	_suite_calendar()
 	_suite_genetics()
+	_suite_pedigree()
 	_suite_save()
 	_suite_economy()
 	_suite_time()
@@ -163,6 +164,62 @@ func _litter_fingerprint(seed_value: int) -> String:
 		var pup := GeneticsService.inherit(mother, father, rng)
 		parts.append(str(pup))
 	return "|".join(parts)
+
+
+# ---------------------------------------------------------------- родословная
+func _suite_pedigree() -> void:
+	_suite("родословная")
+	var sire := _test_dog(&"p_sire", 1)
+	var dam := _test_dog(&"p_dam", 1)
+	var kid := _test_dog(&"p_kid", 100, &"p_sire", &"p_dam")
+	# build_tree: сначала мать, потом отец (и так же попарно в каждом поколении).
+	var by_id := {sire.id: sire, dam.id: dam, kid.id: kid}
+
+	var tree := PedigreeService.build_tree(kid, by_id, 4)
+	_eq(tree.size(), 4, "дерево из 4 поколений")
+	_check(tree[0][0] == kid, "в первом поколении сама собака")
+	_eq((tree[1] as Array).size(), 2, "во втором поколении два родителя")
+	_check(tree[1][0] == sire, "первый узел — мать (p_sire в тесте)")
+	_check(tree[2][0] == null, "неизвестные предки — null")
+	_eq((tree[3] as Array).size(), 8, "в четвёртом поколении восемь слотов")
+
+	var known := PedigreeService.known_ancestors(kid, by_id, 4)
+	_eq(known.size(), 2, "известны только двое предков")
+	var completeness := PedigreeService.completeness(kid, by_id, 4)
+	_eq(completeness["known"], 2, "полнота: известно 2")
+	_eq(completeness["total"], 14, "полнота: всего 14 слотов предков")
+
+	# Инбридинг: отец × дочь ≈ 0.25
+	var incest := _test_dog(&"p_incest", 200, &"p_kid", &"p_sire")
+	by_id[incest.id] = incest
+	_approx(GeneticsService.coi(incest, by_id), 0.25, 0.02, "COI отец × дочь ≈ 0.25")
+
+	# Полусибсы: общий отец, разные матери → потомство ≈ 0.125
+	var dam2 := _test_dog(&"p_dam2", 1)
+	var half1 := _test_dog(&"p_half1", 100, &"p_dam", &"p_sire")
+	var half2 := _test_dog(&"p_half2", 100, &"p_dam2", &"p_sire")
+	var half_kid := _test_dog(&"p_halfkid", 200, &"p_half1", &"p_half2")
+	for d in [dam2, half1, half2, half_kid]:
+		by_id[d.id] = d
+	_approx(GeneticsService.coi(half_kid, by_id), 0.125, 0.02, "COI полусибсов ≈ 0.125")
+
+	# Отчёт по инбридингу и риски здоровья
+	var report := PedigreeService.coi_report(incest, by_id)
+	_eq(report["level"], &"severe", "COI 0.25 — уровень «severe»")
+	_eq(report["percent"], 25, "COI в процентах — 25")
+	var flags := PedigreeService.health_flags(incest.genome)
+	_eq(flags.size(), 3, "три флага здоровья: HD, DM, MDR1")
+	var dm_genome := {"SOD1": ["DM", "DM"], "MDR1": ["N", "m"], "HD": [0.8, 0.8]}
+	var dm_flags := PedigreeService.health_flags(dm_genome)
+	_eq(dm_flags[1]["level"], "risk", "SOD1 DM/DM — риск")
+	var mdr_risk := false
+	for flag in dm_flags:
+		if flag["id"] == &"mdr1" and flag["level"] == "risk":
+			mdr_risk = true
+	_check(mdr_risk, "MDR1 m — чувствительность к препаратам")
+
+	# Описание окраса доступно для UI
+	_eq(kid.coat_text().is_empty(), false, "у окраса есть текстовое описание")
 
 
 # ---------------------------------------------------------------- сейвы

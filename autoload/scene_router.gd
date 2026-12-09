@@ -5,6 +5,7 @@ const SCREENS := {
 	&"main_menu": "res://scenes/screens/main_menu.tscn",
 	&"hub": "res://scenes/screens/hub.tscn",
 	&"dog_card": "res://scenes/screens/dog_card.tscn",
+	&"pedigree": "res://scenes/screens/pedigree.tscn",
 	&"settings": "res://scenes/screens/settings.tscn",
 }
 

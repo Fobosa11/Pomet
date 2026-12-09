@@ -37,6 +37,15 @@ static func art(relative: String) -> Texture2D:
 	return null
 
 
+## Полнотельная собака по стадии жизни (вырезана из листа заказчика).
+static func dog_sprite(stage: StringName) -> Texture2D:
+	for candidate in [String(stage), "adult", "stand"]:
+		var path: String = ART_DIR + "dogs/dog_" + String(candidate) + ".png"
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
 static func label(text: String, size: int = 32, color: Color = PometTheme.INK, wrap: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text

@@ -2,7 +2,10 @@ keys,ru,en
 AGE_MONTHS,%d мес.,%d mo
 AGE_WEEKS,%d нед.,%d wk
 AGE_YEARS,%d г.,%d yr
+COAT_BLACK,Чёрный,Black
+COAT_BLACK_TAN,Чепрачный,Black & tan
 COAT_LONG,длинная шерсть,long coat
+COAT_SABLE,Зонарный,Sable
 COAT_WHITE,белые пятна,white markings
 COMMON_BACK,Назад,Back
 COND_ANXIOUS,тревожно,anxious
@@ -15,18 +18,34 @@ DOG_BREED,Разведение,Breed
 DOG_COI,COI: %s,COI: %s
 DOG_DM_CLEAR,DM: чисто,DM: clear
 DOG_DM_RISK,DM: риск,DM: at risk
+DOG_FATHER,Отец,Father
+DOG_GENERATION,поколение %d,generation %d
 DOG_GENETICS,Генетика,Genetics
 DOG_HD,дисплазия,hip dysplasia
+DOG_MOTHER,Мать,Mother
 DOG_NAME_BART,Барт,Барт
 DOG_NAME_EVA,Ева,Ева
+DOG_NOTES,Заметки,Notes
+DOG_OPEN_PEDIGREE,Открыть родословную,Open pedigree
+DOG_PEDIGREE,Родословная,Pedigree
 DOG_STATE,Состояние,Condition
 DOG_TRAIN,Тренировать,Train
 DOG_TRAITS,Характер,Temperament
+DOG_UNKNOWN_F,неизвестна,unknown
+DOG_UNKNOWN_M,неизвестен,unknown
 DOG_VET,Ветеринар,Vet
 ERROR_NO_DOG,Собака не найдена,Dog not found
 ERROR_SAVE_DAMAGED,Сейв повреждён,Save is damaged
 GAME_SUBTITLE,тихий питомник немецких овчарок,a quiet kennel of German Shepherds
 GAME_TITLE,Помёт,Pomet
+GENOME_COAT,Окрас и экстерьер,Coat & conformation
+GENOME_DM_CLEAR,DM: чисто,DM: clear
+GENOME_DM_RISK,DM: повышенный риск,DM: elevated risk
+GENOME_HD,Дисплазия (HD),Hip dysplasia (HD)
+GENOME_HEALTH,Здоровье,Health
+GENOME_MDR1_CLEAR,MDR1: норма,MDR1: normal
+GENOME_MDR1_RISK,MDR1: чувствительность к препаратам,MDR1: drug sensitivity
+GENOME_TEMPERAMENT,Темперамент,Temperament
 HUB_BREEDING,Разведение,Breeding
 HUB_DOGS_FEW,%d собаки,%d dogs
 HUB_DOGS_MANY,%d собак,%d dogs
@@ -50,14 +69,33 @@ HUB_TRAINING,Тренировка,Training
 HUB_VET,Ветеринар,Vet
 JOURNAL_ANXIOUS,держится рядом и вздрагивает от шума,держится рядом и вздрагивает от шума
 JOURNAL_CALM,спокойно отдыхает после прогулки,спокойно отдыхает после прогулки
-JOURNAL_HAPPY,с утра носится по двору и заглядывает в глаза,с утра носится по двору и заглядывает в глаза
 JOURNAL_SICK,лежит в тени и неохотно встаёт,лежит в тени и неохотно встаёт
 JOURNAL_TIRED,"дремлет у крыльца, положив голову на лапы","дремлет у крыльца, положив голову на лапы"
+MENU_CHIP_GENETICS,генетика,genetics
+MENU_CHIP_LETTERS,письма,letters
+MENU_CHIP_SHOWS,выставки,shows
 MENU_CONTINUE,Продолжить,Continue
+MENU_INTRO,"Питомник, который растёт вместе с вами: щенки и родословные, выставки и семьи, письма, которые приходят через годы.","A kennel that grows with you: litters and pedigrees, shows and families, letters that arrive years later."
 MENU_LAST_SAVE,День %d · %d собак,Day %d · %d dogs
 MENU_NEW,Новая игра,New game
 MENU_OFFLINE,Полностью офлайн · без рекламы и покупок,"Fully offline - no ads, no purchases"
 MENU_SETTINGS,Настройки,Settings
+NOTE_BOND,Связь пока неглубокая — больше времени вместе.,The bond is still shallow — spend more time together.
+NOTE_ENERGY,Энергия на исходе: собаке нужен отдых.,Energy is running low: the dog needs rest.
+NOTE_FINE,Всё ровно: хороший день для тренировки.,All is well: a good day for training.
+NOTE_HEALTH,Здоровье проседает — стоит позвать ветеринара.,Health is slipping — time to call the vet.
+NOTE_STRESS,Тревожность повышена: помогут спокойные прогулки.,Stress is high: calm walks will help.
+PED_COI_BLOCKED,вязка с таким родством заблокирована,a mating with this much shared blood is blocked
+PED_COI_COMPLETENESS,Известно предков: %d из %d,Known ancestors: %d of %d
+PED_COI_OK,норма,normal
+PED_COI_SCALE,шкала: 0 · 10 · 25 · 40%,scale: 0 · 10 · 25 · 40%
+PED_COI_SEVERE,сильное предупреждение: риск осложнений,strong warning: risk of complications
+PED_COI_TITLE,Инбридинг (COI),Inbreeding (COI)
+PED_COI_WARN,предупреждение: помёт мельче,warning: smaller litters
+PED_MISSING,нет данных,no data
+PED_TAB_GENOME,Геном-паспорт,Genome passport
+PED_TAB_TREE,Дерево,Tree
+PED_TITLE,Родословная,Pedigree
 QUAL_GOOD,хорошо,good
 QUAL_LOW,слабо,low
 QUAL_MID,средне,fair
@@ -83,7 +121,9 @@ SET_SLOT_INFO,День %d · %d собак,Day %d · %d dogs
 SET_SOUND,Звук,Sound
 SET_TEXT_SCALE,Масштаб текста,Text size
 SEX_FEMALE,Сука,Female
+SEX_F_FULL,сука,female
 SEX_MALE,Кобель,Male
+SEX_M_FULL,кобель,male
 SOON,Раздел появится на следующем этапе,This section arrives in a later milestone
 STAGE_ADULT,Взрослая,Adult
 STAGE_PUPPY,Щенок,Puppy
@@ -94,6 +134,11 @@ STAT_ENERGY,Энергия,Energy
 STAT_HEALTH,Здоровье,Health
 STAT_MOOD,Настроение,Mood
 STAT_STRESS,Стресс,Stress
+TRAIT_AFFECTION,Привязанность,Affection
+TRAIT_ANXIETY,Тревожность,Anxiety
+TRAIT_CONFIDENCE,Уверенность,Confidence
+TRAIT_ENERGY,Энергия,Energy
+TRAIT_TRAINABILITY,Обучаемость,Trainability
 WEATHER_CLEAR,Ясно,Clear
 WEATHER_CLOUDY,Облачно,Cloudy
 WEATHER_RAIN,Дождь,Rain

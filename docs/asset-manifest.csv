@@ -1,5 +1,29 @@
 file,category,source,width,height,bytes
+dogs/dog_adult.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",753,601,625479
+dogs/dog_puppy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",287,273,139877
+dogs/dog_senior.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",460,445,309434
+dogs/dog_stand.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",556,318,304349
+dogs/dog_teen.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",628,411,379464
 env/bg_farm.png,env,ui_kennel_kit_watercolor_sheet.png,754,274,471953
+env/field_exercise.png,env,"gemini-white-sheet (user, 2026-12-09)",176,133,54304
+env/field_show.png,env,"gemini-white-sheet (user, 2026-12-09)",175,133,53518
+env/field_training.png,env,"gemini-white-sheet (user, 2026-12-09)",177,132,51625
+env/house_autumn.png,env,"gemini-white-sheet (user, 2026-12-09)",145,156,56780
+env/house_spring.png,env,"gemini-white-sheet (user, 2026-12-09)",143,155,56767
+env/house_summer.png,env,"gemini-white-sheet (user, 2026-12-09)",144,155,53230
+env/house_winter.png,env,"gemini-white-sheet (user, 2026-12-09)",143,155,54585
+env/room_kitchen.png,env,"gemini-white-sheet (user, 2026-12-09)",178,131,52474
+env/room_office.png,env,"gemini-white-sheet (user, 2026-12-09)",179,131,51282
+env/room_pantry.png,env,"gemini-white-sheet (user, 2026-12-09)",180,131,56261
+env/room_puppy.png,env,"gemini-white-sheet (user, 2026-12-09)",176,130,51971
+env/room_trophy.png,env,"gemini-white-sheet (user, 2026-12-09)",181,131,53273
+env/weather_fog.png,env,"gemini-white-sheet (user, 2026-12-09)",101,130,19966
+env/weather_leaves.png,env,"gemini-white-sheet (user, 2026-12-09)",102,130,29240
+env/weather_night.png,env,"gemini-white-sheet (user, 2026-12-09)",107,130,27022
+env/weather_rain.png,env,"gemini-white-sheet (user, 2026-12-09)",103,129,26732
+env/weather_snow.png,env,"gemini-white-sheet (user, 2026-12-09)",100,129,26572
+env/weather_sun.png,env,"gemini-white-sheet (user, 2026-12-09)",104,129,22219
+env/weather_sunset.png,env,"gemini-white-sheet (user, 2026-12-09)",107,130,27343
 icons/ui_ic_accessibility.png,icons,ui_icons_sheet_ru.jpg,56,56,9656
 icons/ui_ic_adult.png,icons,ui_icons_sheet_ru.jpg,56,56,9494
 icons/ui_ic_autumn.png,icons,ui_icons_sheet_ru.jpg,56,56,8967
@@ -62,17 +86,80 @@ icons/ui_ic_vibration.png,icons,ui_icons_sheet_ru.jpg,56,56,8792
 icons/ui_ic_water.png,icons,ui_icons_sheet_ru.jpg,56,56,8545
 icons/ui_ic_week.png,icons,ui_icons_sheet_ru.jpg,56,56,8463
 icons/ui_ic_winter.png,icons,ui_icons_sheet_ru.jpg,56,56,9892
+people/char_athlete.png,people,"gemini-white-sheet (user, 2026-12-09)",86,97,16375
+people/char_boy_cheer.png,people,"gemini-white-sheet (user, 2026-12-09)",71,80,12872
+people/char_couple.png,people,"gemini-white-sheet (user, 2026-12-09)",96,96,19465
+people/char_courier.png,people,"gemini-white-sheet (user, 2026-12-09)",85,96,15735
+people/char_elderly_cane.png,people,"gemini-white-sheet (user, 2026-12-09)",93,123,22074
+people/char_elderly_man.png,people,"gemini-white-sheet (user, 2026-12-09)",78,91,14368
+people/char_elderly_papers.png,people,"gemini-white-sheet (user, 2026-12-09)",79,96,16042
+people/char_elderly_woman.png,people,"gemini-white-sheet (user, 2026-12-09)",72,120,20354
+people/char_family_baby.png,people,"gemini-white-sheet (user, 2026-12-09)",93,96,21185
+people/char_family_kids.png,people,"gemini-white-sheet (user, 2026-12-09)",97,96,21533
+people/char_farmer.png,people,"gemini-white-sheet (user, 2026-12-09)",86,96,16968
+people/char_grandma.png,people,"gemini-white-sheet (user, 2026-12-09)",66,91,13400
+people/char_kid_boy.png,people,"gemini-white-sheet (user, 2026-12-09)",73,85,13496
+people/char_man_wave.png,people,"gemini-white-sheet (user, 2026-12-09)",105,129,24963
+people/char_young_man.png,people,"gemini-white-sheet (user, 2026-12-09)",69,91,12312
+people/staff_assistant.png,people,"gemini-white-sheet (user, 2026-12-09)",67,92,12967
+people/staff_groomer.png,people,"gemini-white-sheet (user, 2026-12-09)",77,96,16788
+people/staff_ranger.png,people,"gemini-white-sheet (user, 2026-12-09)",71,94,13805
+people/staff_vet.png,people,"gemini-white-sheet (user, 2026-12-09)",82,96,15422
+props/armchair.png,props,"gemini-white-sheet (user, 2026-12-09)",74,79,12077
+props/aviary.png,props,"gemini-white-sheet (user, 2026-12-09)",111,94,26646
 props/ball.png,props,ui_kennel_kit_watercolor_sheet.png,72,66,8630
-props/bone.png,props,ui_kennel_kit_watercolor_sheet.png,114,70,14469
+props/ball_tooth.png,props,"gemini-white-sheet (user, 2026-12-09)",39,39,3912
+props/bicycle.png,props,"gemini-white-sheet (user, 2026-12-09)",102,68,16998
+props/bone.png,props,"gemini-white-sheet (user, 2026-12-09)",54,51,5997
+props/bone_chew.png,props,"gemini-white-sheet (user, 2026-12-09)",48,51,5312
 props/bowl.png,props,ui_kennel_kit_watercolor_sheet.png,112,74,16269
+props/bowl_food.png,props,"gemini-white-sheet (user, 2026-12-09)",70,46,7878
+props/bowl_metal.png,props,"gemini-white-sheet (user, 2026-12-09)",70,44,7243
+props/bowl_water.png,props,"gemini-white-sheet (user, 2026-12-09)",64,46,7147
+props/bowl_wood.png,props,"gemini-white-sheet (user, 2026-12-09)",69,54,8638
+props/bush_1.png,props,"gemini-white-sheet (user, 2026-12-09)",58,50,7289
+props/bush_2.png,props,"gemini-white-sheet (user, 2026-12-09)",60,54,8448
+props/bush_3.png,props,"gemini-white-sheet (user, 2026-12-09)",51,49,6324
+props/cabinet.png,props,"gemini-white-sheet (user, 2026-12-09)",76,92,14708
 props/collar.png,props,ui_kennel_kit_watercolor_sheet.png,94,64,14408
+props/cones.png,props,"gemini-white-sheet (user, 2026-12-09)",55,39,4842
+props/cup_gold.png,props,"gemini-white-sheet (user, 2026-12-09)",59,71,9541
+props/cup_silver.png,props,"gemini-white-sheet (user, 2026-12-09)",52,63,7395
+props/dog_bed.png,props,"gemini-white-sheet (user, 2026-12-09)",96,58,12929
+props/fence.png,props,"gemini-white-sheet (user, 2026-12-09)",148,58,17097
+props/firewood.png,props,"gemini-white-sheet (user, 2026-12-09)",67,48,7842
+props/first_aid.png,props,"gemini-white-sheet (user, 2026-12-09)",62,58,8039
 props/flower.png,props,ui_kennel_kit_watercolor_sheet.png,126,160,47076
+props/flowerbed.png,props,"gemini-white-sheet (user, 2026-12-09)",78,54,11198
+props/gate.png,props,"gemini-white-sheet (user, 2026-12-09)",121,65,17010
+props/hurdle.png,props,"gemini-white-sheet (user, 2026-12-09)",64,69,7328
+props/kennel_1.png,props,"gemini-white-sheet (user, 2026-12-09)",91,87,17162
+props/kennel_2.png,props,"gemini-white-sheet (user, 2026-12-09)",86,85,16358
+props/kennel_3.png,props,"gemini-white-sheet (user, 2026-12-09)",86,81,15538
+props/medal_rosette.png,props,"gemini-white-sheet (user, 2026-12-09)",33,38,3260
+props/photo_frame.png,props,"gemini-white-sheet (user, 2026-12-09)",44,55,5495
+props/photo_frame_small.png,props,"gemini-white-sheet (user, 2026-12-09)",44,35,3510
+props/ramp.png,props,"gemini-white-sheet (user, 2026-12-09)",123,70,17911
+props/ring_toy.png,props,"gemini-white-sheet (user, 2026-12-09)",47,47,5426
 props/rope.png,props,ui_kennel_kit_watercolor_sheet.png,106,52,9337
+props/rope_toy.png,props,"gemini-white-sheet (user, 2026-12-09)",59,58,6764
+props/rosette.png,props,"gemini-white-sheet (user, 2026-12-09)",43,65,7589
+props/rug.png,props,"gemini-white-sheet (user, 2026-12-09)",96,57,10725
+props/scales.png,props,"gemini-white-sheet (user, 2026-12-09)",63,74,8623
 props/sprig.png,props,ui_kennel_kit_watercolor_sheet.png,74,60,9441
+props/stove.png,props,"gemini-white-sheet (user, 2026-12-09)",60,95,10744
+props/table.png,props,"gemini-white-sheet (user, 2026-12-09)",80,69,11799
+props/tire.png,props,"gemini-white-sheet (user, 2026-12-09)",53,56,7019
+props/tree_autumn.png,props,"gemini-white-sheet (user, 2026-12-09)",92,120,23178
+props/tree_spring.png,props,"gemini-white-sheet (user, 2026-12-09)",101,119,25852
+props/tree_summer.png,props,"gemini-white-sheet (user, 2026-12-09)",95,119,23440
+props/tree_winter.png,props,"gemini-white-sheet (user, 2026-12-09)",90,116,25357
+props/truck.png,props,"gemini-white-sheet (user, 2026-12-09)",133,78,21863
+props/well.png,props,"gemini-white-sheet (user, 2026-12-09)",81,99,18659
 ui/bar_level.png,ui,ui_kennel_kit_watercolor_sheet.png,277,32,20677
 ui/btn_round.png,ui,ui_kennel_kit_watercolor_sheet.png,54,54,7072
 ui/btn_wide.png,ui,ui_kennel_kit_watercolor_sheet.png,188,74,26318
-ui/btn_wood.png,ui,ui_kennel_kit_watercolor_sheet.png,256,136,59398
+ui/btn_wood.png,ui,procedural (tools/generate_ui.py),256,136,59398
 ui/card_portrait_gsd.png,ui,ui_kennel_kit_watercolor_sheet.png,204,362,194833
 ui/deco_banner.png,ui,ui_kennel_kit_watercolor_sheet.png,69,236,37258
 ui/deco_letter.png,ui,ui_kennel_kit_watercolor_sheet.png,191,280,101335
@@ -89,9 +176,9 @@ ui/panel_card_stats.png,ui,ui_kennel_kit_watercolor_sheet.png,277,377,206317
 ui/panel_dialog.png,ui,ui_kennel_kit_watercolor_sheet.png,334,138,80230
 ui/panel_inventory.png,ui,ui_kennel_kit_watercolor_sheet.png,346,228,148972
 ui/panel_litter.png,ui,ui_kennel_kit_watercolor_sheet.png,402,258,252687
-ui/paper_bg.png,ui,ui_kennel_kit_watercolor_sheet.png,512,512,315360
+ui/paper_bg.png,ui,procedural (tools/generate_ui.py),512,512,315360
 ui/portrait_round_1.png,ui,ui_kennel_kit_watercolor_sheet.png,134,134,46746
 ui/portrait_round_2.png,ui,ui_kennel_kit_watercolor_sheet.png,134,134,45601
 ui/portrait_round_3.png,ui,ui_kennel_kit_watercolor_sheet.png,134,134,45822
-ui/slider_grabber.png,ui,ui_kennel_kit_watercolor_sheet.png,48,48,538
-ui/vignette.png,ui,ui_kennel_kit_watercolor_sheet.png,540,960,14234
+ui/slider_grabber.png,ui,procedural (tools/generate_ui.py),48,48,538
+ui/vignette.png,ui,procedural (tools/generate_ui.py),540,960,14234

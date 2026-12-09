@@ -48,6 +48,12 @@ func _apply_dev_args() -> void:
 		var dogs := GameState.alive_dogs()
 		if not dogs.is_empty():
 			payload = {"dog_id": dogs[0].id}
+	if GameState.started and screen == &"pedigree":
+		if payload.is_empty():
+			var alive := GameState.alive_dogs()
+			if not alive.is_empty():
+				payload = {"dog_id": alive[0].id}
+		payload["tab"] = int(args.get("tab", 0))
 	SceneRouter.goto(screen, payload, false)
 
 	if args.has("shot"):

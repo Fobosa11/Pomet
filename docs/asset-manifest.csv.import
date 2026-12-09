@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dvxaukn3swnjg"
+
+[deps]
+
+files=["res://docs/asset-manifest.category.translation", "res://docs/asset-manifest.source.translation", "res://docs/asset-manifest.width.translation", "res://docs/asset-manifest.height.translation", "res://docs/asset-manifest.bytes.translation"]
+
+source_file="res://docs/asset-manifest.csv"
+dest_files=["res://docs/asset-manifest.category.translation", "res://docs/asset-manifest.source.translation", "res://docs/asset-manifest.width.translation", "res://docs/asset-manifest.height.translation", "res://docs/asset-manifest.bytes.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

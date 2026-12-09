@@ -200,7 +200,7 @@ func _dog_mood_phrase(dog: DogData, index: int) -> String:
 		_: return UIStrings.t("JOURNAL_CALM", "спокойно отдыхает после прогулки")
 
 
-func _dog_row(dog: DogData, index: int) -> Button:
+func _dog_row(dog: DogData, _index: int) -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(0, 150)
 	btn.add_theme_stylebox_override("normal", _row_style(Color(0.99, 0.95, 0.86, 0.9)))
@@ -220,12 +220,11 @@ func _dog_row(dog: DogData, index: int) -> Button:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(row)
 
-	var portraits: Array[String] = ["ui/portrait_round_1.png", "ui/portrait_round_2.png", "ui/portrait_round_3.png"]
-	var portrait_tex := UIKit.art(portraits[index % portraits.size()])
-	if portrait_tex != null:
-		var portrait := UIKit.texture_rect(portrait_tex, Vector2(108, 108))
-		portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(portrait)
+	var sprite := UIKit.dog_sprite(dog.stage_id(GameState.day))
+	if sprite != null:
+		var picture := UIKit.texture_rect(sprite, Vector2(128, 104))
+		picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(picture)
 
 	var info := UIKit.vbox(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

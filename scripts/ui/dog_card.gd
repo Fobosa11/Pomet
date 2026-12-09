@@ -3,11 +3,6 @@ extends ScreenBase
 
 var dog: DogData
 
-const COAT_NAMES := {
-	"sable": "Зонарный",
-	"black_tan": "Чепрачный",
-	"black": "Чёрный",
-}
 
 
 func setup(p: Dictionary) -> void:
@@ -84,9 +79,9 @@ func _header() -> HBoxContainer:
 func _hero() -> HBoxContainer:
 	var hero := UIKit.hbox(20)
 
-	var portrait_tex := UIKit.art("ui/card_portrait_gsd.png")
+	var portrait_tex := UIKit.dog_sprite(dog.stage_id(GameState.day))
 	if portrait_tex != null:
-		var portrait := UIKit.texture_rect(portrait_tex, Vector2(320, 600))
+		var portrait := UIKit.texture_rect(portrait_tex, Vector2(360, 430))
 		portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		hero.add_child(portrait)
 
@@ -189,7 +184,7 @@ func _genetics_panel() -> PanelContainer:
 	rows.add_theme_constant_override("v_separation", 6)
 	col.add_child(rows)
 
-	rows.add_child(UIKit.icon_text(&"shield", _coat_text(), 26))
+	rows.add_child(UIKit.icon_text(&"shield", dog.coat_text(), 26))
 	rows.add_child(UIKit.icon_text(&"medal", _hd_text(GeneticsService.hd_grade(dog.genome)), 26))
 	rows.add_child(UIKit.icon_text(&"pedigree", UIStrings.tf("DOG_COI", "COI: %s", [_percent(dog.coi)]), 26))
 	rows.add_child(UIKit.icon_text(&"stethoscope", _sod1_text(), 26))
@@ -212,7 +207,8 @@ func _pedigree_panel() -> PanelContainer:
 
 	var open_btn := UIKit.button(UIStrings.t("DOG_OPEN_PEDIGREE", "Открыть родословную"), &"pedigree", 26)
 	open_btn.custom_minimum_size = Vector2(0, 100)
-	open_btn.pressed.connect(func() -> void: toast(UIStrings.t("SOON", "Раздел появится на следующем этапе")))
+	open_btn.pressed.connect(func() -> void:
+		SceneRouter.goto(&"pedigree", {"dog_id": dog.id}))
 	col.add_child(open_btn)
 	return panel
 
@@ -220,7 +216,7 @@ func _pedigree_panel() -> PanelContainer:
 func _parent_row(icon_name: StringName, title: String, parent_id: StringName, female: bool) -> HBoxContainer:
 	var row := UIKit.hbox(12)
 	row.add_child(UIKit.icon_text(icon_name, title, 26, PometTheme.INK_SOFT))
-	var parent := GameState.get_dog(parent_id)
+	var parent := GameState.find_dog(parent_id)
 	var text := UIStrings.t("DOG_UNKNOWN_F", "неизвестна") if female else UIStrings.t("DOG_UNKNOWN_M", "неизвестен")
 	if parent != null:
 		text = parent.display_name + " · " + parent.age_text(GameState.day)
@@ -339,17 +335,6 @@ func _trait_tint(value: float) -> Color:
 	if value >= 0.45:
 		return PometTheme.PAPER_DARK
 	return Color("#eee0c4")
-
-
-func _coat_text() -> String:
-	var coat := String(GeneticsService.coat_id(dog.genome))
-	var base := coat.replace("_long", "").replace("_white", "")
-	var text: String = COAT_NAMES.get(base, base)
-	if coat.contains("_long"):
-		text += ", " + UIStrings.t("COAT_LONG", "длинная шерсть")
-	if coat.contains("_white"):
-		text += ", " + UIStrings.t("COAT_WHITE", "белые пятна")
-	return text
 
 
 func _hd_text(grade: StringName) -> String:

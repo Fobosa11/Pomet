@@ -73,6 +73,25 @@ func coat_id() -> StringName:
 	return GeneticsService.coat_id(genome)
 
 
+const COAT_BASE_NAMES := {
+	"sable": "Зонарный",
+	"black_tan": "Чепрачный",
+	"black": "Чёрный",
+}
+
+
+## Локализованное название окраса: «Чепрачный, длинная шерсть».
+func coat_text() -> String:
+	var coat := String(coat_id())
+	var base := coat.replace("_long", "").replace("_white", "")
+	var text := UIStrings.t("COAT_" + base.to_upper(), String(COAT_BASE_NAMES.get(base, base)))
+	if coat.contains("_long"):
+		text += ", " + UIStrings.t("COAT_LONG", "длинная шерсть")
+	if coat.contains("_white"):
+		text += ", " + UIStrings.t("COAT_WHITE", "белые пятна")
+	return text
+
+
 func is_female() -> bool:
 	return sex == Sex.FEMALE
 
