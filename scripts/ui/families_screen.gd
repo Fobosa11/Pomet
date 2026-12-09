@@ -41,7 +41,7 @@ func _puppy_card(dog: DogData) -> PanelContainer:
 				toast(UIStrings.tf("FAMILIES_PLACED", "%s уехал к семье", [dog.display_name]))
 			else:
 				toast(UIStrings.t("FAMILIES_POOR_MATCH", "Совместимость недостаточно высокая"))
-			SceneRouter.replace(&"families"))
+			SceneRouter.refresh())
 		flow.add_child(btn)
 	col.add_child(flow)
 	return panel

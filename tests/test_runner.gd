@@ -18,6 +18,7 @@ func _ready() -> void:
 	_suite_training_families()
 	_suite_time()
 	_suite_data()
+	_suite_ui()
 	_finish()
 
 
@@ -487,4 +488,48 @@ func _suite_data() -> void:
 		_check(not breed.base_genome.is_empty(), "у породы %s задан базовый геном" % id)
 	_check(ResourceLoader.exists("res://assets/art/ui/btn_wood.png"), "текстура кнопки на месте")
 	_check(UIStrings.t("GAME_TITLE", "запасной") != "запасной", "перевод GAME_TITLE загружен")
+
+
+# ---------------------------------------------------------------- интерфейс
+func _suite_ui() -> void:
+	_suite("интерфейс")
+
+	# Кнопка — не контейнер: дочерняя подпись не влияет на минимальный размер.
+	# Если ширину не задать явно, в HFlow/HBox текст обрезается до нуля.
+	for text in ["Поощрение", "Коррекция", "Социальный", "Купить +7 дн."]:
+		var btn := UIKit.button(text, &"cup", 24)
+		_check(btn.custom_minimum_size.x > 0.0, "у кнопки «%s» задана минимальная ширина" % text)
+		var needed := PometTheme.body_font().get_string_size(
+			text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 24.0).x
+		_check(btn.custom_minimum_size.x >= needed,
+			"ширина кнопки «%s» вмещает подпись (%.0f >= %.0f)" % [text, btn.custom_minimum_size.x, needed])
+		btn.free()
+
+	# replace() обнуляет стек, refresh() — нет: иначе «назад» перестаёт работать.
+	# Ловим именно тот шаблон, из-за которого кнопка «назад» умирала:
+	# экран перерисовывает сам себя через replace(своё_имя).
+	_check(SceneRouter.has_method("refresh"), "у роутера есть refresh() для перерисовки на месте")
+	var screens := {
+		"training": "res://scripts/ui/training_screen.gd",
+		"vet": "res://scripts/ui/vet_screen.gd",
+		"shop": "res://scripts/ui/shop_screen.gd",
+		"families": "res://scripts/ui/families_screen.gd",
+		"settings": "res://scripts/ui/settings_screen.gd",
+		"hub": "res://scripts/ui/hub.gd",
+	}
+	for screen in screens.keys():
+		var source := FileAccess.get_file_as_string(screens[screen])
+		_check(not source.is_empty(), "читается скрипт экрана %s" % screen)
+		var self_replace := 'SceneRouter.replace(&"%s")' % screen
+		_check(not source.contains(self_replace),
+			"экран %s не сбрасывает историю через replace(сам себя)" % screen)
+
+	# Экран тренировки перерисовывается на месте — выбранный метод должен пережить refresh().
+	var training_script: GDScript = load("res://scripts/ui/training_screen.gd")
+	var training: Control = training_script.new()
+	training.setup({"method": "pressure"})
+	_eq(String(training.get("method")), "pressure", "тренировка берёт метод из payload")
+	training.setup({})
+	_eq(String(training.get("method")), "reward", "без payload метод по умолчанию — поощрение")
+	training.free()
 	_check(TranslationServer.get_loaded_locales().size() > 0, "локализация подключена")

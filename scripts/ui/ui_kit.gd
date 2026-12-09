@@ -112,6 +112,16 @@ static func button(text: String, icon_name: StringName = &"", size: int = 38) ->
 	lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(lbl)
+
+	# Button — не контейнер: подпись-потомок не входит в минимальный размер.
+	# Без этого в HBox/HFlow кнопка сжимается до нуля и текст пропадает.
+	# Считаем ширину по метрикам шрифта, которым подпись реально рисуется.
+	var font := PometTheme.body_font()
+	var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, float(size)).x
+	var needed := text_width + 34.0
+	if tex != null:
+		needed += float(size + 16) + 14.0
+	b.custom_minimum_size.x = maxf(needed, 120.0)
 	return b
 
 

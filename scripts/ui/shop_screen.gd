@@ -31,7 +31,7 @@ func _food_card() -> PanelContainer:
 	btn.pressed.connect(func() -> void:
 		var r := GameState.buy_food(7)
 		toast(UIStrings.t("SHOP_BOUGHT", "Покупка оформлена") if bool(r["ok"]) else UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
-		SceneRouter.replace(&"shop"))
+		SceneRouter.refresh())
 	row.add_child(btn)
 	return panel
 
@@ -49,6 +49,6 @@ func _item_card(item: ItemDef) -> PanelContainer:
 	btn.pressed.connect(func() -> void:
 		var r := GameState.buy_item(item.id)
 		toast(UIStrings.t("SHOP_BOUGHT", "Покупка оформлена") if bool(r["ok"]) else UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
-		SceneRouter.replace(&"shop"))
+		SceneRouter.refresh())
 	row.add_child(btn)
 	return panel

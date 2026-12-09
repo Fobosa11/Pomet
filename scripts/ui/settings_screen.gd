@@ -85,7 +85,7 @@ func _language_panel() -> PanelContainer:
 		UIKit.set_enabled_state(btn, current != code)
 		btn.pressed.connect(func() -> void:
 			SettingsService.set_locale(code)
-			SceneRouter.replace(&"settings"))
+			SceneRouter.refresh())
 		row.add_child(btn)
 	col.add_child(row)
 	return panel
@@ -157,7 +157,7 @@ func _slot_row(slot: int) -> HBoxContainer:
 		save_btn.pressed.connect(func() -> void:
 			if SaveService.save_game(slot):
 				toast(UIStrings.t("SET_SAVED", "Сохранено"))
-				SceneRouter.replace(&"settings"))
+				SceneRouter.refresh())
 		row.add_child(save_btn)
 
 	var load_btn := UIKit.button(UIStrings.t("SET_LOAD", "Загрузить"), &"load", 22)

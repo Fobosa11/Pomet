@@ -99,6 +99,15 @@ func replace(screen: StringName, payload: Dictionary = {}) -> void:
 	goto(screen, payload, false)
 
 
+## Перерисовать текущий экран, сохранив стек навигации.
+## Нужно экранам, которые меняют состояние на месте (язык, покупка, настройки):
+## replace() здесь обнулил бы историю, и кнопка «назад» перестала бы работать.
+func refresh() -> void:
+	if _current_name == &"":
+		return
+	goto(_current_name, _current_payload, false)
+
+
 func back() -> void:
 	if _busy:
 		return
