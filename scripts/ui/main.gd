@@ -37,6 +37,10 @@ func _apply_dev_args() -> void:
 		GameState.new_game(12345)
 	elif args.has("load") and SaveService.has_save(int(args["load"])):
 		SaveService.load_game(int(args["load"]))
+	if GameState.started and args.has("breed"):
+		_dev_breed()
+	if GameState.started and args.has("days"):
+		TimeService.advance_day(maxi(1, int(args["days"])))
 
 	var screen: StringName = StringName(args.get("screen", "main_menu"))
 	var payload := {}
@@ -54,10 +58,61 @@ func _apply_dev_args() -> void:
 			if not alive.is_empty():
 				payload = {"dog_id": alive[0].id}
 		payload["tab"] = int(args.get("tab", 0))
+	if GameState.started and screen == &"breeding":
+		if args.has("dam"):
+			payload["dam"] = StringName(args["dam"])
+		if args.has("sire"):
+			payload["sire"] = StringName(args["sire"])
+	if GameState.started and screen == &"litter":
+		if args.has("litter"):
+			payload["litter_id"] = String(args["litter"])
+		elif payload.is_empty() and not GameState.litters.is_empty():
+			payload = {"litter_id": String(GameState.litters.back().get("id", ""))}
 	SceneRouter.goto(screen, payload, false)
 
 	if args.has("shot"):
 		_capture_and_quit(String(args["shot"]))
+
+
+## Дев-режим: сразу свести первую взрослую суку с наименее родственным кобелём.
+func _dev_breed() -> void:
+	var dam: DogData = null
+	for dog in GameState.alive_dogs():
+		if dog.is_female() and dog.stage(GameState.day) == DogData.Stage.ADULT:
+			dam = dog
+			break
+	if dam == null:
+		return
+	var studs := _dev_studs()
+	var chosen: DogData = null
+	var best_coi := 2.0
+	for dog in studs:
+		if dog.id == dam.id:
+			continue
+		var check := BreedingService.check_pair(dam, dog, GameState.dog_index(),
+			GameState.day, GameState.pregnancies)
+		if not bool(check["ok"]):
+			continue
+		if float(check["coi"]) < best_coi:
+			best_coi = float(check["coi"])
+			chosen = dog
+	if chosen == null and not studs.is_empty():
+		chosen = studs[0]
+	if chosen != null:
+		GameState.start_pregnancy(dam.id, chosen.id)
+
+
+func _dev_studs() -> Array[DogData]:
+	var out: Array[DogData] = []
+	for dog in GameState.alive_dogs():
+		if not dog.is_female() and dog.stage(GameState.day) == DogData.Stage.ADULT:
+			out.append(dog)
+	for dog in GameState.external_dogs.values():
+		var external: DogData = dog
+		if external.is_alive() and not external.is_female() \
+				and external.stage(GameState.day) == DogData.Stage.ADULT:
+			out.append(external)
+	return out
 
 
 func _capture_and_quit(path: String) -> void:

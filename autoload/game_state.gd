@@ -13,6 +13,8 @@ var reputation: int = START_REPUTATION
 var day: int = 1
 var flags: Dictionary = {}
 var litters: Array = []
+var pregnancies: Array = []
+var next_litter_number: int = 1
 var families: Dictionary = {}
 var pending_events: Array = []
 var next_dog_number: int = 1
@@ -25,6 +27,8 @@ func new_game(p_seed: int = 0) -> void:
 	external_dogs.clear()
 	dog_order.clear()
 	litters.clear()
+	pregnancies.clear()
+	next_litter_number = 1
 	families.clear()
 	pending_events.clear()
 	flags = {}
@@ -51,8 +55,8 @@ func new_game(p_seed: int = 0) -> void:
 	var stud := _make_external(&"ext_0003", "Кайзер", DogData.Sex.MALE, day - 900)
 	var stud_sire := _make_external(&"ext_0004", "Ондо", DogData.Sex.MALE, day - 1600)
 	var stud_dam := _make_external(&"ext_0005", "Дина", DogData.Sex.FEMALE, day - 1500)
-	stud_sire.dead_day = day - 300
-	stud_dam.dead_day = day - 200
+	stud_sire.dead_day = 0
+	stud_dam.dead_day = 0
 	stud.mother_id = stud_dam.id
 	stud.father_id = stud_sire.id
 	external_dogs[grand_sire.id] = grand_sire
@@ -172,6 +176,92 @@ func next_dog_id() -> StringName:
 	return id
 
 
+# ---------------------------------------------------------------- разведение
+## Вязка: проверка пары, оплата, запись о беременности. Возвращает результат для UI.
+func start_pregnancy(dam_id: StringName, sire_id: StringName) -> Dictionary:
+	var dam := get_dog(dam_id)
+	var sire := find_dog(sire_id)
+	var check := BreedingService.check_pair(dam, sire, dog_index(), day, pregnancies)
+	if not bool(check["ok"]):
+		return {"ok": false, "check": check}
+	var cost := int(check["cost"])
+	if not can_afford(cost):
+		return {"ok": false, "check": check, "error": &"money"}
+	add_money(-cost)
+	var pregnancy := BreedingService.make_pregnancy(dam, sire, day, RNGService.rng,
+		float(check["coi"]), StringName(String(check["risk"])))
+	pregnancies.append(pregnancy)
+	EventBus.pregnancy_started.emit(dam.id)
+	return {"ok": true, "check": check, "pregnancy": pregnancy, "cost": cost}
+
+
+## Беременность конкретной собаки (или {}).
+func pregnancy_of(dam_id: StringName) -> Dictionary:
+	return BreedingService.pregnancy_for(dam_id, pregnancies, day)
+
+
+func active_pregnancies() -> Array:
+	var out: Array = []
+	for entry in pregnancies:
+		var p: Dictionary = entry
+		if int(p.get("due_day", 0)) > day:
+			out.append(p)
+	return out
+
+
+## Роды для всех, кому пора. Вызывается из TimeService после тика собак.
+func process_births() -> Array:
+	var events: Array = []
+	var remaining: Array = []
+	for entry in pregnancies:
+		var pregnancy: Dictionary = entry
+		if int(pregnancy.get("due_day", 0)) > day:
+			remaining.append(pregnancy)
+			continue
+		var litter_id := "litter_%04d" % next_litter_number
+		next_litter_number += 1
+		var result := BreedingService.deliver(pregnancy, dog_index(), day, RNGService.rng,
+			litter_id, func() -> StringName: return next_dog_id())
+		if result.is_empty():
+			# Родители исчезли (умерли) — беременность просто снимается.
+			continue
+		var litter: Dictionary = result["litter"]
+		litters.append(litter)
+		var puppies: Array = result["puppies"]
+		for puppy in puppies:
+			_add_dog(puppy)
+		var index := dog_index()
+		for puppy in puppies:
+			puppy.coi = GeneticsService.coi(puppy, index)
+		var mother := get_dog(StringName(String(litter["mother_id"])))
+		if mother != null:
+			mother.energy = clampf(mother.energy - BreedingService.BIRTH_ENERGY_COST, 0.0, 100.0)
+			mother.health = clampf(mother.health - BreedingService.BIRTH_HEALTH_COST, 0.0, 100.0)
+			mother.mood = clampf(mother.mood + BreedingService.BIRTH_MOOD_BONUS, 0.0, 100.0)
+			EventBus.dog_changed.emit(mother.id)
+		events.append(result)
+		EventBus.litter_born.emit(StringName(litter_id))
+	pregnancies = remaining
+	return events
+
+
+func get_litter(litter_id: String) -> Dictionary:
+	for entry in litters:
+		var litter: Dictionary = entry
+		if String(litter.get("id", "")) == litter_id:
+			return litter
+	return {}
+
+
+func puppies_of(litter: Dictionary) -> Array[DogData]:
+	var out: Array[DogData] = []
+	for puppy_id in litter.get("puppy_ids", []):
+		var dog := get_dog(StringName(String(puppy_id)))
+		if dog != null:
+			out.append(dog)
+	return out
+
+
 func to_dict() -> Dictionary:
 	var dog_list: Array = []
 	for id in dog_order:
@@ -190,6 +280,8 @@ func to_dict() -> Dictionary:
 		"dogs": dog_list,
 		"external": _external_list(),
 		"litters": litters.duplicate(true),
+		"pregnancies": pregnancies.duplicate(true),
+		"next_litter_number": next_litter_number,
 		"families": families.duplicate(true),
 		"pending_events": pending_events.duplicate(true),
 		"flags": flags.duplicate(true),
@@ -220,6 +312,8 @@ func from_dict(data: Dictionary) -> void:
 	reputation = int(data.get("reputation", START_REPUTATION))
 	next_dog_number = int(data.get("next_dog_number", 1))
 	litters = (data.get("litters", []) as Array).duplicate(true)
+	pregnancies = (data.get("pregnancies", []) as Array).duplicate(true)
+	next_litter_number = int(data.get("next_litter_number", 1))
 	families = (data.get("families", {}) as Dictionary).duplicate(true)
 	pending_events = (data.get("pending_events", []) as Array).duplicate(true)
 	flags = (data.get("flags", {}) as Dictionary).duplicate(true)
@@ -240,6 +334,8 @@ func reset_runtime() -> void:
 	external_dogs.clear()
 	dog_order.clear()
 	litters.clear()
+	pregnancies.clear()
+	next_litter_number = 1
 	families.clear()
 	pending_events.clear()
 	flags = {}

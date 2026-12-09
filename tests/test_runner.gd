@@ -12,6 +12,7 @@ func _ready() -> void:
 	_suite_calendar()
 	_suite_genetics()
 	_suite_pedigree()
+	_suite_breeding()
 	_suite_save()
 	_suite_economy()
 	_suite_time()
@@ -220,6 +221,136 @@ func _suite_pedigree() -> void:
 
 	# Описание окраса доступно для UI
 	_eq(kid.coat_text().is_empty(), false, "у окраса есть текстовое описание")
+
+
+# ---------------------------------------------------------------- разведение
+func _suite_breeding() -> void:
+	_suite("разведение")
+	GameState.new_game(777)
+	var dam := GameState.get_dog(&"dog_0001")
+	var sire := GameState.find_dog(&"ext_0003")
+	_check(dam != null and sire != null, "в новой игре есть сука и внешний кобель")
+	if dam == null or sire == null:
+		return
+
+	var check := BreedingService.check_pair(dam, sire, GameState.dog_index(),
+		GameState.day, GameState.pregnancies)
+	_check(bool(check["ok"]), "здоровая неродственная пара допустима")
+	_eq(int(check["cost"]), int(Database.balance_value("costs.breeding_max", 0)),
+		"внешний кобель — премиум-стоимость")
+	_eq(int(check["litter_min"]), 4, "минимум помёта из баланса")
+	_eq(int(check["litter_max"]), 9, "максимум помёта из баланса")
+	_approx(float(check["coi"]), 0.0, 0.01, "COI неродственной пары ≈ 0")
+	_eq(check["risk"], &"ok", "риск пары — норма")
+
+	var money_before := GameState.money
+	var result := GameState.start_pregnancy(dam.id, sire.id)
+	_check(bool(result["ok"]), "вязка проходит")
+	_eq(GameState.money, money_before - int(check["cost"]), "стоимость вязки списана")
+	_eq(GameState.pregnancies.size(), 1, "беременность записана")
+	var pregnancy: Dictionary = GameState.pregnancies[0]
+	_eq(int(pregnancy["due_day"]), GameState.day + 63, "роды через 63 дня")
+	var size := int(pregnancy["litter_size"])
+	_check(size >= 4 and size <= 9, "размер помёта в границах 4–9")
+	_check(not GameState.pregnancy_of(dam.id).is_empty(), "беременность видна по собаке")
+
+	var again := BreedingService.check_pair(dam, sire, GameState.dog_index(),
+		GameState.day, GameState.pregnancies)
+	_check(not bool(again["ok"]), "повторная вязка беременной суки запрещена")
+	_check((again["reasons"] as Array).has(&"dam_pregnant"), "причина — сука уже ждёт щенков")
+
+	# Критерий приёмки M2: помёт из 6 щенков собирается и сохраняется.
+	GameState.pregnancies[0]["litter_size"] = 6
+	GameState.day += 62
+	_eq(GameState.process_births().size(), 0, "до срока родов нет")
+	GameState.day += 1
+	var births := GameState.process_births()
+	_eq(births.size(), 1, "в срок родился помёт")
+	if births.is_empty():
+		return
+	var litter: Dictionary = births[0]["litter"]
+	_eq(int(litter["born"]), 6, "помёт из шести щенков")
+	_eq(int(litter["planned"]), 6, "планировалось шесть щенков")
+	_eq(GameState.litters.size(), 1, "помёт записан в GameState")
+	var puppies := GameState.puppies_of(litter)
+	_eq(puppies.size(), 6, "шесть щенков в питомнике")
+	for puppy in puppies:
+		_eq(puppy.mother_id, dam.id, "у щенка мать — Ева")
+		_eq(puppy.father_id, sire.id, "у щенка отец — Кайзер")
+		_check(puppy.genome.has("A"), "у щенка есть геном")
+		_check(puppy.coi >= 0.0 and puppy.coi <= 1.0, "COI щенка в диапазоне")
+	_eq(GameState.pregnancies.size(), 0, "после родов беременность снята")
+	_check(GameState.alive_dogs().size() >= 2 + puppies.size(), "щенки добавились в питомник")
+
+	# Round-trip: помёт и беременность переживают сохранение/загрузку.
+	GameState.add_money(10_000)
+	var second := GameState.start_pregnancy(dam.id, sire.id)
+	_check(bool(second["ok"]), "вторая вязка проходит")
+	var slot := 97
+	SaveService.save(slot, GameState.to_dict())
+	SaveService.load_game(slot)
+	_eq(GameState.litters.size(), 1, "после загрузки помёт на месте")
+	_eq(GameState.puppies_of(GameState.litters[0]).size(), 6, "после загрузки шесть щенков")
+	_eq(GameState.pregnancies.size(), 1, "после загрузки беременность на месте")
+	SaveService.delete_slot(slot)
+
+	# Пороговые правила пары: отец × дочь — предупреждение, не блок.
+	var by_id := {}
+	var old_sire := _test_dog(&"b_sire", 100)
+	var daughter := _test_dog(&"b_daughter", 200, &"", old_sire.id)
+	daughter.sex = DogData.Sex.FEMALE
+	by_id[old_sire.id] = old_sire
+	by_id[daughter.id] = daughter
+	GameState.day = 900
+	var incest := BreedingService.check_pair(daughter, old_sire, by_id, GameState.day, [])
+	_approx(float(incest["coi"]), 0.25, 0.02, "COI отец × дочь ≈ 25%")
+	_eq(incest["risk"], &"severe", "риск отец × дочь — severe")
+	_check(bool(incest["ok"]), "вязка отца с дочерью разрешена с предупреждением")
+	_check((incest["warnings"] as Array).has(&"severe"), "предупреждение попало в прогноз")
+
+	# Четыре поколения сибсов дают COI > 0.4 — блок.
+	var founders_a := _test_dog(&"b_pa", 1)
+	var founders_b := _test_dog(&"b_pb", 1)
+	var sib_a := _test_dog(&"b_a", 100, founders_a.id, founders_b.id)
+	var sib_b := _test_dog(&"b_b", 100, founders_a.id, founders_b.id)
+	var sib_c := _test_dog(&"b_c", 200, sib_a.id, sib_b.id)
+	var sib_d := _test_dog(&"b_d", 200, sib_a.id, sib_b.id)
+	var gen_e := _test_dog(&"b_e", 300, sib_c.id, sib_d.id)
+	var gen_f := _test_dog(&"b_f", 300, sib_c.id, sib_d.id)
+	var gen_g := _test_dog(&"b_g", 400, gen_e.id, gen_f.id)
+	var gen_h := _test_dog(&"b_h", 400, gen_e.id, gen_f.id)
+	sib_c.sex = DogData.Sex.FEMALE
+	sib_d.sex = DogData.Sex.MALE
+	gen_e.sex = DogData.Sex.FEMALE
+	gen_f.sex = DogData.Sex.MALE
+	gen_g.sex = DogData.Sex.FEMALE
+	gen_h.sex = DogData.Sex.MALE
+	GameState.day = 900
+	var high := {}
+	for d in [founders_a, founders_b, sib_a, sib_b, sib_c, sib_d, gen_e, gen_f, gen_g, gen_h]:
+		high[d.id] = d
+	var blocked := BreedingService.check_pair(gen_g, gen_h, high, GameState.day, [])
+	_check(float(blocked["coi"]) > 0.4, "четыре поколения сибсов дают COI > 40%")
+	_eq(blocked["risk"], &"blocked", "такая пара заблокирована")
+	_check(not bool(blocked["ok"]), "блокировка запрещает вязку")
+	_check((blocked["reasons"] as Array).has(&"coi_block"), "причина — слишком близкое родство")
+
+	# Здоровье и возраст блокируют пару.
+	var weak := _test_dog(&"b_weak", 100)
+	weak.sex = DogData.Sex.FEMALE
+	weak.health = 30.0
+	var weak_check := BreedingService.check_pair(weak, old_sire,
+		{weak.id: weak, old_sire.id: old_sire}, GameState.day, [])
+	_check((weak_check["reasons"] as Array).has(&"dam_health"), "слабое здоровье блокирует вязку")
+	var young := _test_dog(&"b_young", 890)
+	young.sex = DogData.Sex.FEMALE
+	var young_check := BreedingService.check_pair(young, old_sire,
+		{young.id: young, old_sire.id: old_sire}, GameState.day, [])
+	_check((young_check["reasons"] as Array).has(&"dam_not_adult"), "щенок не допускается к вязке")
+
+	# Риск осложнений растёт с COI.
+	_check(BreedingService.birth_risk(0.3, dam) > BreedingService.birth_risk(0.0, dam),
+		"при высоком COI риск осложнений выше")
 
 
 # ---------------------------------------------------------------- сейвы

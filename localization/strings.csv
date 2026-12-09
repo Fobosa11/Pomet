@@ -2,6 +2,33 @@ keys,ru,en
 AGE_MONTHS,%d мес.,%d mo
 AGE_WEEKS,%d нед.,%d wk
 AGE_YEARS,%d г.,%d yr
+BREED_COI,COI щенков,COI of puppies
+BREED_COST,Стоимость вязки: %s,Breeding fee: %s
+BREED_DAM,Мать,Dam
+BREED_DONE,Вязка состоялась,The mating took place
+BREED_EXT_STUD,внешний,outside
+BREED_FORECAST,Прогноз помёта,Litter forecast
+BREED_LITTERS,Помёты,Litters
+BREED_LITTER_RANGE,%d–%d щенков,%d–%d puppies
+BREED_NO_DAM,Нет подходящей взрослой суки,No adult dam available
+BREED_NO_LITTERS,Помётов пока не было,No litters yet
+BREED_NO_MONEY,Не хватает кредитов,Not enough credits
+BREED_NO_SIRE,Нет подходящего взрослого кобеля,No adult sire available
+BREED_PICK_DAM,Выберите суку,Choose a dam
+BREED_PICK_SIRE,Выберите кобеля,Choose a sire
+BREED_REASON_AGE,нужен взрослый возраст,adult dogs only
+BREED_REASON_HEALTH,слабое здоровье,poor health
+BREED_REASON_PREGNANT,сука уже ждёт щенков,the dam is already pregnant
+BREED_REASON_SAME,это одна и та же собака,the same dog
+BREED_REASON_SEX,неподходящий пол,wrong sex
+BREED_RISK_BLOCKED,вязка заблокирована: слишком близкое родство,blocked: too closely related
+BREED_RISK_OK,родство в норме,relatedness is normal
+BREED_RISK_SEVERE,сильное предупреждение: риск осложнений,strong warning: risk of complications
+BREED_RISK_WARN,предупреждение: помёт мельче,warning: smaller litters
+BREED_SIRE,Отец,Sire
+BREED_START,Вязать,Breed
+BREED_TITLE,Разведение,Breeding
+BREED_UNAVAILABLE,Эта пара недоступна,This pair is not available
 COAT_BLACK,Чёрный,Black
 COAT_BLACK_TAN,Чепрачный,Black & tan
 COAT_LONG,длинная шерсть,long coat
@@ -55,15 +82,18 @@ HUB_FAMILIES,Семьи,Families
 HUB_FOOD,Корм: %d дн.,Корм: %d дн.
 HUB_FREE_SLOT,Свободный вольер,Free kennel
 HUB_JOURNAL,Дневник,Дневник
+HUB_JOURNAL_BORN,Родились щенки: %d.,Puppies were born: %d.
 HUB_JOURNAL_EMPTY,"В питомнике тихо. Двор пуст, и это ненадолго.","В питомнике тихо. Двор пуст, и это ненадолго."
 HUB_JOURNAL_FIRST,%s %s.,%s %s.
 HUB_JOURNAL_INTRO,"День %d. %s, погода %s.","День %d. %s, погода %s."
 HUB_JOURNAL_OUTRO,"Работа идёт своим чередом: корм, прогулки, короткая тренировка.","Работа идёт своим чередом: корм, прогулки, короткая тренировка."
+HUB_JOURNAL_PREG,%s ждёт щенков: роды через %d дн.,%s is expecting: due in %d days
 HUB_JOURNAL_SECOND,%s %s.,%s %s.
 HUB_KENNEL,Питомник,Kennel
 HUB_NEXT_DAY,Дальше · День %d,Next · Day %d
 HUB_NEXT_WEEK,До новой недели: %d дн.,До новой недели: %d дн.
 HUB_NO_DOGS,В питомнике пока никого нет.,The kennel is empty for now.
+HUB_OPEN_LITTER,Посмотреть помёт,See the litter
 HUB_SHOP,Магазин,Shop
 HUB_TRAINING,Тренировка,Training
 HUB_VET,Ветеринар,Vet
@@ -71,6 +101,17 @@ JOURNAL_ANXIOUS,держится рядом и вздрагивает от шу�
 JOURNAL_CALM,спокойно отдыхает после прогулки,спокойно отдыхает после прогулки
 JOURNAL_SICK,лежит в тени и неохотно встаёт,лежит в тени и неохотно встаёт
 JOURNAL_TIRED,"дремлет у крыльца, положив голову на лапы","дремлет у крыльца, положив голову на лапы"
+LITTER_ALL,все щенки здоровы,all puppies are healthy
+LITTER_BORN_COUNT,Родилось: %d,Born: %d
+LITTER_COI,COI помёта: %d%%,Litter COI: %d%%
+LITTER_EMPTY,Помёт не найден,Litter not found
+LITTER_LOST,потерян один щенок,one puppy was lost
+LITTER_OPEN,Открыть помёт,Open litter
+LITTER_PLANNED,Планировалось: %d,Planned: %d
+LITTER_PUPPIES,Щенки,Puppies
+LITTER_SUBTITLE_SHORT,День %d,Day %d
+LITTER_TITLE,Помёт,Litter
+LITTER_WEAK,один щенок слабый,one puppy is weak
 MENU_CHIP_GENETICS,генетика,genetics
 MENU_CHIP_LETTERS,письма,letters
 MENU_CHIP_SHOWS,выставки,shows
@@ -96,6 +137,10 @@ PED_MISSING,нет данных,no data
 PED_TAB_GENOME,Геном-паспорт,Genome passport
 PED_TAB_TREE,Дерево,Tree
 PED_TITLE,Родословная,Pedigree
+PREG_DUE,Роды через %d дн.,Due in %d days
+PREG_LINE,%s ждёт щенков от %s,%s is expecting puppies by %s
+PREG_TITLE,Ожидание,Pregnancy
+PUPPY_NAME,Щенок %d,Puppy %d
 QUAL_GOOD,хорошо,good
 QUAL_LOW,слабо,low
 QUAL_MID,средне,fair
@@ -129,6 +174,7 @@ STAGE_ADULT,Взрослая,Adult
 STAGE_PUPPY,Щенок,Puppy
 STAGE_SENIOR,Пожилой,Senior
 STAGE_TEEN,Подросток,Teen
+STATUS_PREGNANT,ждёт щенков,expecting
 STAT_BOND,Связь,Bond
 STAT_ENERGY,Энергия,Energy
 STAT_HEALTH,Здоровье,Health
@@ -139,6 +185,7 @@ TRAIT_ANXIETY,Тревожность,Anxiety
 TRAIT_CONFIDENCE,Уверенность,Confidence
 TRAIT_ENERGY,Энергия,Energy
 TRAIT_TRAINABILITY,Обучаемость,Trainability
+WEAK_CHIP,слабый,weak
 WEATHER_CLEAR,Ясно,Clear
 WEATHER_CLOUDY,Облачно,Cloudy
 WEATHER_RAIN,Дождь,Rain

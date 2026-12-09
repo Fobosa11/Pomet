@@ -6,6 +6,8 @@ const SCREENS := {
 	&"hub": "res://scenes/screens/hub.tscn",
 	&"dog_card": "res://scenes/screens/dog_card.tscn",
 	&"pedigree": "res://scenes/screens/pedigree.tscn",
+	&"breeding": "res://scenes/screens/breeding.tscn",
+	&"litter": "res://scenes/screens/litter.tscn",
 	&"settings": "res://scenes/screens/settings.tscn",
 }
 

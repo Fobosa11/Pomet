@@ -15,6 +15,7 @@ func advance_day(count: int = 1) -> void:
 		for dog in GameState.alive_dogs():
 			DogService.tick_day(dog, GameState.day)
 			EventBus.dog_changed.emit(dog.id)
+		GameState.process_births()
 		EventBus.day_advanced.emit(GameState.day)
 		advanced.emit(GameState.day)
 	_advancing = false

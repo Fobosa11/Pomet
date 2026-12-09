@@ -151,7 +151,26 @@ func _journal_panel() -> PanelContainer:
 	footer.add_child(UIKit.icon_text(&"food", _food_text(), 24, PometTheme.INK_SOFT))
 	footer.add_child(UIKit.icon_text(&"hourglass", _reputation_note(), 24, PometTheme.INK_SOFT))
 	col.add_child(footer)
+
+	var fresh := _today_litter()
+	if not fresh.is_empty():
+		var open := UIKit.button(UIStrings.t("HUB_OPEN_LITTER", "Посмотреть помёт"), &"puppy", 24)
+		open.custom_minimum_size = Vector2(0, 92)
+		var litter_id := String(fresh.get("id", ""))
+		open.pressed.connect(func() -> void:
+			SceneRouter.goto(&"litter", {"litter_id": litter_id}))
+		col.add_child(open)
 	return panel
+
+
+## Помёт, родившийся сегодня (или {}).
+func _today_litter() -> Dictionary:
+	if GameState.litters.is_empty():
+		return {}
+	var last: Dictionary = GameState.litters.back()
+	if int(last.get("born_day", -1)) != GameState.day:
+		return {}
+	return last
 
 
 func _weather_text() -> String:
@@ -186,6 +205,18 @@ func _journal_text() -> String:
 	parts.append(UIStrings.tf("HUB_JOURNAL_FIRST", "%s %s.", [first.display_name, _dog_mood_phrase(first, 0)]))
 	if dogs.size() > 1:
 		parts.append(UIStrings.tf("HUB_JOURNAL_SECOND", "%s %s.", [dogs[1].display_name, _dog_mood_phrase(dogs[1], 1)]))
+	for entry in GameState.active_pregnancies():
+		var pregnancy: Dictionary = entry
+		var mother := GameState.find_dog(StringName(String(pregnancy.get("mother_id", ""))))
+		if mother == null:
+			continue
+		var left := maxi(0, int(pregnancy.get("due_day", GameState.day)) - GameState.day)
+		parts.append(UIStrings.tf("HUB_JOURNAL_PREG", "%s ждёт щенков: роды через %d дн.",
+			[mother.display_name, left]))
+	var fresh := _today_litter()
+	if not fresh.is_empty():
+		parts.append(UIStrings.tf("HUB_JOURNAL_BORN", "Родились щенки: %d.",
+			[int(fresh.get("born", 0))]))
 	parts.append(UIStrings.t("HUB_JOURNAL_OUTRO", "Работа идёт своим чередом: корм, прогулки, короткая тренировка."))
 	return "\n".join(parts)
 
@@ -240,6 +271,8 @@ func _dog_row(dog: DogData, _index: int) -> Button:
 
 	var right := UIKit.hbox(10)
 	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if not GameState.pregnancy_of(dog.id).is_empty():
+		right.add_child(UIKit.chip(&"hourglass", UIStrings.t("STATUS_PREGNANT", "ждёт щенков"), Color("#f0dcae")))
 	right.add_child(UIKit.chip(_condition_icon(dog), _condition_text(dog), _condition_tint(dog)))
 	row.add_child(right)
 	return btn
@@ -297,23 +330,27 @@ func _actions() -> GridContainer:
 	grid.add_theme_constant_override("v_separation", 12)
 
 	var entries := [
-		[UIStrings.t("HUB_BREEDING", "Разведение"), &"bond"],
-		[UIStrings.t("HUB_TRAINING", "Тренировка"), &"cup"],
-		[UIStrings.t("HUB_VET", "Ветеринар"), &"stethoscope"],
-		[UIStrings.t("HUB_FAMILIES", "Семьи"), &"home"],
-		[UIStrings.t("HUB_EVENTS", "События"), &"letter"],
-		[UIStrings.t("HUB_SHOP", "Магазин"), &"coin"],
+		[UIStrings.t("HUB_BREEDING", "Разведение"), &"bond", &"breeding"],
+		[UIStrings.t("HUB_TRAINING", "Тренировка"), &"cup", &""],
+		[UIStrings.t("HUB_VET", "Ветеринар"), &"stethoscope", &""],
+		[UIStrings.t("HUB_FAMILIES", "Семьи"), &"home", &""],
+		[UIStrings.t("HUB_EVENTS", "События"), &"letter", &""],
+		[UIStrings.t("HUB_SHOP", "Магазин"), &"coin", &""],
 	]
 	for entry in entries:
+		var target: StringName = entry[2]
 		var btn := UIKit.button(String(entry[0]), entry[1], 24)
 		btn.custom_minimum_size = Vector2(0, 122)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.pressed.connect(func() -> void: _on_section(String(entry[0])))
+		btn.pressed.connect(_on_section.bind(target))
 		grid.add_child(btn)
 	return grid
 
 
-func _on_section(_title: String) -> void:
+func _on_section(screen: StringName) -> void:
+	if screen != &"":
+		SceneRouter.goto(screen, {}, true)
+		return
 	toast(UIStrings.t("SOON", "Раздел появится на следующем этапе"))
 
 

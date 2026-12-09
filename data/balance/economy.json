@@ -32,6 +32,9 @@
     "mutation_chance": 0.005,
     "coi_warn": 0.1,
     "coi_severe": 0.25,
-    "coi_block": 0.4
+    "coi_block": 0.4,
+    "min_health": 60,
+    "birth_risk": 0.08,
+    "birth_risk_multiplier": 2.0
   }
 }
