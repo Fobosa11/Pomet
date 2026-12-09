@@ -28,12 +28,20 @@ func _build() -> void:
 		col.add_child(UIKit.label(UIStrings.t("ERROR_NO_DOG", "Собака не найдена"), 32))
 		return
 	col.add_child(UIKit.heading(dog.display_name, 42))
-	col.add_child(_action(UIStrings.t("VET_CHECKUP", "Осмотр"), &"stethoscope", int(Database.balance_value("costs.vet_visit", 600)), func() -> void:
+	var checkup_cost := int(Database.balance_value("costs.vet_visit", 600))
+	col.add_child(_action(UIStrings.t("VET_CHECKUP", "Осмотр"), &"stethoscope", checkup_cost, func() -> void:
 		var r := GameState.vet_visit(dog.id)
-		toast(UIStrings.t("VET_DONE", "Осмотр завершён") if bool(r["ok"]) else UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов")))
-	col.add_child(_action(UIStrings.t("VET_VACCINE", "Вакцинация"), &"shield", int(Database.balance_value("costs.vaccination", 900)), func() -> void:
+		if bool(r["ok"]):
+			toast(UIStrings.t("VET_DONE", "Осмотр завершён"))
+		else:
+			toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))))
+	var vaccine_cost := int(Database.balance_value("costs.vaccination", 900))
+	col.add_child(_action(UIStrings.t("VET_VACCINE", "Вакцинация"), &"shield", vaccine_cost, func() -> void:
 		var r := GameState.vaccinate(dog.id)
-		toast(UIStrings.t("VET_VACCINE_DONE", "Вакцинация сделана") if bool(r["ok"]) else UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов")))
+		if bool(r["ok"]):
+			toast(UIStrings.t("VET_VACCINE_DONE", "Вакцинация сделана"))
+		else:
+			toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))))
 
 
 func _action(title: String, icon_name: StringName, cost: int, on_press: Callable) -> PanelContainer:

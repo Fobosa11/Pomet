@@ -78,10 +78,10 @@ func _commands() -> PanelContainer:
 			if bool(result["ok"]):
 				toast(UIStrings.tf("TRAIN_DONE", "%s: навык %d%%", [name, int(result["skill"])]))
 				SceneRouter.replace(&"training", {"dog_id": dog.id})
-			elif result["error"] == &"stage":
+			elif StringName(result["error"]) == &"stage":
 				toast(UIStrings.t("TRAIN_STAGE", "Команда доступна начиная с подросткового возраста"))
-			elif result["error"] == &"energy":
-				toast(UIStrings.t("TRAIN_LOW_ENERGY", "Недостаточно энергии"))
+			elif StringName(result["error"]) == &"energy":
+				toast(UIStrings.t("TRAIN_LOW_ENERGY", "Недостаточно энергии")))
 		row.add_child(btn)
 		col.add_child(row)
 	return panel
