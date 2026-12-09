@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FamilyTemplate" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/family_template.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"fam_senior"
+display_name = "Пожилой человек"
+housing = 1
+children = 0
+experience = 3
+activity = 1
+tolerance = 0.9
+icon = &"bed"

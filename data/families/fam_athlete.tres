@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FamilyTemplate" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/family_template.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"fam_athlete"
+display_name = "Спортсмен"
+housing = 2
+children = 0
+experience = 3
+activity = 3
+tolerance = 0.4
+icon = &"toy"

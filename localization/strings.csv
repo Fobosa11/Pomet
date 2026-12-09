@@ -1,0 +1,100 @@
+keys,ru,en
+AGE_MONTHS,%d мес.,%d mo
+AGE_WEEKS,%d нед.,%d wk
+AGE_YEARS,%d г.,%d yr
+COAT_LONG,длинная шерсть,long coat
+COAT_WHITE,белые пятна,white markings
+COMMON_BACK,Назад,Back
+COND_ANXIOUS,тревожно,anxious
+COND_CALM,спокоен,calm
+COND_HAPPY,в порядке,content
+COND_SICK,болеет,unwell
+COND_TIRED,устал,tired
+DOG_AGE,Возраст: %s,Age: %s
+DOG_BREED,Разведение,Breed
+DOG_COI,COI: %s,COI: %s
+DOG_DM_CLEAR,DM: чисто,DM: clear
+DOG_DM_RISK,DM: риск,DM: at risk
+DOG_GENETICS,Генетика,Genetics
+DOG_HD,дисплазия,hip dysplasia
+DOG_NAME_BART,Барт,Барт
+DOG_NAME_EVA,Ева,Ева
+DOG_STATE,Состояние,Condition
+DOG_TRAIN,Тренировать,Train
+DOG_TRAITS,Характер,Temperament
+DOG_VET,Ветеринар,Vet
+ERROR_NO_DOG,Собака не найдена,Dog not found
+ERROR_SAVE_DAMAGED,Сейв повреждён,Save is damaged
+GAME_SUBTITLE,тихий питомник немецких овчарок,a quiet kennel of German Shepherds
+GAME_TITLE,Помёт,Pomet
+HUB_BREEDING,Разведение,Breeding
+HUB_DOGS_FEW,%d собаки,%d dogs
+HUB_DOGS_MANY,%d собак,%d dogs
+HUB_DOGS_ONE,%d собака,%d dog
+HUB_EVENTS,События,Events
+HUB_FAMILIES,Семьи,Families
+HUB_FOOD,Корм: %d дн.,Корм: %d дн.
+HUB_FREE_SLOT,Свободный вольер,Free kennel
+HUB_JOURNAL,Дневник,Дневник
+HUB_JOURNAL_EMPTY,"В питомнике тихо. Двор пуст, и это ненадолго.","В питомнике тихо. Двор пуст, и это ненадолго."
+HUB_JOURNAL_FIRST,%s %s.,%s %s.
+HUB_JOURNAL_INTRO,"День %d. %s, погода %s.","День %d. %s, погода %s."
+HUB_JOURNAL_OUTRO,"Работа идёт своим чередом: корм, прогулки, короткая тренировка.","Работа идёт своим чередом: корм, прогулки, короткая тренировка."
+HUB_JOURNAL_SECOND,%s %s.,%s %s.
+HUB_KENNEL,Питомник,Kennel
+HUB_NEXT_DAY,Дальше · День %d,Next · Day %d
+HUB_NEXT_WEEK,До новой недели: %d дн.,До новой недели: %d дн.
+HUB_NO_DOGS,В питомнике пока никого нет.,The kennel is empty for now.
+HUB_SHOP,Магазин,Shop
+HUB_TRAINING,Тренировка,Training
+HUB_VET,Ветеринар,Vet
+JOURNAL_ANXIOUS,держится рядом и вздрагивает от шума,держится рядом и вздрагивает от шума
+JOURNAL_CALM,спокойно отдыхает после прогулки,спокойно отдыхает после прогулки
+JOURNAL_HAPPY,с утра носится по двору и заглядывает в глаза,с утра носится по двору и заглядывает в глаза
+JOURNAL_SICK,лежит в тени и неохотно встаёт,лежит в тени и неохотно встаёт
+JOURNAL_TIRED,"дремлет у крыльца, положив голову на лапы","дремлет у крыльца, положив голову на лапы"
+MENU_CONTINUE,Продолжить,Continue
+MENU_LAST_SAVE,День %d · %d собак,Day %d · %d dogs
+MENU_NEW,Новая игра,New game
+MENU_OFFLINE,Полностью офлайн · без рекламы и покупок,"Fully offline - no ads, no purchases"
+MENU_SETTINGS,Настройки,Settings
+QUAL_GOOD,хорошо,good
+QUAL_LOW,слабо,low
+QUAL_MID,средне,fair
+SEASON_AUTUMN,Осень,Autumn
+SEASON_SPRING,Весна,Spring
+SEASON_SUMMER,Лето,Summer
+SEASON_WINTER,Зима,Winter
+SET_ACCESS,Доступность,Accessibility
+SET_AUTOSAVE,Автосейв,Autosave
+SET_COLORBLIND,Режим для дальтоников,Colour-blind mode
+SET_LANGUAGE,Язык,Language
+SET_LOAD,Загрузить,Load
+SET_MASTER,Общая громкость,Master
+SET_MUSIC,Музыка,Music
+SET_REDUCE_MOTION,Уменьшить движение,Reduce motion
+SET_SAVE,Сохранить,Save
+SET_SAVED,Сохранено,Saved
+SET_SAVES,Сохранения,Saves
+SET_SFX,Эффекты,Effects
+SET_SLOT,Слот,Slot
+SET_SLOT_EMPTY,пусто,empty
+SET_SLOT_INFO,День %d · %d собак,Day %d · %d dogs
+SET_SOUND,Звук,Sound
+SET_TEXT_SCALE,Масштаб текста,Text size
+SEX_FEMALE,Сука,Female
+SEX_MALE,Кобель,Male
+SOON,Раздел появится на следующем этапе,This section arrives in a later milestone
+STAGE_ADULT,Взрослая,Adult
+STAGE_PUPPY,Щенок,Puppy
+STAGE_SENIOR,Пожилой,Senior
+STAGE_TEEN,Подросток,Teen
+STAT_BOND,Связь,Bond
+STAT_ENERGY,Энергия,Energy
+STAT_HEALTH,Здоровье,Health
+STAT_MOOD,Настроение,Mood
+STAT_STRESS,Стресс,Stress
+WEATHER_CLEAR,Ясно,Clear
+WEATHER_CLOUDY,Облачно,Cloudy
+WEATHER_RAIN,Дождь,Rain
+WEATHER_WIND,Ветер,Wind

@@ -1,0 +1,268 @@
+extends Node
+## Головной прогон автотестов: godot --headless --path . res://tests/test_runner.tscn
+## Выход с кодом 1, если есть падения (удобно для CI).
+
+var _checks: int = 0
+var _failures: Array[String] = []
+var _current_suite: String = ""
+
+
+func _ready() -> void:
+	print("=== Помёт: автотесты ===")
+	_suite_calendar()
+	_suite_genetics()
+	_suite_save()
+	_suite_economy()
+	_suite_time()
+	_suite_data()
+	_finish()
+
+
+func _finish() -> void:
+	print("")
+	if _failures.is_empty():
+		print("OK: %d проверок пройдено" % _checks)
+		get_tree().quit(0)
+	else:
+		print("FAILED: %d из %d проверок" % [_failures.size(), _checks])
+		for message in _failures:
+			print("  - " + message)
+		get_tree().quit(1)
+
+
+func _suite(name: String) -> void:
+	_current_suite = name
+	print("-- " + name)
+
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append("[%s] %s" % [_current_suite, message])
+
+
+func _eq(actual: Variant, expected: Variant, message: String) -> void:
+	_check(actual == expected, "%s (получено %s, ожидалось %s)" % [message, str(actual), str(expected)])
+
+
+func _approx(actual: float, expected: float, tolerance: float, message: String) -> void:
+	_check(absf(actual - expected) <= tolerance, "%s (получено %.4f, ожидалось %.4f ± %.4f)"
+		% [message, actual, expected, tolerance])
+
+
+# ---------------------------------------------------------------- календарь
+func _suite_calendar() -> void:
+	_suite("календарь")
+	_eq(Calendar.DAYS_PER_YEAR, 112, "в году 112 дней")
+	_eq(Calendar.DAYS_PER_SEASON, 28, "в сезоне 28 дней")
+	_eq(Calendar.year(1), 1, "день 1 — первый год")
+	_eq(Calendar.year(112), 1, "день 112 — ещё первый год")
+	_eq(Calendar.year(113), 2, "день 113 — второй год")
+	_eq(Calendar.season(1), &"spring", "день 1 — весна")
+	_eq(Calendar.season(29), &"summer", "день 29 — лето")
+	_eq(Calendar.season(57), &"autumn", "день 57 — осень")
+	_eq(Calendar.season(85), &"winter", "день 85 — зима")
+	_eq(Calendar.season(113), &"spring", "день 113 — снова весна")
+	_eq(Calendar.week(1), 1, "неделя 1")
+	_eq(Calendar.week(8), 2, "неделя 2")
+	_eq(Calendar.day_of_season(29), 1, "первый день лета")
+	_eq(Calendar.PREGNANCY_DAYS, 63, "беременность 63 дня")
+
+
+# ---------------------------------------------------------------- генетика
+func _suite_genetics() -> void:
+	_suite("генетика")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 777
+
+	# 1. At/At × a/a → все щенки At/a, фенотип чепрачный.
+	for _i in range(200):
+		var child := GeneticsService.inherit(
+			{"A": ["At", "At"], "B": ["B", "B"]},
+			{"A": ["a", "a"], "B": ["B", "B"]}, rng)
+		_eq(child["A"][0], "At", "аллель матери At")
+		_eq(child["A"][1], "a", "аллель отца a")
+		_eq(GeneticsService.express(child, "A"), "At", "фенотип чепрачный")
+
+	# 2. B/b × b/b → около 50% b/b (фенотип b).
+	var brown := 0
+	var total := 2000
+	for _i in range(total):
+		var child := GeneticsService.inherit(
+			{"A": ["At", "a"], "B": ["B", "b"]},
+			{"A": ["At", "a"], "B": ["b", "b"]}, rng)
+		if GeneticsService.express(child, "B") == "b":
+			brown += 1
+	var share := float(brown) / float(total)
+	_approx(share, 0.5, 0.06, "доля b/b у потомства ≈ 50%")
+
+	# 3. Мутация не выходит за список допустимых аллелей.
+	var pool_ok := true
+	for _i in range(400):
+		var child := GeneticsService.inherit(
+			GeneticsService.make_genome(rng), GeneticsService.make_genome(rng), rng)
+		for locus in GeneticsService.DOMINANCE.keys():
+			var pool: Array = GeneticsService.DOMINANCE[locus]
+			for allele in child[locus]:
+				if not pool.has(allele):
+					pool_ok = false
+	_check(pool_ok, "все аллели из допустимого пула")
+	_check(GeneticsService.hd_score({"HD": [0.4, 0.6]}) >= 1.0, "HD-балл складывается из аллелей")
+	_eq(String(GeneticsService.coat_id({"A": ["At", "a"], "L": ["L", "L"], "S": ["S", "S"]})),
+		"black_tan", "чепрачный окрас")
+	_eq(String(GeneticsService.coat_id({"A": ["As", "a"], "L": ["l", "l"], "S": ["s", "s"]})),
+		"sable_long_white", "зонарный длинношёрстный с пятнами")
+
+	# 4. COI потомства единокровных сибсов ≈ 0.25.
+	var by_id := {}
+	var sire := _test_dog(&"t_sire", 1)
+	var dam := _test_dog(&"t_dam", 1)
+	var sib1 := _test_dog(&"t_sib1", 100, &"t_sire", &"t_dam")
+	var sib2 := _test_dog(&"t_sib2", 100, &"t_sire", &"t_dam")
+	var kid := _test_dog(&"t_kid", 200, &"t_sib1", &"t_sib2")
+	for d in [sire, dam, sib1, sib2, kid]:
+		by_id[d.id] = d
+	var kid_coi := GeneticsService.coi(kid, by_id)
+	_approx(kid_coi, 0.25, 0.02, "COI щенка от сибсов ≈ 0.25")
+	var unrelated := _test_dog(&"t_other", 1)
+	by_id[unrelated.id] = unrelated
+	_approx(GeneticsService.coi(sib1, by_id), 0.0, 0.001, "COI щенка от неродственных родителей = 0")
+
+	# 5. Одинаковый сид → идентичный помёт.
+	var a := _litter_fingerprint(4815162342)
+	var b := _litter_fingerprint(4815162342)
+	_eq(a, b, "одинаковый сид даёт одинаковый помёт")
+	var c := _litter_fingerprint(999)
+	_check(a != c, "разные сиды дают разный помёт")
+
+	# Пороговые правила §6.5
+	_eq(GeneticsService.pair_risk(0.05), &"ok", "COI 0.05 — норма")
+	_eq(GeneticsService.pair_risk(0.15), &"warn", "COI 0.15 — предупреждение")
+	_eq(GeneticsService.pair_risk(0.30), &"severe", "COI 0.30 — сильное предупреждение")
+	_eq(GeneticsService.pair_risk(0.45), &"blocked", "COI 0.45 — вязка заблокирована")
+
+
+func _test_dog(id: StringName, born: int, mother: StringName = &"", father: StringName = &"") -> DogData:
+	var dog := DogData.new()
+	dog.id = id
+	dog.display_name = String(id)
+	dog.born_day = born
+	dog.mother_id = mother
+	dog.father_id = father
+	dog.genome = GeneticsService.make_genome(RNGService.rng)
+	return dog
+
+
+func _litter_fingerprint(seed_value: int) -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var mother := GeneticsService.make_genome(rng)
+	var father := GeneticsService.make_genome(rng)
+	var parts: Array[String] = []
+	for _i in range(6):
+		var pup := GeneticsService.inherit(mother, father, rng)
+		parts.append(str(pup))
+	return "|".join(parts)
+
+
+# ---------------------------------------------------------------- сейвы
+func _suite_save() -> void:
+	_suite("сейвы")
+	GameState.new_game(1234)
+	GameState.add_money(500)
+	GameState.day = 42
+	var snapshot := GameState.to_dict()
+	_eq(int(snapshot["calendar"]["day"]), 42, "в снимке сохраняется день")
+	_eq(int(snapshot["money"]), 12_500, "в снимке сохраняется баланс")
+
+	var test_slot := 99
+	var err := SaveService.save(test_slot, snapshot)
+	_eq(err, OK, "запись слота без ошибки")
+	_check(FileAccess.file_exists(SaveService.slot_path(test_slot)), "файл слота существует")
+
+	var loaded := SaveService.load_slot(test_slot)
+	_eq(int(loaded.get("money", 0)), 12_500, "round-trip: баланс")
+	_eq(int(loaded.get("calendar", {}).get("day", 0)), 42, "round-trip: день")
+	_eq((loaded.get("dogs", []) as Array).size(), 2, "round-trip: две собаки")
+
+	# Перезапись создаёт .bak
+	SaveService.save(test_slot, snapshot)
+	_check(FileAccess.file_exists(SaveService.slot_path(test_slot) + ".bak"), "перед перезаписью создаётся .bak")
+
+	# Битый файл не роняет игру
+	var broken_path := SaveService.slot_path(98)
+	var f := FileAccess.open(broken_path, FileAccess.WRITE)
+	f.store_string("{ это не json")
+	f.close()
+	var broken := SaveService.load_slot(98)
+	_check(broken.is_empty(), "битый сейв возвращает пустой словарь")
+	DirAccess.remove_absolute(broken_path)
+
+	# Миграция v0 → v1
+	var old := {"day": 7, "money": 900}
+	var migrated := SaveService.migrate(old)
+	_eq(int(migrated.get("version", 0)), 1, "миграция поднимает версию до 1")
+	_eq(int(migrated.get("calendar", {}).get("day", 0)), 7, "миграция переносит day в calendar")
+
+	# Загрузка в GameState
+	SaveService.load_game(test_slot)
+	_eq(GameState.day, 42, "загрузка восстанавливает день")
+	_eq(GameState.money, 12_500, "загрузка восстанавливает баланс")
+	SaveService.delete_slot(test_slot)
+
+
+# ---------------------------------------------------------------- экономика
+func _suite_economy() -> void:
+	_suite("экономика")
+	GameState.reset_runtime()
+	GameState.money = 1000
+	_check(GameState.can_afford(500), "хватает на покупку за 500")
+	_check(not GameState.can_afford(1500), "не хватает на покупку за 1500")
+	GameState.add_money(-1200)
+	_eq(GameState.money, -200, "баланс может уйти в минус (софтлок-защита в M3)")
+	GameState.add_money(1200)
+	_eq(GameState.money, 1000, "доход возвращает баланс")
+	_eq(int(Database.balance_value("costs.food_per_dog_day", 0)), 40, "цена корма из balance/economy.json")
+	_eq(int(Database.balance_value("income.puppy_show", 0)), 30_000, "цена шоу-щенка из баланса")
+
+
+# ---------------------------------------------------------------- время
+func _suite_time() -> void:
+	_suite("время")
+	GameState.new_game(4242)
+	_eq(GameState.day, 1, "новая игра начинается с дня 1")
+	_eq(GameState.alive_dogs().size(), 2, "в новой игре две собаки")
+	var adult := GameState.alive_dogs()[0]
+	_eq(adult.stage(GameState.day), DogData.Stage.ADULT, "старшая собака — взрослая")
+
+	var before_energy := adult.energy
+	TimeService.advance_day(10)
+	_eq(GameState.day, 11, "десять дней прошли")
+	_eq(GameState.alive_dogs().size(), 2, "никто не потерялся за 10 дней")
+	_check(adult.energy >= before_energy - 15.0, "энергия меняется не более чем на 15 за день")
+	_check(adult.mood >= 0.0 and adult.mood <= 100.0, "настроение в диапазоне 0..100")
+	_check(adult.health >= 0.0 and adult.health <= 100.0, "здоровье в диапазоне 0..100")
+	_check(SaveService.has_save(SaveService.AUTOSAVE_SLOT), "после дня есть автосейв")
+
+	# Стадии жизни
+	var puppy := _test_dog(&"t_pup", 1)
+	_eq(puppy.stage(30), DogData.Stage.PUPPY, "30 дней — щенок")
+	_eq(puppy.stage(100), DogData.Stage.TEEN, "100 дней — подросток")
+	_eq(puppy.stage(500), DogData.Stage.ADULT, "500 дней — взрослый")
+	_eq(puppy.stage(2600), DogData.Stage.SENIOR, "2600 дней — пожилой")
+
+
+# ---------------------------------------------------------------- данные
+func _suite_data() -> void:
+	_suite("данные")
+	_check(Database.errors.is_empty(), "нет ошибок загрузки данных: %s" % str(Database.errors))
+	_check(Database.breeds.size() >= 3, "загружены породы")
+	_check(Database.traits.size() >= 10, "загружены черты")
+	_check(Database.commands.size() >= 9, "загружены команды")
+	_check(not Database.balance.is_empty(), "баланс загружен")
+	for id in Database.breeds.keys():
+		var breed: DogBreed = Database.breeds[id]
+		_check(not breed.base_genome.is_empty(), "у породы %s задан базовый геном" % id)
+	_check(ResourceLoader.exists("res://assets/art/ui/btn_wood.png"), "текстура кнопки на месте")
+	_check(UIStrings.t("GAME_TITLE", "запасной") != "запасной", "перевод GAME_TITLE загружен")
+	_check(TranslationServer.get_loaded_locales().size() > 0, "локализация подключена")

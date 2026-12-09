@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/item_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"item_xray"
+display_name = "Рентген-обследование"
+display_name_en = "X-ray screening"
+price = 6000
+category = &"care"
+spawns_event = &"event_hd_screening"

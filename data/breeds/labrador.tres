@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DogBreed" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dog_breed.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"labrador"
+display_name = "Лабрадор"
+display_name_en = "Labrador Retriever"
+description = "Ровный нрав, хорошая форма. Часто выбирают семьи с детьми."
+base_genome = {
+"A": ["a", "a"],
+"B": ["B", "b"],
+"E": ["E", "e"],
+"S": ["S", "s"],
+"L": ["L", "L"],
+"D": ["D", "D"],
+"SOD1": ["N", "N"],
+"MDR1": ["N", "N"]
+}
+coat_palettes = Array[StringName]([&"black", &"sable"])
+base_lifespan_days = 1180
+size_class = 2
+accent_color = Color(0.35, 0.28, 0.2, 1)

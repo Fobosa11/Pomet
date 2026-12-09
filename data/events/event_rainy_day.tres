@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/event_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"event_rainy_day"
+title = "Дождливый день"
+body = "Дождь: прогулки короче, настроение ниже."
+icon = &"rain"
+weight = 4.0
+cooldown_days = 3
+effects = {"mood": -3}

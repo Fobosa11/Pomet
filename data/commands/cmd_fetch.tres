@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CommandDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/command_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"cmd_fetch"
+display_name = "Апорт"
+display_name_en = "Fetch"
+difficulty = 2
+required_stage = &"adult"
+icon = &"toy"

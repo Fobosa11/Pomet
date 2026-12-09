@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DogBreed" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/dog_breed.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"gsd"
+display_name = "Немецкая овчарка"
+display_name_en = "German Shepherd"
+description = "Универсальная рабочая линия питомника: послушание, выставки, крепкое здоровье."
+base_genome = {
+"A": ["At", "a"],
+"B": ["B", "B"],
+"E": ["E", "e"],
+"S": ["S", "S"],
+"L": ["L", "l"],
+"D": ["D", "D"],
+"SOD1": ["N", "N"],
+"MDR1": ["N", "N"]
+}
+coat_palettes = Array[StringName]([&"sable", &"black_tan", &"black"])
+base_lifespan_days = 1230
+size_class = 3
+accent_color = Color(0.545, 0.286, 0.169, 1)

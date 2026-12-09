@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "start": {
+    "credits": 12000,
+    "reputation": 0,
+    "food_days": 14
+  },
+  "costs": {
+    "food_per_dog_day": 40,
+    "vet_visit": 600,
+    "vaccination": 900,
+    "breeding_min": 3000,
+    "breeding_max": 8000,
+    "show_entry": 1000
+  },
+  "income": {
+    "puppy_pet": 8000,
+    "puppy_breed": 18000,
+    "puppy_show": 30000,
+    "training_course": 1200,
+    "show_prize_min": 2000,
+    "show_prize_max": 15000
+  },
+  "rules": {
+    "debt_floor": -3000,
+    "tutorial_days": 10
+  },
+  "genetics": {
+    "litter_min": 4,
+    "litter_max": 9,
+    "pregnancy_days": 63,
+    "mutation_chance": 0.005,
+    "coi_warn": 0.1,
+    "coi_severe": 0.25,
+    "coi_block": 0.4
+  }
+}

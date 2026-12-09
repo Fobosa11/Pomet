@@ -1,0 +1,61 @@
+; Engine configuration file.
+; «Помёт» — cozy kennel management sim. Fully offline.
+; Godot 4.x, GDScript, portrait 1080x1920.
+
+config_version=5
+
+[application]
+
+config/name="Помёт"
+config/description="Уютный симулятор питомника с генетикой. Полностью офлайн."
+config/version="0.1.0-m0"
+run/main_scene="res://scenes/main/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+run/max_fps=60
+
+[autoload]
+
+EventBus="*res://autoload/event_bus.gd"
+RNGService="*res://autoload/rng_service.gd"
+SettingsService="*res://autoload/settings_service.gd"
+Database="*res://autoload/database.gd"
+GameState="*res://autoload/game_state.gd"
+TimeService="*res://autoload/time_service.gd"
+SaveService="*res://autoload/save_service.gd"
+AudioService="*res://autoload/audio_service.gd"
+SceneRouter="*res://autoload/scene_router.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=540
+window/size/window_height_override=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=true
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[internationalization]
+
+locale/fallback="ru"
+locale/translations=PackedStringArray("res://localization/strings.ru.translation", "res://localization/strings.en.translation")
+
+[physics]
+
+common/physics_ticks_per_second=30
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.95, 0.89, 0.76, 1)

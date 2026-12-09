@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/event_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"event_puppy_show"
+title = "Объявлена выставка"
+body = "В городе объявлена выставка собак."
+icon = &"cup"
+weight = 2.0
+cooldown_days = 30
+effects = {"reputation": 2}

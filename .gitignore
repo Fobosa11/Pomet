@@ -1,0 +1,22 @@
+# Godot
+.godot/
+*.translation
+export.cfg
+export_presets.cfg.bak
+
+# Сборки
+build/
+*.apk
+*.aab
+*.ipa
+*.pck
+*.zip
+
+# ОС
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Локальные заметки
+*.log
+_tmp/

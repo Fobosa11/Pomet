@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/event_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"event_vet_checkup"
+title = "Плановый осмотр"
+body = "Ветеринар напоминает о плановом осмотре."
+icon = &"stethoscope"
+weight = 2.0
+cooldown_days = 20
+effects = {}

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TraitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/trait_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"trait_gentle"
+display_name = "Мягкий"
+display_name_en = "Gentle"
+description = "Осторожен в игре, терпим к детям."
+scale = &"affection"
+icon = &"bond"
