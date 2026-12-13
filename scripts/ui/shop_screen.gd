@@ -1,54 +1,212 @@
 extends ScreenBase
+## Магазин: корм, снаряжение, расходники и расширение вольеров.
+## Экран перерисовывается на месте, история навигации сохраняется.
+
+var _body: Control
+var _tab: StringName = &"care"
 
 
 func _build() -> void:
+	_body = Control.new()
+	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_body)
+	_render()
+
+
+func _render() -> void:
+	for child in _body.get_children():
+		_body.remove_child(child)
+		child.queue_free()
 	add_paper_background()
 	add_top_bar(UIStrings.t("HUB_SHOP", "Магазин"))
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.offset_top = 170
-	scroll.offset_bottom = -32
-	scroll.offset_left = 32
-	scroll.offset_right = -32
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	_tab = &"care"
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.offset_top = 170
+	margin.offset_bottom = -32
+	margin.offset_left = 32
+	margin.offset_right = -32
+	_body.add_child(margin)
 	var col := UIKit.vbox(12)
-	scroll.add_child(col)
+	margin.add_child(col)
+
+	col.add_child(_money_bar())
 	col.add_child(_food_card())
-	for id in Database.items.keys():
-		var item: ItemDef = Database.items[id]
-		col.add_child(_item_card(item))
+
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(scroll)
+	var list := UIKit.vbox(10)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+
+	list.add_child(_section(UIStrings.t("SHOP_CARE", "Уход и здоровье"), [
+		&"item_treats", &"item_shampoo", &"item_vitamins", &"item_grooming_kit",
+		&"item_xray", &"item_puppy_kit"]))
+	list.add_child(_section(UIStrings.t("SHOP_GEAR", "Снаряжение"), [
+		&"item_collar_leather", &"item_harness", &"item_long_leash",
+		&"item_crate", &"item_show_leash"]))
+	list.add_child(_kennel_card())
+
+	_body.add_child(UIKit.label("", 1))
+
+
+func _money_bar() -> PanelContainer:
+	var bar := UIKit.card_panel(6)
+	var row := UIKit.hbox(12)
+	bar.add_child(row)
+	row.add_child(UIKit.icon_text(&"coin", UIKit.format_int(GameState.money), 30))
+	row.add_child(UIKit.flexible_spacer())
+	row.add_child(UIKit.icon_text(&"food",
+		UIStrings.tf("SHOP_FOOD", "Корм: %d дн.", [GameState.food_days]), 26, PometTheme.INK_SOFT))
+	return bar
 
 
 func _food_card() -> PanelContainer:
-	var panel := UIKit.card_panel(14)
-	var row := UIKit.hbox(16)
-	panel.add_child(row)
-	row.add_child(UIKit.icon_text(&"food", UIStrings.tf("SHOP_FOOD", "Корм: %d дн.", [GameState.food_days]), 34))
-	row.add_child(UIKit.flexible_spacer())
-	var btn := UIKit.button(UIStrings.t("SHOP_BUY_FOOD", "Купить +7 дн."), &"coin", 24)
-	btn.custom_minimum_size = Vector2(320, 110)
-	btn.pressed.connect(func() -> void:
-		var r := GameState.buy_food(7)
-		toast(UIStrings.t("SHOP_BOUGHT", "Покупка оформлена") if bool(r["ok"]) else UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
-		SceneRouter.refresh())
-	row.add_child(btn)
+	var panel := UIKit.card_panel(12)
+	var col := UIKit.vbox(8)
+	panel.add_child(col)
+	var head := UIKit.hbox(12)
+	head.add_child(UIKit.icon_text(&"bowl", UIStrings.t("SHOP_FOOD_BUY", "Запас корма"), 30))
+	head.add_child(UIKit.flexible_spacer())
+	col.add_child(head)
+
+	var note := UIStrings.tf("SHOP_FOOD_NOTE",
+		"Неделя на %d собак. Без корма собаки голодают и болеют.", [GameState.alive_dogs().size()])
+	col.add_child(UIKit.label(note, 22, PometTheme.INK_SOFT, true))
+
+	var row := UIKit.hbox(8)
+	for days in [7, 14]:
+		var cost := GameState.food_price(days)
+		var btn := UIKit.button(UIStrings.tf("SHOP_FOOD_BTN", "+%d дн. · %s",
+			[days, UIKit.format_int(cost)]), &"coin", 24)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size.y = 100
+		UIKit.set_enabled_state(btn, GameState.can_afford(cost))
+		btn.pressed.connect(_on_buy_food.bind(days))
+		row.add_child(btn)
+	col.add_child(row)
 	return panel
+
+
+func _section(title: String, ids: Array) -> VBoxContainer:
+	var box := UIKit.vbox(8)
+	box.add_child(UIKit.icon_text(&"gear", title, 32))
+	for id in ids:
+		var item: ItemDef = Database.items.get(id)
+		if item == null:
+			continue
+		box.add_child(_item_card(item))
+	return box
 
 
 func _item_card(item: ItemDef) -> PanelContainer:
+	var locale := SettingsService.get_locale()
 	var panel := UIKit.card_panel(12)
-	var row := UIKit.hbox(16)
+	var row := UIKit.hbox(12)
 	panel.add_child(row)
-	var name := item.display_name if SettingsService.get_locale().begins_with("ru") else item.display_name_en
-	row.add_child(UIKit.icon_text(&"toy", name, 30))
-	row.add_child(UIKit.flexible_spacer())
-	row.add_child(UIKit.label("%d" % GameState.item_count(item.id), 26, PometTheme.INK_SOFT))
+
+	var icon_name := _icon_for(item)
+	var tex := UIKit.icon(icon_name)
+	if tex != null:
+		var pic := UIKit.texture_rect(tex, Vector2(64, 64))
+		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(pic)
+
+	var info := UIKit.vbox(4)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	info.add_child(UIKit.label(item.name_for(locale), 30))
+	var note := _item_note(item, locale)
+	if not note.is_empty():
+		info.add_child(UIKit.label(note, 22, PometTheme.INK_SOFT, true))
+	var owned := GameState.item_count(item.id)
+	if owned > 0:
+		info.add_child(UIKit.label(UIStrings.tf("SHOP_OWNED", "в запасе: %d", [owned]),
+			22, PometTheme.INK_SOFT))
+
 	var btn := UIKit.button(UIKit.format_int(item.price), &"coin", 24)
-	btn.custom_minimum_size = Vector2(260, 100)
-	btn.pressed.connect(func() -> void:
-		var r := GameState.buy_item(item.id)
-		toast(UIStrings.t("SHOP_BOUGHT", "Покупка оформлена") if bool(r["ok"]) else UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
-		SceneRouter.refresh())
+	btn.custom_minimum_size = Vector2(220, 96)
+	UIKit.set_enabled_state(btn, GameState.can_afford(item.price))
+	btn.pressed.connect(_on_buy_item.bind(item.id))
 	row.add_child(btn)
 	return panel
+
+
+func _icon_for(item: ItemDef) -> StringName:
+	match item.category:
+		&"care": return &"bowl"
+		&"gear": return &"gear"
+		&"show": return &"medal"
+		_: return &"gift"
+
+
+func _item_note(item: ItemDef, locale: String) -> String:
+	var text := item.description_for(locale)
+	if not text.is_empty():
+		return text
+	match item.effect:
+		&"treat": return UIStrings.t("SHOP_EFFECT_TREAT", "Настроение и связь")
+		&"care": return UIStrings.t("SHOP_EFFECT_CARE", "Стресс вниз, здоровье вверх")
+		&"vitamins": return UIStrings.t("SHOP_EFFECT_VITAMINS", "Курс на неделю")
+		&"kennel_slot": return UIStrings.t("SHOP_EFFECT_KENNEL", "Ещё одно место")
+		_: return ""
+
+
+func _kennel_card() -> PanelContainer:
+	var panel := UIKit.card_panel(12)
+	var col := UIKit.vbox(8)
+	panel.add_child(col)
+	var head := UIKit.hbox(12)
+	head.add_child(UIKit.icon_text(&"home", UIStrings.t("SHOP_KENNEL", "Питомник"), 30))
+	head.add_child(UIKit.flexible_spacer())
+	head.add_child(UIKit.label(UIStrings.tf("SHOP_SLOTS", "%d из %d мест",
+		[GameState.alive_dogs().size(), GameState.kennel_slots()]), 24, PometTheme.INK_SOFT))
+	col.add_child(head)
+
+	var cost := GameState.kennel_upgrade_cost()
+	if cost < 0:
+		col.add_child(UIKit.label(UIStrings.t("SHOP_KENNEL_MAX", "Все вольеры уже построены"),
+			24, PometTheme.INK_SOFT))
+		return panel
+	col.add_child(UIKit.label(
+		UIStrings.t("SHOP_KENNEL_NOTE", "Больше мест — больше собак и помётов."),
+		22, PometTheme.INK_SOFT, true))
+	var btn := UIKit.button(UIStrings.tf("SHOP_KENNEL_BUY", "Построить вольер · %s",
+		[UIKit.format_int(cost)]), &"home", 26)
+	btn.custom_minimum_size.y = 100
+	UIKit.set_enabled_state(btn, GameState.can_afford(cost))
+	btn.pressed.connect(_on_buy_kennel)
+	col.add_child(btn)
+	return panel
+
+
+func _on_buy_food(days: int) -> void:
+	var result := GameState.buy_food(days)
+	if bool(result["ok"]):
+		toast(UIStrings.tf("SHOP_FOOD_OK", "Корм: %d дн.", [int(result["days"])]))
+		_render()
+	else:
+		toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
+
+
+func _on_buy_item(item_id: StringName) -> void:
+	var result := GameState.buy_item(item_id)
+	if bool(result["ok"]):
+		var item: ItemDef = Database.items.get(item_id)
+		toast(UIStrings.tf("SHOP_BOUGHT_ITEM", "Куплено: %s",
+			[item.name_for(SettingsService.get_locale()) if item != null else ""]))
+		_render()
+	else:
+		toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
+
+
+func _on_buy_kennel() -> void:
+	var result := GameState.upgrade_kennel()
+	if bool(result["ok"]):
+		toast(UIStrings.tf("SHOP_KENNEL_OK", "Мест в питомнике: %d", [int(result["slots"])]))
+		_render()
+	else:
+		toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))

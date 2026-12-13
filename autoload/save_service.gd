@@ -6,7 +6,7 @@ const SAVE_DIR := "user://saves"
 const SLOT_FMT := "user://saves/slot_%d.json"
 const AUTOSAVE_SLOT := 0
 const MANUAL_SLOTS := [1, 2, 3]
-const CURRENT_VERSION := 2
+const CURRENT_VERSION := 3
 
 var last_error: String = ""
 
@@ -113,6 +113,20 @@ func _migrate_step(from_version: int, data: Dictionary) -> Dictionary:
 			data["scheduled_events"] = data.get("scheduled_events", [])
 			data["tutorial_step"] = int(data.get("tutorial_step", 0))
 			data["training_history"] = data.get("training_history", {})
+			return data
+		2:
+			data["version"] = 3
+			data["action_points"] = int(data.get("action_points", 6))
+			data["actions_used"] = int(data.get("actions_used", 0))
+			data["day_report"] = data.get("day_report", [])
+			data["kennel_upgrades"] = int(data.get("kennel_upgrades", 0))
+			# У старых сейвов у собак нет полей illness/titles — добавляем пустые.
+			var dog_list: Array = data.get("dogs", [])
+			for entry in dog_list:
+				if entry is Dictionary:
+					entry["illness"] = entry.get("illness", {})
+					entry["titles"] = entry.get("titles", [])
+			data["dogs"] = dog_list
 			return data
 		_:
 			push_error("[SaveService] no migration from version %d" % from_version)

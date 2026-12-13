@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/item_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"item_kennel_ext"
+display_name = "Вольер +1"
+display_name_en = "Extra kennel"
+price = 14000
+category = &"upgrade"
+spawns_event = &""
+effect = &"kennel_slot"
+effect_value = 1.0
+description = "Ещё одно место в питомнике."
+description_en = "One more kennel slot."

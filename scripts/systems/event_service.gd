@@ -43,6 +43,14 @@ static func apply(ev: Dictionary, state: Variant) -> void:
 			dog.energy = clampf(dog.energy + float(effects["energy"]), 0.0, 100.0)
 		if effects.has("bond"):
 			dog.bond = clampf(dog.bond + float(effects["bond"]), 0.0, 100.0)
+		if effects.has("stress"):
+			dog.stress = clampf(dog.stress + float(effects["stress"]), 0.0, 100.0)
+		# Событие может заразить собаку: выбор случайной болезни через HealthService.
+		if effects.has("illness_chance"):
+			if RNGService.chance(float(effects["illness_chance"])):
+				var illness_id := HealthService.roll_illness(dog, RNGService.rng)
+				if illness_id != &"":
+					HealthService.start(dog, illness_id, GameState.day)
 	if effects.has("money"):
 		state.add_money(int(effects["money"]))
 	if effects.has("reputation"):

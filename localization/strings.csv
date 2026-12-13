@@ -225,3 +225,128 @@ TUTORIAL_FEED,Кормите собаку и следите за запасом,
 TUTORIAL_TRAIN,Тренируйте команды поощрением,Train commands with rewards
 TUTORIAL_FAMILY,Подбирайте щенков подходящим семьям,Match puppies with suitable families
 HUB_TUTORIAL,Советы,Tips
+CARE_WALK,Прогулка,Walk
+CARE_PLAY,Игра,Play
+CARE_GROOM,Уход,Groom
+CARE_REST,Отдых,Rest
+CARE_HINT_WALK,Снять стресс и укрепить связь,Ease stress and build bond
+CARE_HINT_PLAY,Настроение вверх, но усталость,Mood up, but tiring
+CARE_HINT_GROOM,Здоровье и стресс вниз,Health up and stress down
+CARE_HINT_REST,Вернуть энергию,Restore energy
+CLASS_PET,Пет-класс,Pet class
+CLASS_BREED,Брид-класс,Breed class
+CLASS_SHOW,Шоу-класс,Show class
+COAT_AGOUTI,Агути,Agouti
+COAT_CREAM,Кремовый,Cream
+DOG_SELL,Продать,Sell
+DOG_SHOW,Выставка,Show
+HUB_ACTIONS,Действия: %d из %d,Actions: %d of %d
+HUB_CARE_DONE,%s: %s,%s: %s
+HUB_CARE_FAIL,Не получилось,That didn't work
+HUB_CARE_RESTED,Отдых,Rest
+HUB_CARE_SICK,Собаке не до игр — сначала лечение,The dog needs treatment first
+HUB_CARE_TIRED,Слишком устала — попробуйте отдых,Too tired — try rest
+HUB_NO_POINTS,Действия на сегодня закончились — жмите «Дальше»,No actions left today — press Next
+HUB_SHOWS,Выставки,Shows
+HUB_CONTRACTS,Платные курсы,Paid courses
+HUB_CONTRACT_INSTRUCTOR,наставник: %d,instructor: %d
+HUB_CONTRACT_NEED_SKILL,"Нужен навык %d у любой своей собаки — курсы откроются после тренировок",Any dog needs skill %d — courses unlock after training
+HUB_CONTRACT_EMPTY,"Заявок пока нет. Они приходят раз в %d дн.","No requests yet. They arrive every %d days."
+HUB_CONTRACT_DOG,Курс: %s,Course: %s
+HUB_CONTRACT_PAY,оплата %s,pay %s
+HUB_CONTRACT_GO,Занятие,Session
+HUB_CONTRACT_DONE,Курс завершён: +%s,Course complete: +%s
+HUB_CONTRACT_PROGRESS,%s: %d%%,%s: %d%%
+HUB_CONTRACT_NO_SKILL,Недостаточно навыка,Not enough skill
+HUB_CONTRACT_NOTE,Занятие тратит одно действие дня и даёт прогресс,A session spends one action and adds progress
+ILLNESS_COLD,Простуда,Cold
+ILLNESS_INJURY,Травма,Injury
+ILLNESS_WORMS,Глисты,Worms
+ILLNESS_DISTEMPER,Чумка,Distemper
+ILLNESS_DYSPLASIA,Дисплазия,Dysplasia
+ILLNESS_CHRONIC,Хроническое,Chronic
+ILLNESS_DAYS_LEFT,осталось %d дн.,%d days left
+ILLNESS_UNKNOWN,Неясный недуг,Unknown ailment
+REPORT_ILLNESS,%s заболел(а): %s,%s is ill: %s
+REPORT_RECOVERY,%s идёт на поправку,%s is recovering
+REPORT_DEATH,%s больше нет с нами,%s is gone
+REPORT_SHOW,Выступление: %s,Show result: %s
+REPORT_SALE,Щенок продан за %s,Puppy sold for %s
+REPORT_CONTRACT,Курс для %s оплачен: %s,Course for %s paid: %s
+REPORT_CONTRACT_OFFER,Новая заявка на дрессировку: %s,New training request: %s
+REPORT_HUNGER,Корм закончился — собаки голодают,Out of food — the dogs are hungry
+SALE_TITLE,Щенки к передаче,Puppies ready to go
+SALE_EMPTY,"Щенков на продажу нет. Подрастают — или нужен новый помёт.","No puppies for sale. They are growing — or you need a new litter."
+SALE_HINT,"Класс щенка определяет цену. Семья — это репутация и письма, но отбор строже","Class sets the price. A family brings reputation and letters, but screens harder"
+SALE_NO_PUPPIES,Подходящих по возрасту щенков нет,No puppies of age yet
+SALE_WAIT,%s: передача с 6 недель, осталось %d дн.,%s: goes at 6 weeks, %d days left
+SALE_QUALITY,Качество: %d,Quality: %d
+SALE_PRICE,Цена: %s,Price: %s
+SALE_TO_FAMILY,Подобрать семью,Find a family
+SALE_DIRECT,Продать без семьи · %s,Sell without a family · %s
+SALE_PICK_FAMILY,Кому передаём:,Hand over to:
+SALE_NO_FAMILY,Подходящих семей нет,No suitable families
+SALE_DONE,Продан за %s · репутация +%d,Sold for %s · reputation +%d
+SALE_DONE_DIRECT,Продан за %s,Sold for %s
+SALE_FAIL,Сделка не состоялась,The deal fell through
+SHOP_CARE,Уход и здоровье,Care and health
+SHOP_GEAR,Снаряжение,Gear
+SHOP_FOOD,Корм: %d дн.,Food: %d days
+SHOP_FOOD_BUY,Запас корма,Food supply
+SHOP_FOOD_NOTE,"Неделя на %d собак. Без корма собаки голодают и болеют.","A week for %d dogs. Without food they go hungry and get sick."
+SHOP_FOOD_BTN,+%d дн. · %s,+%d days · %s
+SHOP_FOOD_OK,Корм: %d дн.,Food: %d days
+SHOP_OWNED,в запасе: %d,in stock: %d
+SHOP_EFFECT_TREAT,Настроение и связь,Mood and bond
+SHOP_EFFECT_CARE,Стресс вниз, здоровье вверх,Stress down, health up
+SHOP_EFFECT_VITAMINS,Курс на неделю,A week-long course
+SHOP_EFFECT_KENNEL,Ещё одно место,One more slot
+SHOP_KENNEL,Питомник,Kennel
+SHOP_SLOTS,%d из %d мест,%d of %d slots
+SHOP_KENNEL_MAX,Все вольеры уже построены,All kennels are built
+SHOP_KENNEL_NOTE,Больше мест — больше собак и помётов,More slots — more dogs and litters
+SHOP_KENNEL_BUY,Построить вольер · %s,Build a kennel · %s
+SHOP_KENNEL_OK,Мест в питомнике: %d,Kennel slots: %d
+SHOP_BOUGHT_ITEM,Куплено: %s,Bought: %s
+SHOW_TITLE_CHAMPION,Чемпион,Champion
+SHOW_TITLE_EXCELLENT,Отлично,Excellent
+SHOW_TITLE_GOOD,Хорошо,Good
+SHOW_TITLE_PARTICIPANT,Участник,Participant
+SHOWS_TITLE,Выставка,Show ring
+SHOWS_PICK,Кого выставляем?,Who is competing?
+SHOWS_NO_DOGS,Некого выставлять,No dogs to show
+SHOWS_HOWTO,Останавливайте бегунок в центре шкалы — три круга,Stop the marker in the middle — three rounds
+SHOWS_GO,В ринг!,Into the ring!
+SHOWS_STOP,Стоп!,Stop!
+SHOWS_ROUND,Круг %d из %d,Round %d of %d
+SHOWS_ENTRY,Взнос: %s,Entry: %s
+SHOWS_NO_MONEY,Не хватает на взнос,Not enough for the entry
+SHOWS_PERFECT,Идеально!,Perfect!
+SHOWS_GOOD,Хорошо,Good
+SHOWS_MISS,Мимо,Missed
+SHOWS_TOTAL,Итог: %d,Total: %d
+SHOWS_EXT,Экстерьер: %d,Exterior: %d
+SHOWS_PREP,Подготовка: %d,Prep: %d
+SHOWS_BREAKDOWN,Экстерьер %d · подготовка %d · исполнение %d,Exterior %d · prep %d · execution %d
+SHOWS_PRIZE,Приз: %s,Prize: %s
+SHOWS_REP,Репутация: +%d,Reputation: +%d
+SHOWS_NO_PRIZE,Без приза,No prize
+SHOWS_AGAIN,Ещё раз,Again
+SHOWS_FAIL,Выступление не состоялось,The show didn't happen
+SHOWS_R_PUPPY,Щенка не выставляют,Puppies don't compete
+SHOWS_R_SICK,Больную собаку не выставляют,Sick dogs don't compete
+SHOWS_R_TIRED,Собака слишком устала,The dog is too tired
+SHOWS_R_UNTRAINED,Нужна подготовка хотя бы в одном навыке,Needs training in at least one skill
+TRAIN_METHOD_CORRECTION,Коррекция,Correction
+VET_TREAT,Лечить,Treat
+VET_VACCINATED,Привита,Vaccinated
+VET_HEALTHY,Здорова,Healthy
+VET_CAN_CURE,Можно вылечить,Can be cured
+PED_NO_ANCESTORS,Предки не записаны,No ancestors recorded
+WEATHER_SUN,солнечно,sunny
+WEATHER_RAIN,дождь,rain
+WEATHER_SNOW,снег,snow
+WEATHER_FOG,туман,fog
+WEATHER_LEAVES,листопад,leaves
+WEATHER_NIGHT,ночь,night
+WEATHER_SUNSET,закат,sunset

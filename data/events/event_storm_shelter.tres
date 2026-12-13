@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/event_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"event_storm_shelter"
+title = "Ночная гроза"
+body = "Гроза гремела до утра. Собаки провели ночь в доме — тесно, но спокойно."
+icon = &"storm"
+weight = 1.5
+cooldown_days = 25
+effects = {
+"stress": -4.0,
+"bond": 3.0
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/event_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"event_kennel_cough"
+title = "Кашель в питомнике"
+body = "Ночью кто-то кашлял. Утром нужно решать: осмотр или наблюдение."
+icon = &"rain"
+weight = 0.8
+cooldown_days = 30
+effects = {
+"illness_chance": 0.45
+}

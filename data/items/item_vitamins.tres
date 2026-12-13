@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/item_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"item_vitamins"
+display_name = "Витамины"
+display_name_en = "Vitamins"
+price = 1200
+category = &"care"
+spawns_event = &""
+effect = &"vitamins"
+effect_value = 1.0
+description = "Курс на неделю: меньше риск заболеть."
+description_en = "Weekly course: lower illness risk."

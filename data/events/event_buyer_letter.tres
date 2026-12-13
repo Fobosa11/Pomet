@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EventDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/event_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"event_buyer_letter"
+title = "Письмо от семьи"
+body = "Пришло письмо: щенок вырос и научился приносить палку. Мелочь, а приятно."
+icon = &"letter"
+weight = 2.0
+cooldown_days = 12
+effects = {
+"reputation": 1,
+"money": 500
+}

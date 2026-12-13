@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/item_def.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"item_shampoo"
+display_name = "Шампунь"
+display_name_en = "Shampoo"
+price = 700
+category = &"care"
+spawns_event = &""
+effect = &"care"
+effect_value = 1.0
+description = "Груминг со скидкой: −стресс, +здоровье."
+description_en = "Grooming boost: less stress, more health."

@@ -18,6 +18,11 @@ func _ready() -> void:
 	_suite_training_families()
 	_suite_time()
 	_suite_data()
+	_suite_care()
+	_suite_health()
+	_suite_sales()
+	_suite_shows()
+	_suite_balance()
 	_suite_ui()
 	_finish()
 
@@ -388,11 +393,14 @@ func _suite_save() -> void:
 	_check(broken.is_empty(), "битый сейв возвращает пустой словарь")
 	DirAccess.remove_absolute(broken_path)
 
-	# Миграция v0 → v1
+	# Миграция v0 → актуальная версия
 	var old := {"day": 7, "money": 900}
 	var migrated := SaveService.migrate(old)
-	_eq(int(migrated.get("version", 0)), 2, "миграция поднимает версию до актуальной")
+	_eq(int(migrated.get("version", 0)), SaveService.CURRENT_VERSION,
+		"миграция поднимает версию до актуальной")
 	_eq(int(migrated.get("calendar", {}).get("day", 0)), 7, "миграция переносит day в calendar")
+	_check(int(migrated.get("action_points", -1)) > 0, "миграция добавляет очки действий")
+	_check(migrated.has("kennel_upgrades"), "миграция добавляет расширения вольеров")
 
 	# Загрузка в GameState
 	SaveService.load_game(test_slot)
@@ -490,6 +498,384 @@ func _suite_data() -> void:
 	_check(UIStrings.t("GAME_TITLE", "запасной") != "запасной", "перевод GAME_TITLE загружен")
 
 
+# ---------------------------------------------------------------- уход
+func _suite_care() -> void:
+	_suite("уход")
+	GameState.new_game(777)
+	var dog := GameState.alive_dogs()[0]
+
+	_eq(GameState.action_points, CareService.action_points_max(), "новая игра даёт полный запас действий")
+	_check(CareService.action_points_max() > 0, "действия на день заданы в балансе")
+	_eq(GameState.actions_used, 0, "счётчик использованных действий чист")
+
+	# Прогулка: стресс вниз, связь вверх, очко тратится.
+	dog.stress = 40.0
+	dog.bond = 40.0
+	var before_points := GameState.action_points
+	var walk := GameState.care_action(dog.id, &"walk")
+	_check(bool(walk["ok"]), "прогулка выполняется")
+	_check(dog.stress < 40.0, "прогулка снижает стресс")
+	_check(dog.bond > 40.0, "прогулка повышает связь")
+	_eq(GameState.action_points, before_points - 1, "прогулка тратит одно действие")
+
+	# Отдых возвращает энергию.
+	dog.energy = 20.0
+	var rest := GameState.care_action(dog.id, &"rest")
+	_check(bool(rest["ok"]), "отдых выполняется")
+	_check(dog.energy > 20.0, "отдых возвращает энергию")
+
+	# Убывающий эффект: к вечеру то же действие слабее.
+	var fresh := _test_dog(&"c_fresh", 500)
+	fresh.energy = 50.0
+	var early := CareService.perform(fresh, &"walk", 6, 0)
+	var fresh2 := _test_dog(&"c_fresh2", 500)
+	fresh2.energy = 50.0
+	var late := CareService.perform(fresh2, &"walk", 6, 5)
+	_check(float(late["deltas"]["mood"]) < float(early["deltas"]["mood"]),
+		"к концу дня уход даёт меньший прирост настроения")
+
+	# Измотанной собаке активность запрещена, отдых — можно.
+	var tired := _test_dog(&"c_tired", 500)
+	tired.energy = 3.0
+	_check(not bool(CareService.can_do(tired, &"play", 6)["ok"]), "измотанной собаке игра запрещена")
+	_check(bool(CareService.can_do(tired, &"rest", 6)["ok"]), "измотанной собаке отдых разрешён")
+
+	# Без очков действий ничего не делается.
+	_check(not bool(CareService.can_do(dog, &"walk", 0)["ok"]), "без очков действий уход недоступен")
+	GameState.action_points = 0
+	var blocked := GameState.care_action(dog.id, &"walk")
+	_check(not bool(blocked["ok"]), "при нуле очков GameState отказывает")
+	_eq(StringName(blocked["error"]), &"points", "причина отказа — нет очков")
+
+	# Новый день возвращает очки.
+	GameState.action_points = 0
+	GameState.actions_used = 5
+	TimeService.advance_day(1)
+	_eq(GameState.action_points, CareService.action_points_max(), "новый день возвращает действия")
+	_eq(GameState.actions_used, 0, "счётчик действий обнуляется")
+
+	# Вольеры: расширение стоит денег и добавляет место.
+	GameState.new_game(778)
+	GameState.money = 100_000
+	var slots := GameState.kennel_slots()
+	_check(slots >= 3, "стартовый питомник вмещает минимум трёх собак")
+	var cost := GameState.kennel_upgrade_cost()
+	_check(cost > 0, "у расширения есть цена")
+	var buy := GameState.upgrade_kennel()
+	_check(bool(buy["ok"]), "вольер строится")
+	_eq(GameState.kennel_slots(), slots + 1, "новый вольер добавляет место")
+
+	# Первое расширение должно быть по карману не сразу, но после первых продаж.
+	GameState.new_game(779)
+	_check(GameState.kennel_upgrade_cost() > GameState.START_MONEY * 0.5,
+		"вольер — цель на потом, а не покупка первого дня")
+
+
+# ---------------------------------------------------------------- болезни
+func _suite_health() -> void:
+	_suite("болезни")
+	GameState.new_game(888)
+	var dog := GameState.alive_dogs()[0]
+	_check(not dog.is_sick(), "новая собака здорова")
+
+	# Болезнь запускается, тикает и проходит.
+	var started := HealthService.start(dog, &"cold", GameState.day)
+	_check(not started.is_empty(), "болезнь фиксируется у собаки")
+	_check(dog.is_sick(), "собака считается больной")
+	var days := int(Database.balance_value("illness.types.cold.days", 5))
+	for _i in range(days + 1):
+		HealthService.tick(dog, GameState.day, RNGService.rng)
+	_check(not dog.is_sick(), "простуда проходит за отведённые дни")
+
+	# Больная собака теряет здоровье быстрее здоровой.
+	var sick := _test_dog(&"h_sick", 500)
+	var healthy := _test_dog(&"h_ok", 500)
+	sick.health = 80.0
+	healthy.health = 80.0
+	HealthService.start(sick, &"injury", 500)
+	DogService.tick_day(sick, 500, 2)
+	DogService.tick_day(healthy, 500, 2)
+	_check(sick.health < healthy.health, "болезнь ускоряет потерю здоровья")
+
+	# Прививка снижает шанс заболеть.
+	var bare := _test_dog(&"h_bare", 500)
+	var jabbed := _test_dog(&"h_jab", 500)
+	bare.stress = 70.0
+	jabbed.stress = 70.0
+	jabbed.set_flag(&"vaccinated", true)
+	_check(HealthService.catch_chance(bare, 2) > HealthService.catch_chance(jabbed, 2),
+		"непривитая собака болеет чаще привитой")
+
+	# Стресс и скученность повышают риск.
+	var calm := _test_dog(&"h_calm", 500)
+	var tense := _test_dog(&"h_tense", 500)
+	calm.stress = 5.0
+	tense.stress = 90.0
+	_check(HealthService.catch_chance(tense, 1) > HealthService.catch_chance(calm, 1),
+		"высокий стресс повышает риск болезни")
+	_check(HealthService.catch_chance(calm, 8) > HealthService.catch_chance(calm, 1),
+		"скученность повышает риск болезни")
+
+	# Лечение снимает болезнь и стоит дороже осмотра.
+	GameState.new_game(889)
+	var patient := GameState.alive_dogs()[0]
+	HealthService.start(patient, &"distemper", GameState.day)
+	var treat_cost := HealthService.treat_cost(&"distemper")
+	_check(treat_cost > 0, "у лечения есть цена")
+	var money_before := GameState.money
+	var cured := GameState.vet_visit(patient.id)
+	_check(bool(cured["ok"]), "лечение выполняется")
+	_check(not patient.is_sick(), "лечение снимает болезнь")
+	_eq(GameState.money, money_before - treat_cost, "лечение списывает свою цену")
+
+	# Вакцинация ставит флаг и больше не покупается.
+	var money_pre := GameState.money
+	var vac := GameState.vaccinate(patient.id)
+	_check(bool(vac["ok"]), "вакцинация выполняется")
+	_check(patient.has_flag(&"vaccinated"), "вакцинация ставит отметку")
+	_check(GameState.money < money_pre, "вакцинация списывает деньги")
+
+	# Болезнь сохраняется в сейве.
+	GameState.new_game(890)
+	var saved := GameState.alive_dogs()[0]
+	HealthService.start(saved, &"worms", GameState.day)
+	var snapshot := GameState.to_dict()
+	var restored := DogData.from_dict((snapshot["dogs"] as Array)[0])
+	_eq(String(restored.illness_id()), "worms", "болезнь переживает сохранение")
+
+	# Нулевое здоровье не оставляет собаку «бессмертной».
+	# Раньше питомец жил с health=0 месяцами, и уход терял смысл.
+	var fading := _test_dog(&"h_fade", 500)
+	fading.health = 0.2
+	var dead := false
+	for _i in range(60):
+		var tick := DogService.tick_day(fading, 600, 1)
+		if bool(tick["died"]):
+			dead = true
+			break
+	_check(dead, "при нулевом здоровье собака угасает за пару месяцев")
+	_check(not fading.is_alive(), "угасание действительно завершает жизнь")
+
+
+# ---------------------------------------------------------------- продажи
+func _suite_sales() -> void:
+	_suite("продажа щенков")
+	GameState.new_game(999)
+
+	# Класс зависит от качества: сильный щенок дороже слабого.
+	var good := _test_dog(&"s_good", 500)
+	var bad := _test_dog(&"s_bad", 500)
+	good.genome[GeneticsService.HD_LOCUS] = [0.05, 0.05]
+	bad.genome[GeneticsService.HD_LOCUS] = [0.75, 0.8]
+	bad.coi = 0.3
+	bad.health = 55.0
+	for scale in DogService.SCALES:
+		good.traits[scale] = 0.85
+		bad.traits[scale] = 0.2
+	bad.traits["anxiety"] = 0.9
+	var good_offer := SalesService.price_for(good)
+	var bad_offer := SalesService.price_for(bad)
+	_check(float(good_offer["quality"]) > float(bad_offer["quality"]), "качество считается по генетике и статам")
+	_check(int(good_offer["price"]) > int(bad_offer["price"]), "сильный щенок стоит дороже")
+	_eq(StringName(bad_offer["class"]), &"pet", "слабый щенок — пет-класс")
+	_eq(StringName(good_offer["class"]), &"breed", "здоровый, но необученный щенок — брид-класс")
+
+	# Шоу-класс требует ещё и подготовки: класс растёт от навыков.
+	for command_id in Database.commands.keys():
+		good.skills[String(command_id)] = 85.0
+	good.bond = 80.0
+	var trained_offer := SalesService.price_for(good)
+	_eq(StringName(trained_offer["class"]), &"show", "обученный щенок — шоу-класс")
+	_check(int(trained_offer["price"]) > int(good_offer["price"]),
+		"тренировка напрямую повышает цену щенка")
+
+	# Цены классов соответствуют балансу.
+	for class_id in ["pet", "breed", "show"]:
+		var key := String(Database.balance_value("classes.%s.price_key" % class_id, ""))
+		_check(not key.is_empty(), "у класса %s задан источник цены" % class_id)
+
+	# Слишком маленький щенок не продаётся.
+	var baby := _test_dog(&"s_baby", 500)
+	baby.born_day = 500
+	baby.sex = DogData.Sex.MALE
+	GameState.day = 510
+	_check(not bool(SalesService.sell(baby)["ok"]), "щенка младше 6 недель не отдают")
+
+	# Продажа без семьи: деньги приходят, собака уходит.
+	GameState.new_game(1000)
+	var puppy := GameState.alive_dogs()[1]
+	puppy.born_day = GameState.day - 50
+	var money_before := GameState.money
+	var rep_before := GameState.reputation
+	var sold := GameState.sell_puppy(puppy.id, &"")
+	_check(bool(sold["ok"]), "щенок продаётся")
+	_check(GameState.money > money_before, "продажа приносит деньги")
+	_eq(GameState.reputation, rep_before, "продажа без семьи не даёт репутации")
+	_check(not puppy.is_alive(), "проданный щенок покидает питомник")
+	_check(GameState.day_report.size() > 0, "продажа попадает в сводку дня")
+
+	# Продажа через семью: репутация растёт.
+	GameState.new_game(1001)
+	var pup2 := GameState.alive_dogs()[1]
+	pup2.born_day = GameState.day - 50
+	pup2.bond = 80.0
+	pup2.stress = 5.0
+	var family: FamilyTemplate = Database.families.get(&"fam_family_kids")
+	_check(family != null, "семья для продажи загружена")
+	if family != null:
+		var match_result := MatchingService.match(pup2, family)
+		if bool(match_result["ok"]):
+			var rep_pre := GameState.reputation
+			var sold2 := GameState.sell_puppy(pup2.id, family.id)
+			_check(bool(sold2["ok"]), "продажа семье проходит")
+			_check(GameState.reputation > rep_pre, "продажа семье даёт репутацию")
+			_eq(GameState.family_matches.get(String(pup2.id), &""), family.id,
+				"семья запоминается в сейве")
+
+
+# ---------------------------------------------------------------- выставки
+func _suite_shows() -> void:
+	_suite("выставки")
+	GameState.new_game(1200)
+	var dog := GameState.alive_dogs()[0]
+	dog.stage(GameState.day)
+
+	# Оценки считаются и лежат в разумных пределах.
+	var exterior := ShowService.exterior_score(dog)
+	var prep := ShowService.prep_score(dog)
+	_check(exterior > 0.0 and exterior <= 100.0, "экстерьер в диапазоне 0..100")
+	_check(prep >= 0.0 and prep <= 100.0, "подготовка в диапазоне 0..100")
+
+	# Точное попадание в центр лучше промаха.
+	var perfect := ShowService.execution_score([0.0, 0.0, 0.0], RNGService.rng)
+	var miss := ShowService.execution_score([0.9, 0.9, 0.9], RNGService.rng)
+	_check(perfect > miss, "точное исполнение оценивается выше промаха")
+	_check(perfect >= 95.0, "идеальный тайминг даёт почти максимум")
+
+	# Порог титулов монотонен.
+	_check(ShowService.title_for(90.0) == &"champion", "90 баллов — чемпион")
+	_check(ShowService.title_for(78.0) == &"excellent", "78 баллов — отлично")
+	_check(ShowService.title_for(60.0) == &"good", "60 баллов — хорошо")
+	_check(ShowService.title_for(30.0) == &"participant", "30 баллов — участник")
+	_check(ShowService.prize_for(90.0) > ShowService.prize_for(60.0), "приз растёт с оценкой")
+	_eq(ShowService.prize_for(30.0), 0, "за слабое выступление приза нет")
+
+	# Щенок и больная собака в ринг не допускаются.
+	var puppy := _test_dog(&"sh_pup", 500)
+	puppy.born_day = 500
+	puppy.sex = DogData.Sex.MALE
+	GameState.day = 520
+	_check(not bool(ShowService.readiness(puppy)["ok"]), "щенка не выставляют")
+	var sick := _test_dog(&"sh_sick", 500)
+	sick.sex = DogData.Sex.MALE
+	HealthService.start(sick, &"cold", 500)
+	GameState.day = 900
+	_check(not bool(ShowService.readiness(sick)["ok"]), "больную собаку не выставляют")
+
+	# Полный выход: списание взноса, титул, приз.
+	GameState.new_game(1201)
+	var star := GameState.alive_dogs()[0]
+	for command_id in Database.commands.keys():
+		star.skills[String(command_id)] = 90.0
+	star.energy = 90.0
+	star.stress = 5.0
+	var money_pre := GameState.money
+	var run := ShowService.run(star, [0.0, 0.0, 0.0], GameState.day)
+	_check(bool(run["ok"]), "выступление проходит")
+	_check(not star.titles.is_empty(), "собака получает титул")
+	_check(GameState.money > money_pre - ShowService.entry_cost(), "приз покрывает взнос")
+
+
+# ---------------------------------------------------------------- баланс
+func _suite_balance() -> void:
+	_suite("баланс")
+	# Экономика должна быть прибыльной при нормальной игре и не давать
+	# мгновенного обогащения. Гоняем 3 игровых года честной симуляцией.
+	Database.reload()
+	var start_money := int(Database.balance_value("start.credits", 12000))
+	_eq(GameState.START_MONEY, 12000, "стартовый капитал соответствует ТЗ")
+
+	var food := int(Database.balance_value("costs.food_per_dog_day", 40))
+	_check(food > 0, "корм стоит денег")
+	var pet_price := int(Database.balance_value("income.puppy_pet", 8000))
+	_check(pet_price > food * 40, "щенок окупает больше месяца корма")
+
+	# Взнос за выставку должен окупаться минимальным призом.
+	var entry := ShowService.entry_cost()
+	var min_prize := int(Database.balance_value("income.show_prize_min", 2000))
+	_check(min_prize > entry, "минимальный приз больше взноса за ринг")
+
+	# Лечение не должно быть дешевле профилактики: иначе ветеринар бессмысленен.
+	var visit := int(Database.balance_value("costs.vet_visit", 600))
+	var vaccine := int(Database.balance_value("costs.vaccination", 900))
+	_check(vaccine > visit, "вакцинация дороже разового осмотра — есть выбор")
+
+	# Цена корма на собаку в день ниже любого дохода — игра не в минусе от содержания.
+	_check(food * 30 < pet_price, "месяц корма дешевле одного щенка")
+
+	# 3 года честной игры: игрок кормит, лечит, гладит и ведёт платные курсы.
+	# Такой цикл обязан быть прибыльным — иначе игра экономически несостоятельна.
+	GameState.new_game(4242)
+	GameState.money = start_money
+	var mentor := GameState.alive_dogs()[0]
+	for command_id in Database.commands.keys():
+		mentor.skills[String(command_id)] = 60.0
+	_check(ContractService.can_teach(), "обученная собака может вести курсы")
+	_check(ContractService.reward() > 0, "у курса есть оплата")
+
+	var income := 0
+	var courses := 0
+	for _day in range(112 * 3):
+		if GameState.food_days < 7:
+			GameState.buy_food(14)
+		for dog in GameState.alive_dogs():
+			if dog.is_sick() and GameState.money > 4000:
+				GameState.vet_visit(dog.id)
+		var guard := 0
+		while GameState.action_points > 0:
+			guard += 1
+			if guard > 12:
+				break
+			if not bool(GameState.care_action(mentor.id, &"walk")["ok"]):
+				break
+		TimeService.advance_day(1)
+		guard = 0
+		while GameState.action_points > 0 and not GameState.contracts.is_empty():
+			guard += 1
+			if guard > 12:
+				break
+			var result := GameState.contract_step(0)
+			if not bool(result["ok"]):
+				break
+			if bool(result.get("finished", false)):
+				courses += 1
+				income += int(result["income"])
+	_check(courses >= 20, "за три года можно провести десятки курсов")
+	_check(GameState.money > 0, "внимательный игрок остаётся в плюсе через три года")
+	_check(GameState.alive_dogs().size() >= 1, "питомник переживает три года")
+	_check(income > 0, "платные курсы приносят доход")
+
+	# Невнимательный игрок (не лечит, не кормит) — наоборот, теряет питомник.
+	# Это и есть цена механик: статы нельзя игнорировать.
+	GameState.new_game(4244)
+	var neglect_start := GameState.alive_dogs().size()
+	for _day in range(112 * 2):
+		TimeService.advance_day(1)
+	_check(GameState.alive_dogs().size() <= neglect_start,
+		"без ухода питомник не растёт")
+
+	# Первые 10 дней туториала — гарантированно безубыточны (ТЗ §8.4).
+	GameState.new_game(4243)
+	var start_cash := GameState.money
+	TimeService.advance_day(10)
+	_check(GameState.money > 0, "первые десять дней не разоряют игрока")
+	_check(GameState.money - start_cash < 2000,
+		"доход первых дней — только письма, а не фабрика денег")
+
+	# Содержание двух собак за год окупается парой продаж.
+	_check(food * 112 * 2 < pet_price * 3, "содержание двух собак за год окупается продажами")
+
+
 # ---------------------------------------------------------------- интерфейс
 func _suite_ui() -> void:
 	_suite("интерфейс")
@@ -533,3 +919,72 @@ func _suite_ui() -> void:
 	_eq(String(training.get("method")), "reward", "без payload метод по умолчанию — поощрение")
 	training.free()
 	_check(TranslationServer.get_loaded_locales().size() > 0, "локализация подключена")
+
+	# Локализация не должна отставать от кода: каждый новый ключ обязан быть в CSV,
+	# иначе русский игрок увидит английскую заглушку.
+	_check_localization_complete()
+
+
+## Каждый литеральный ключ UIStrings.t()/tf() должен существовать в strings.csv.
+func _check_localization_complete() -> void:
+	var csv := FileAccess.get_file_as_string("res://localization/strings.csv")
+	_check(not csv.is_empty(), "strings.csv читается")
+	var known := {}
+	for line in csv.split("\n", false):
+		if line.begins_with("keys,"):
+			continue
+		var key := line.split(",")[0].strip_edges()
+		if not key.is_empty():
+			known[key] = true
+
+	var missing: Array[String] = []
+	var files := _gd_files("res://scripts")
+	for path in files:
+		var source := FileAccess.get_file_as_string(path)
+		var re := RegEx.new()
+		re.compile('UIStrings\\.t(?:f)?\\(\\s*"([A-Z0-9_]+)"')
+		for m in re.search_all(source):
+			var key := m.get_string(1)
+			# Префиксы вида CARE_ собираются из action_id — проверяем семейство отдельно.
+			if key.ends_with("_") or key == "CARE_" or key == "ILLNESS_":
+				continue
+			if not known.has(key):
+				missing.append("%s → %s" % [path.get_file(), key])
+
+	_check(missing.is_empty(),
+		"все ключи локализации присутствуют в strings.csv" if missing.is_empty()
+		else "нет переводов: %s" % ", ".join(missing))
+	# Динамические семейства ключей тоже должны быть покрыты целиком.
+	for action_id in CareService.ACTIONS:
+		_check(known.has("CARE_" + String(action_id).to_upper()),
+			"перевод действия ухода %s есть" % action_id)
+		_check(known.has("CARE_HINT_" + String(action_id).to_upper()),
+			"подсказка действия ухода %s есть" % action_id)
+	for illness_id in HealthService.illness_defs().keys():
+		_check(known.has("ILLNESS_" + String(illness_id).to_upper()),
+			"перевод болезни %s есть" % illness_id)
+	for title_id in ["champion", "excellent", "good", "participant"]:
+		_check(known.has("SHOW_TITLE_" + title_id.to_upper()),
+			"перевод титула %s есть" % title_id)
+
+
+## Все .gd-файлы под указанной папкой.
+func _gd_files(root: String) -> Array[String]:
+	var out: Array[String] = []
+	var dir := DirAccess.open(root)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var name := dir.get_next()
+	while name != "":
+		if name.begins_with("."):
+			name = dir.get_next()
+			continue
+		var full := root.path_join(name)
+		if dir.current_is_dir():
+			out.append_array(_gd_files(full))
+		elif name.ends_with(".gd"):
+			out.append(full)
+		name = dir.get_next()
+	dir.list_dir_end()
+	return out

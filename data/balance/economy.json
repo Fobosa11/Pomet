@@ -1,9 +1,13 @@
 {
-  "version": 1,
+  "version": 2,
   "start": {
     "credits": 12000,
     "reputation": 0,
-    "food_days": 14
+    "food_days": 14,
+    "kennel_slots": 4
+  },
+  "day": {
+    "action_points": 6
   },
   "costs": {
     "food_per_dog_day": 40,
@@ -11,7 +15,8 @@
     "vaccination": 900,
     "breeding_min": 3000,
     "breeding_max": 8000,
-    "show_entry": 1000
+    "show_entry": 1000,
+    "kennel_upgrade": [14000, 26000, 42000]
   },
   "income": {
     "puppy_pet": 8000,
@@ -24,6 +29,107 @@
   "rules": {
     "debt_floor": -3000,
     "tutorial_days": 10
+  },
+  "care": {
+    "walk": {"energy": -12.0, "mood": 6.0, "bond": 3.0, "stress": -8.0, "health": 1.0},
+    "play": {"energy": -14.0, "mood": 10.0, "bond": 5.0, "stress": -10.0, "health": 1.0},
+    "groom": {"energy": -2.0, "mood": 6.0, "bond": 3.0, "stress": -5.0, "health": 2.0},
+    "rest": {"energy": 18.0, "mood": 3.0, "bond": 1.0, "stress": -6.0, "health": 2.0},
+    "train": {"energy": -18.0, "mood": -1.0, "bond": 0.0, "stress": 0.0, "health": 0.0}
+  },
+  "illness": {
+    "base_chance": 0.025,
+    "stress_chance": 0.09,
+    "stress_threshold": 65.0,
+    "low_health_chance": 0.10,
+    "low_health_threshold": 40.0,
+    "unvaccinated_mult": 1.8,
+    "crowding_per_dog": 0.004,
+    "treat_stress": 6.0,
+    "types": {
+      "cold": {
+        "title": "Простуда",
+        "icon": "rain",
+        "health": -1.2,
+        "mood": -1.0,
+        "energy": -3.0,
+        "days": 5,
+        "contagious": true,
+        "treat_cost": 600,
+        "vaccine_protects": true
+      },
+      "injury": {
+        "title": "Травма",
+        "icon": "health",
+        "health": -1.5,
+        "mood": -2.0,
+        "energy": -5.0,
+        "days": 4,
+        "contagious": false,
+        "treat_cost": 900,
+        "vaccine_protects": false
+      },
+      "worms": {
+        "title": "Глисты",
+        "icon": "water",
+        "health": -0.8,
+        "mood": -1.0,
+        "energy": -1.0,
+        "days": 8,
+        "contagious": true,
+        "treat_cost": 700,
+        "vaccine_protects": true
+      },
+      "distemper": {
+        "title": "Чумка",
+        "icon": "storm",
+        "health": -3.0,
+        "mood": -4.0,
+        "energy": -8.0,
+        "days": 10,
+        "contagious": true,
+        "treat_cost": 2500,
+        "death_chance": 0.10,
+        "vaccine_protects": true
+      },
+      "dysplasia": {
+        "title": "Дисплазия",
+        "icon": "pedigree",
+        "health": -0.6,
+        "mood": -0.5,
+        "energy": -2.0,
+        "days": -1,
+        "contagious": false,
+        "treat_cost": 0,
+        "chronic": true,
+        "vaccine_protects": false
+      }
+    }
+  },
+  "classes": {
+    "pet": {"threshold": 0, "price_key": "puppy_pet", "reputation": 1},
+    "breed": {"threshold": 52, "price_key": "puppy_breed", "reputation": 3},
+    "show": {"threshold": 74, "price_key": "puppy_show", "reputation": 6}
+  },
+  "show": {
+    "rounds": 3,
+    "window": 0.20,
+    "min_skill": 15,
+    "exterior_weight": 0.5,
+    "prep_weight": 0.3,
+    "execution_weight": 0.2,
+    "title_champion": 0.85,
+    "title_excellent": 0.74,
+    "title_good": 0.56
+  },
+  "contracts": {
+    "reward": 1200,
+    "min_instructor_skill": 35,
+    "progress_per_action": 34,
+    "offer_every_days": 9,
+    "max_active": 2,
+    "reputation_per_course": 1,
+    "names": ["Джесси", "Рекс", "Лада", "Тим", "Нора", "Барс", "Юта", "Гром"]
   },
   "genetics": {
     "litter_min": 4,

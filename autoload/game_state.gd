@@ -27,6 +27,15 @@ var letters: Array = []
 var scheduled_events: Array = []
 var tutorial_step: int = 0
 var training_history: Dictionary = {}
+## Очки действий на сегодня и сколько уже потрачено (для убывающего эффекта).
+var action_points: int = 6
+var actions_used: int = 0
+## Сводка последнего дня для хаба: [{kind, dog_id, text}].
+var day_report: Array = []
+## Купленные расширения вольеров (сверх стартовых мест).
+var kennel_upgrades: int = 0
+## Активные платные курсы дрессировки: [{id, dog_name, progress, created_day, reward}].
+var contracts: Array = []
 
 
 func new_game(p_seed: int = 0) -> void:
@@ -44,6 +53,9 @@ func new_game(p_seed: int = 0) -> void:
 	letters.clear()
 	scheduled_events.clear()
 	training_history.clear()
+	day_report.clear()
+	kennel_upgrades = 0
+	contracts.clear()
 	money = START_MONEY
 	reputation = START_REPUTATION
 	day = 1
@@ -51,6 +63,8 @@ func new_game(p_seed: int = 0) -> void:
 	next_litter_number = 1
 	food_days = int(Database.balance_value("start.food_days", 14))
 	tutorial_step = 0
+	action_points = CareService.action_points_max()
+	actions_used = 0
 	next_dog_number = 1
 	created_at = Time.get_datetime_string_from_system(true)
 	var use_seed := p_seed
@@ -298,20 +312,63 @@ func buy_item(item_id: StringName) -> Dictionary:
 	var price := int(item.price)
 	if not can_afford(price):
 		return {"ok": false, "error": &"money"}
+	if item.effect == &"kennel_slot":
+		if kennel_upgrades >= (Database.balance_value("costs.kennel_upgrade", []) as Array).size():
+			return {"ok": false, "error": &"max"}
+		add_money(-price)
+		kennel_upgrades += 1
+		EventBus.event_triggered.emit(item_id)
+		return {"ok": true, "item": item, "cost": price, "slots": kennel_slots()}
 	add_money(-price)
 	add_item(item_id)
 	EventBus.event_triggered.emit(item_id)
 	return {"ok": true, "item": item, "cost": price}
 
 
+## Использовать расходник из инвентаря на собаке.
+func use_item(dog_id: StringName, item_id: StringName) -> Dictionary:
+	var item: ItemDef = Database.items.get(item_id)
+	var dog := get_dog(dog_id)
+	if item == null or dog == null or not dog.is_alive():
+		return {"ok": false, "error": &"item_or_dog"}
+	if item_count(item_id) <= 0:
+		return {"ok": false, "error": &"empty"}
+	var applied := {}
+	match item.effect:
+		&"treat":
+			dog.mood = clampf(dog.mood + 10.0, 0.0, 100.0)
+			dog.bond = clampf(dog.bond + 4.0, 0.0, 100.0)
+			dog.energy = clampf(dog.energy + 5.0, 0.0, 100.0)
+			applied = {"mood": 10.0, "bond": 4.0, "energy": 5.0}
+		&"care":
+			dog.stress = clampf(dog.stress - 10.0, 0.0, 100.0)
+			dog.health = clampf(dog.health + 4.0, 0.0, 100.0)
+			applied = {"stress": -10.0, "health": 4.0}
+		&"vitamins":
+			dog.health = clampf(dog.health + 8.0, 0.0, 100.0)
+			dog.flags["vitamins_until"] = day + 7
+			applied = {"health": 8.0}
+		_:
+			return {"ok": false, "error": &"not_usable"}
+	add_item(item_id, -1)
+	EventBus.dog_changed.emit(dog.id)
+	return {"ok": true, "item": item, "applied": applied}
+
+
 func buy_food(days: int = 7) -> Dictionary:
+	# Запас корма покупается на весь питомник: чем больше собак, тем дороже неделя.
 	var cost := int(Database.balance_value("costs.food_per_dog_day", 40)) \
 		* days * maxi(1, alive_dogs().size())
 	if not can_afford(cost):
-		return {"ok": false, "error": &"money"}
+		return {"ok": false, "error": &"money", "cost": cost}
 	add_money(-cost)
 	food_days += days
 	return {"ok": true, "cost": cost, "days": food_days}
+
+
+## Цена недели корма без покупки — для подписи на кнопке.
+func food_price(days: int = 7) -> int:
+	return int(Database.balance_value("costs.food_per_dog_day", 40)) * days * maxi(1, alive_dogs().size())
 
 
 func feed_dog(dog_id: StringName) -> Dictionary:
@@ -335,15 +392,10 @@ func vet_visit(dog_id: StringName) -> Dictionary:
 	var dog := get_dog(dog_id)
 	if dog == null or not dog.is_alive():
 		return {"ok": false, "error": &"dog"}
-	var cost := int(Database.balance_value("costs.vet_visit", 600))
-	if not can_afford(cost):
-		return {"ok": false, "error": &"money"}
-	add_money(-cost)
-	dog.health = clampf(dog.health + 25.0, 0.0, 100.0)
-	dog.stress = clampf(dog.stress + 8.0, 0.0, 100.0)
-	dog.flags["vet_day"] = day
-	EventBus.dog_changed.emit(dog.id)
-	return {"ok": true, "cost": cost}
+	var result := HealthService.treat(dog, day)
+	if bool(result["ok"]):
+		advance_tutorial(1)
+	return result
 
 
 func vaccinate(dog_id: StringName) -> Dictionary:
@@ -389,28 +441,9 @@ func match_family(dog_id: StringName, family_id: StringName) -> Dictionary:
 	return result
 
 
+## Передача щенка семье. Деньги начисляет SalesService — цена зависит от класса.
 func place_dog(dog_id: StringName, family_id: StringName) -> Dictionary:
-	var match_result := match_family(dog_id, family_id)
-	if not bool(match_result["ok"]):
-		return match_result
-	var dog := get_dog(dog_id)
-	if dog == null:
-		return {"ok": false, "error": &"dog"}
-	var income := int(Database.balance_value("income.puppy_pet", 8000))
-	add_money(income)
-	dog.dead_day = day
-	dog.flags["placed"] = true
-	dog.flags["family_id"] = String(family_id)
-	letters.append({
-		"id": "letter_%04d" % (letters.size() + 1),
-		"dog_id": String(dog_id),
-		"family_id": String(family_id),
-		"title": "letter_family",
-		"due_day": day + 28,
-		"read": false,
-	})
-	EventBus.dog_changed.emit(dog.id)
-	return {"ok": true, "income": income}
+	return sell_puppy(dog_id, family_id)
 
 
 func process_daily_events() -> Array:
@@ -461,7 +494,118 @@ func to_dict() -> Dictionary:
 		"scheduled_events": scheduled_events.duplicate(true),
 		"tutorial_step": tutorial_step,
 		"training_history": training_history.duplicate(true),
+		"action_points": action_points,
+		"actions_used": actions_used,
+		"day_report": day_report.duplicate(true),
+		"kennel_upgrades": kennel_upgrades,
+		"contracts": contracts.duplicate(true),
 	}
+
+
+## Сброс дневных очков действий. Вызывается TimeService после тика.
+func reset_day_actions() -> void:
+	action_points = CareService.action_points_max()
+	actions_used = 0
+
+
+# ---------------------------------------------------------------- уход и продажи
+func care_action(dog_id: StringName, action: StringName) -> Dictionary:
+	var dog := get_dog(dog_id)
+	if dog == null:
+		return {"ok": false, "error": &"dog"}
+	var result := CareService.perform(dog, action, action_points, actions_used)
+	if bool(result["ok"]):
+		action_points = maxi(0, action_points - 1)
+		actions_used += 1
+		advance_tutorial(3)
+		EventBus.dog_changed.emit(dog.id)
+	return result
+
+
+## Доступность действия для UI: {ok, error}.
+func care_available(dog_id: StringName, action: StringName) -> bool:
+	var dog := get_dog(dog_id)
+	if dog == null:
+		return false
+	return bool(CareService.can_do(dog, action, action_points)["ok"])
+
+
+func show_dog(dog_id: StringName, timings: Array = []) -> Dictionary:
+	var dog := get_dog(dog_id)
+	if dog == null:
+		return {"ok": false, "error": &"dog"}
+	var result := ShowService.run(dog, timings, day)
+	if bool(result["ok"]):
+		advance_tutorial(5)
+		if day_report.size() < 40:
+			day_report.append({
+				"kind": "show",
+				"dog_id": String(dog.id),
+				"text": ShowService.title_text(StringName(String(result["title"]))),
+			})
+	return result
+
+
+func sell_puppy(dog_id: StringName, family_id: StringName = &"") -> Dictionary:
+	var dog := get_dog(dog_id)
+	if dog == null:
+		return {"ok": false, "error": &"dog"}
+	var result := SalesService.sell(dog, family_id)
+	if bool(result["ok"]):
+		advance_tutorial(4)
+		day_report.append({
+			"kind": "sale",
+			"dog_id": String(dog_id),
+			"text": "%d" % int(result["price"]),
+		})
+	return result
+
+
+## Одно занятие по платному курсу (делегирует ContractService).
+func contract_step(index: int) -> Dictionary:
+	return ContractService.train_step(index)
+
+
+## Мест в питомнике: стартовые + купленные расширения.
+func kennel_slots() -> int:
+	return int(Database.balance_value("start.kennel_slots", 4)) + kennel_upgrades
+
+
+func kennel_slots_max() -> int:
+	var tiers: Array = Database.balance_value("costs.kennel_upgrade", [])
+	return int(Database.balance_value("start.kennel_slots", 4)) + tiers.size()
+
+
+func kennel_upgrade_cost() -> int:
+	var tiers: Array = Database.balance_value("costs.kennel_upgrade", [])
+	if kennel_upgrades >= tiers.size():
+		return -1
+	return int(tiers[kennel_upgrades])
+
+
+func kennel_full() -> bool:
+	return alive_dogs().size() >= kennel_slots()
+
+
+func upgrade_kennel() -> Dictionary:
+	var cost := kennel_upgrade_cost()
+	if cost < 0:
+		return {"ok": false, "error": &"max"}
+	if not can_afford(cost):
+		return {"ok": false, "error": &"money", "cost": cost}
+	add_money(-cost)
+	kennel_upgrades += 1
+	return {"ok": true, "cost": cost, "slots": kennel_slots()}
+
+
+## Сводка дня «что случилось» для хаба.
+func report_of(kind: String) -> Array:
+	var out: Array = []
+	for entry in day_report:
+		var record: Dictionary = entry
+		if String(record.get("kind", "")) == kind:
+			out.append(record)
+	return out
 
 
 func _external_list() -> Array:
@@ -500,6 +644,11 @@ func from_dict(data: Dictionary) -> void:
 	scheduled_events = (data.get("scheduled_events", []) as Array).duplicate(true)
 	tutorial_step = int(data.get("tutorial_step", 0))
 	training_history = (data.get("training_history", {}) as Dictionary).duplicate(true)
+	action_points = int(data.get("action_points", CareService.action_points_max()))
+	actions_used = int(data.get("actions_used", 0))
+	day_report = (data.get("day_report", []) as Array).duplicate(true)
+	kennel_upgrades = int(data.get("kennel_upgrades", 0))
+	contracts = (data.get("contracts", []) as Array).duplicate(true)
 	for entry in data.get("dogs", []):
 		var dog := DogData.from_dict(entry)
 		dogs[dog.id] = dog
@@ -527,9 +676,14 @@ func reset_runtime() -> void:
 	letters.clear()
 	scheduled_events.clear()
 	training_history.clear()
+	day_report.clear()
+	kennel_upgrades = 0
+	contracts.clear()
 	money = START_MONEY
 	reputation = START_REPUTATION
 	day = 1
 	food_days = int(Database.balance_value("start.food_days", 14))
 	tutorial_step = 0
+	action_points = CareService.action_points_max()
+	actions_used = 0
 	started = false

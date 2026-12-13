@@ -35,10 +35,35 @@ const STAGE_ADULT_END := 2500
 @export var father_id: StringName
 @export var family_id: StringName
 @export var flags: Dictionary = {}
+## Активная болезнь: {} — здорова. Иначе {id, since, days_left, chronic}.
+@export var illness: Dictionary = {}
+## Титулы с выставок: ["champion", "excellent"].
+@export var titles: Array = []
 
 
 func is_alive() -> bool:
 	return dead_day < 0
+
+
+func is_sick() -> bool:
+	return not illness.is_empty()
+
+
+func illness_id() -> StringName:
+	return StringName(String(illness.get("id", "")))
+
+
+## Данные болезни из баланса ({} если здорова).
+func illness_def() -> Dictionary:
+	var defs: Dictionary = Database.balance_value("illness.types", {})
+	return defs.get(String(illness_id()), {})
+
+
+func add_title(title: StringName) -> bool:
+	if titles.has(String(title)):
+		return false
+	titles.append(String(title))
+	return true
 
 
 func age_days(today: int) -> int:
@@ -136,6 +161,8 @@ func to_dict() -> Dictionary:
 		"father_id": String(father_id),
 		"family_id": String(family_id),
 		"flags": flags.duplicate(true),
+		"illness": illness.duplicate(true),
+		"titles": titles.duplicate(true),
 	}
 
 
@@ -160,4 +187,6 @@ static func from_dict(d: Dictionary) -> DogData:
 	dog.father_id = StringName(d.get("father_id", ""))
 	dog.family_id = StringName(d.get("family_id", ""))
 	dog.flags = (d.get("flags", {}) as Dictionary).duplicate(true)
+	dog.illness = (d.get("illness", {}) as Dictionary).duplicate(true)
+	dog.titles = (d.get("titles", []) as Array).duplicate(true)
 	return dog

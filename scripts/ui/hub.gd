@@ -1,8 +1,22 @@
 extends ScreenBase
-## Хаб: двор, календарь, собаки, разделы, кнопка «Дальше».
+## Хаб: двор, календарь, собаки, очки действий, уход, разделы, кнопка «Дальше».
+
+var _body: Control
 
 
 func _build() -> void:
+	_body = Control.new()
+	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_body)
+	_render()
+
+
+## Перерисовка на месте: покупки и уход меняют состояние, но история навигации цела.
+func _render() -> void:
+	for child in _body.get_children():
+		_body.remove_child(child)
+		child.queue_free()
+
 	add_paper_background()
 
 	var margin := MarginContainer.new()
@@ -11,13 +25,23 @@ func _build() -> void:
 	margin.add_theme_constant_override("margin_right", 36)
 	margin.add_theme_constant_override("margin_top", 34)
 	margin.add_theme_constant_override("margin_bottom", 32)
-	add_child(margin)
+	_body.add_child(margin)
 
-	var col := UIKit.vbox(16)
-	margin.add_child(col)
+	var col := UIKit.vbox(14)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Хаб вырос: очки действий + уход за каждой собакой. Без прокрутки нижние
+	# кнопки («Дальше») уезжали бы за край экрана 1080×1920.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_child(scroll)
+	scroll.add_child(col)
 	col.add_child(_top_bar())
+	col.add_child(_actions_panel())
 	col.add_child(_postcard())
 	col.add_child(_dogs_panel())
+	col.add_child(_contracts_panel())
 	col.add_child(_journal_panel())
 	col.add_child(_tutorial_panel())
 	col.add_child(_actions())
@@ -30,9 +54,42 @@ func _top_bar() -> PanelContainer:
 	bar.add_child(row)
 	row.add_child(UIKit.icon_text(&"coin", UIKit.format_int(GameState.money), 32))
 	row.add_child(UIKit.icon_text(&"reputation", str(GameState.reputation), 32))
+	row.add_child(UIKit.icon_text(&"medal", str(_titles_count()), 32, PometTheme.INK_SOFT))
 	row.add_child(UIKit.flexible_spacer())
 	row.add_child(UIKit.icon_text(Calendar.season_icon(GameState.day), TimeService.date_text(), 25))
 	return bar
+
+
+func _titles_count() -> int:
+	var total := 0
+	for dog in GameState.alive_dogs():
+		total += dog.titles.size()
+	return total
+
+
+## Очки действий: сколько ходов ухода осталось сегодня.
+func _actions_panel() -> PanelContainer:
+	var panel := UIKit.card_panel(10)
+	var col := UIKit.vbox(8)
+	panel.add_child(col)
+	var row := UIKit.hbox(12)
+	row.add_child(UIKit.icon_text(&"energy",
+		UIStrings.tf("HUB_ACTIONS", "Действия: %d из %d",
+			[GameState.action_points, CareService.action_points_max()]), 30))
+	row.add_child(UIKit.flexible_spacer())
+	col.add_child(row)
+
+	var dots := UIKit.hbox(6)
+	for i in range(CareService.action_points_max()):
+		var pip := PanelContainer.new()
+		pip.custom_minimum_size = Vector2(28, 28)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = PometTheme.GOLD if i < GameState.action_points else Color("#dcc49b")
+		sb.set_corner_radius_all(14)
+		pip.add_theme_stylebox_override("panel", sb)
+		dots.add_child(pip)
+	col.add_child(dots)
+	return panel
 
 
 func _postcard() -> PanelContainer:
@@ -96,12 +153,49 @@ func _dogs_panel() -> PanelContainer:
 		col.add_child(list)
 
 	for i in range(dogs.size()):
-		list.add_child(_dog_row(dogs[i], i))
+		list.add_child(_dog_card(dogs[i], i))
 	# Свободные вольеры: намёк на рост питомника.
-	var free_slots := clampi(3 - dogs.size(), 0, 2)
+	var free_slots := clampi(GameState.kennel_slots() - dogs.size(), 0, 3)
 	for _i in range(free_slots):
 		list.add_child(_empty_slot())
 	return panel
+
+
+## Кнопки ухода за собакой: прогулка, игра, уход, отдых.
+func _care_row(dog: DogData) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 8)
+	for action in CareService.ACTIONS:
+		var btn := UIKit.button(CareService.action_title(action),
+			CareService.action_icon(action), 24)
+		btn.custom_minimum_size.y = 92
+		UIKit.set_enabled_state(btn, GameState.care_available(dog.id, action))
+		btn.pressed.connect(_on_care.bind(dog.id, action))
+		flow.add_child(btn)
+	return flow
+
+
+func _on_care(dog_id: StringName, action: StringName) -> void:
+	var result := GameState.care_action(dog_id, action)
+	if bool(result["ok"]):
+		var dog := GameState.get_dog(dog_id)
+		var text := UIStrings.tf("HUB_CARE_DONE", "%s: %s", [
+			dog.display_name if dog != null else "", CareService.action_title(action).to_lower()])
+		toast(text)
+		_render()
+		return
+	match StringName(result["error"]):
+		&"points":
+			toast(UIStrings.t("HUB_NO_POINTS", "Действия на сегодня закончились — жмите «Дальше»"))
+		&"tired":
+			toast(UIStrings.t("HUB_CARE_TIRED", "Собака вымотана — сначала отдых"))
+		&"sick":
+			toast(UIStrings.t("HUB_CARE_SICK", "Собаке не до игр: сначала лечение"))
+		&"not_needed":
+			toast(UIStrings.t("HUB_CARE_RESTED", "Собака и так отдохнула"))
+		_:
+			toast(UIStrings.t("HUB_CARE_FAIL", "Не получилось"))
 
 
 func _empty_slot() -> PanelContainer:
@@ -151,6 +245,12 @@ func _journal_panel() -> PanelContainer:
 	note.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	col.add_child(note)
 
+	# Сводка прошедшего дня: болезни, голод, выставки, продажи.
+	for line in _report_lines():
+		var row := UIKit.hbox(8)
+		row.add_child(UIKit.label(line, 26, PometTheme.INK_SOFT, true))
+		col.add_child(row)
+
 	var footer := UIKit.hbox(20)
 	footer.add_child(UIKit.icon_text(&"food", _food_text(), 24, PometTheme.INK_SOFT))
 	footer.add_child(UIKit.icon_text(&"hourglass", _reputation_note(), 24, PometTheme.INK_SOFT))
@@ -177,6 +277,128 @@ func _today_litter() -> Dictionary:
 	return last
 
 
+## Платные курсы: доход без разведения. Требуют своего обученного наставника.
+func _contracts_panel() -> PanelContainer:
+	var panel := UIKit.card_panel(12)
+	var col := UIKit.vbox(8)
+	panel.add_child(col)
+
+	var head := UIKit.hbox(10)
+	head.add_child(UIKit.icon_text(&"leash", UIStrings.t("HUB_CONTRACTS", "Платные курсы"), 32))
+	head.add_child(UIKit.flexible_spacer())
+	head.add_child(UIKit.label(UIStrings.tf("HUB_CONTRACT_INSTRUCTOR",
+		"наставник: %d", [ContractService.instructor_skill()]), 22, PometTheme.INK_SOFT))
+	col.add_child(head)
+
+	if not ContractService.can_teach():
+		col.add_child(UIKit.label(UIStrings.tf("HUB_CONTRACT_NEED_SKILL",
+			"Нужен навык %d у любой своей собаки — курсы откроются после тренировок.",
+			[ContractService.min_skill()]), 22, PometTheme.INK_SOFT, true))
+		return panel
+
+	if GameState.contracts.is_empty():
+		col.add_child(UIKit.label(UIStrings.tf("HUB_CONTRACT_EMPTY",
+			"Заявок пока нет. Они приходят раз в %d дн.", [ContractService.offer_every()]),
+			22, PometTheme.INK_SOFT, true))
+		return panel
+
+	for i in range(GameState.contracts.size()):
+		col.add_child(_contract_row(i))
+
+	var note := UIKit.label(UIStrings.t("HUB_CONTRACT_NOTE",
+		"Занятие тратит одно действие дня и даёт прогресс."),
+		22, PometTheme.INK_SOFT, true)
+	col.add_child(note)
+	return panel
+
+
+func _contract_row(index: int) -> HBoxContainer:
+	var contract: Dictionary = GameState.contracts[index]
+	var row := UIKit.hbox(10)
+	var info := UIKit.vbox(2)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	info.add_child(UIKit.label(
+		UIStrings.tf("HUB_CONTRACT_DOG", "Курс: %s", [String(contract.get("dog_name", ""))]), 26))
+	info.add_child(UIKit.label(UIStrings.tf("HUB_CONTRACT_PAY",
+		"оплата %s", [UIKit.format_int(int(contract.get("reward", 0)))]), 22, PometTheme.INK_SOFT))
+
+	var bar := ProgressBar.new()
+	bar.min_value = 0.0
+	bar.max_value = 100.0
+	bar.value = float(contract.get("progress", 0.0))
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 16)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = PometTheme.GREEN
+	fill.set_corner_radius_all(8)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color("#dcc49b")
+	bg.set_corner_radius_all(8)
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("background", bg)
+	info.add_child(bar)
+
+	var btn := UIKit.button(UIStrings.t("HUB_CONTRACT_GO", "Занятие"), &"cup", 22)
+	btn.custom_minimum_size = Vector2(200, 92)
+	UIKit.set_enabled_state(btn, GameState.action_points > 0)
+	btn.pressed.connect(_on_contract.bind(index))
+	row.add_child(btn)
+	return row
+
+
+func _on_contract(index: int) -> void:
+	var result := GameState.contract_step(index)
+	if bool(result["ok"]):
+		if bool(result.get("finished", false)):
+			toast(UIStrings.tf("HUB_CONTRACT_DONE", "Курс завершён: +%s",
+				[UIKit.format_int(int(result["income"]))]))
+		else:
+			toast(UIStrings.tf("HUB_CONTRACT_PROGRESS", "%s: %d%%",
+				[String(result.get("dog_name", "")), int(round(float(result["progress"])))]))
+		_render()
+		return
+	match StringName(result["error"]):
+		&"points": toast(UIStrings.t("HUB_NO_POINTS", "Действия на сегодня закончились — жмите «Дальше»"))
+		&"skill": toast(UIStrings.t("HUB_CONTRACT_NO_SKILL", "Недостаточно навыка"))
+		_: toast(UIStrings.t("HUB_CARE_FAIL", "Не получилось"))
+
+
+## Строки сводки прошедшего дня — только то, что игрок должен заметить.
+func _report_lines() -> Array[String]:
+	var out: Array[String] = []
+	for entry in GameState.day_report:
+		var record: Dictionary = entry
+		var dog := GameState.get_dog(StringName(String(record.get("dog_id", ""))))
+		var dog_name := dog.display_name if dog != null else ""
+		match String(record.get("kind", "")):
+			"illness":
+				out.append("⚠ " + UIStrings.tf("REPORT_ILLNESS", "%s заболел(а): %s",
+					[dog_name, String(record.get("text", ""))]))
+			"recovery":
+				out.append("✓ " + UIStrings.tf("REPORT_RECOVERY", "%s идёт на поправку", [dog_name]))
+			"death":
+				out.append("• " + UIStrings.tf("REPORT_DEATH", "%s больше нет с нами", [dog_name]))
+			"hunger":
+				out.append("⚠ " + UIStrings.t("REPORT_HUNGER", "Корма не хватило — собаки голодали"))
+			"show":
+				out.append("★ " + UIStrings.tf("REPORT_SHOW", "Выступление: %s",
+					[String(record.get("text", ""))]))
+			"sale":
+				out.append("★ " + UIStrings.tf("REPORT_SALE", "Щенок продан за %s",
+					[UIKit.format_int(int(String(record.get("text", "0")).to_int()))]))
+			"contract":
+				var parts := String(record.get("text", "")).split("|")
+				out.append("★ " + UIStrings.tf("REPORT_CONTRACT", "Курс для %s оплачен: %s",
+					[parts[0], UIKit.format_int(int(parts[1].to_int()) if parts.size() > 1 else 0)]))
+			"contract_offer":
+				out.append("• " + UIStrings.tf("REPORT_CONTRACT_OFFER",
+					"Новая заявка на дрессировку: %s", [String(record.get("text", ""))]))
+	if out.is_empty():
+		return out
+	return out
+
+
 func _weather_text() -> String:
 	var weather := [
 		[&"clear", "Ясно"],
@@ -190,8 +412,7 @@ func _weather_text() -> String:
 
 
 func _food_text() -> String:
-	var days := int(Database.balance_value("start.food_days", 14))
-	return UIStrings.tf("HUB_FOOD", "Корм: %d дн.", [days])
+	return UIStrings.tf("HUB_FOOD", "Корм: %d дн.", [GameState.food_days])
 
 
 func _reputation_note() -> String:
@@ -282,6 +503,18 @@ func _dog_row(dog: DogData, _index: int) -> Button:
 	return btn
 
 
+## Строка собаки + уход под ней. Кнопки ухода живут вне кнопки-строки:
+## вложенные Button съедали бы нажатия друг у друга.
+func _dog_card(dog: DogData, index: int) -> VBoxContainer:
+	var box := UIKit.vbox(6)
+	box.add_child(_dog_row(dog, index))
+	if dog.is_sick():
+		box.add_child(UIKit.icon_text(&"stethoscope",
+			HealthService.sickness_text(dog), 24, PometTheme.RED))
+	box.add_child(_care_row(dog))
+	return box
+
+
 func _row_style(color: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
@@ -350,6 +583,7 @@ func _actions() -> GridContainer:
 		[UIStrings.t("HUB_BREEDING", "Разведение"), &"bond", &"breeding"],
 		[UIStrings.t("HUB_TRAINING", "Тренировка"), &"cup", &"training"],
 		[UIStrings.t("HUB_VET", "Ветеринар"), &"stethoscope", &"vet"],
+		[UIStrings.t("HUB_SHOWS", "Выставки"), &"medal", &"shows"],
 		[UIStrings.t("HUB_FAMILIES", "Семьи"), &"home", &"families"],
 		[UIStrings.t("HUB_EVENTS", "События"), &"letter", &"events"],
 		[UIStrings.t("HUB_SHOP", "Магазин"), &"coin", &"shop"],
@@ -387,4 +621,10 @@ func _next_day_number() -> int:
 func _on_next_day() -> void:
 	TimeService.advance_day(1)
 	GameState.advance_tutorial(2)
-	SceneRouter.goto(&"hub", {}, false)
+	_refresh_after_day()
+
+
+## День прокручен — перерисовываем хаб, а не переходим на него заново:
+## goto(hub, push=false) сбрасывал бы текущую позицию, refresh() сохраняет стек.
+func _refresh_after_day() -> void:
+	_render()

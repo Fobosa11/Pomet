@@ -1,61 +1,131 @@
 extends ScreenBase
+## Ветеринар: список собак, болезни, лечение по цене болезни, вакцинация.
+## Экран перерисовывается на месте, чтобы не терять историю навигации.
 
-var dog: DogData
-
-
-func setup(p: Dictionary) -> void:
-	payload = p
-	dog = GameState.get_dog(StringName(p.get("dog_id", "")))
-	if dog == null:
-		var alive := GameState.alive_dogs()
-		if not alive.is_empty():
-			dog = alive[0]
+var _body: Control
 
 
 func _build() -> void:
+	_body = Control.new()
+	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_body)
+	_render()
+
+
+func _render() -> void:
+	for child in _body.get_children():
+		_body.remove_child(child)
+		child.queue_free()
 	add_paper_background()
 	add_top_bar(UIStrings.t("HUB_VET", "Ветеринар"))
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.offset_top = 170
-	margin.offset_bottom = -32
-	margin.offset_left = 32
-	margin.offset_right = -32
-	add_child(margin)
-	var col := UIKit.vbox(14)
-	margin.add_child(col)
-	if dog == null:
-		col.add_child(UIKit.label(UIStrings.t("ERROR_NO_DOG", "Собака не найдена"), 32))
+
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_top = 170
+	scroll.offset_bottom = -32
+	scroll.offset_left = 32
+	scroll.offset_right = -32
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body.add_child(scroll)
+	var col := UIKit.vbox(12)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(col)
+
+	var dogs := GameState.alive_dogs()
+	if dogs.is_empty():
+		col.add_child(UIKit.label(UIStrings.t("SHOWS_NO_DOGS", "В питомнике нет собак"),
+			30, PometTheme.INK_SOFT, true))
 		return
-	col.add_child(UIKit.heading(dog.display_name, 42))
-	var checkup_cost := int(Database.balance_value("costs.vet_visit", 600))
-	col.add_child(_action(UIStrings.t("VET_CHECKUP", "Осмотр"), &"stethoscope", checkup_cost, func() -> void:
-		var r := GameState.vet_visit(dog.id)
-		if bool(r["ok"]):
-			toast(UIStrings.t("VET_DONE", "Осмотр завершён"))
-		else:
-			toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))))
-	var vaccine_cost := int(Database.balance_value("costs.vaccination", 900))
-	col.add_child(_action(UIStrings.t("VET_VACCINE", "Вакцинация"), &"shield", vaccine_cost, func() -> void:
-		var r := GameState.vaccinate(dog.id)
-		if bool(r["ok"]):
-			toast(UIStrings.t("VET_VACCINE_DONE", "Вакцинация сделана"))
-		else:
-			toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))))
+	for dog in dogs:
+		col.add_child(_dog_card(dog))
 
 
-func _action(title: String, icon_name: StringName, cost: int, on_press: Callable) -> PanelContainer:
+func _dog_card(dog: DogData) -> PanelContainer:
 	var panel := UIKit.card_panel(14)
-	var row := UIKit.hbox(16)
-	panel.add_child(row)
-	row.add_child(UIKit.icon_text(icon_name, title, 34))
-	row.add_child(UIKit.flexible_spacer())
-	var btn := UIKit.button(UikitMoney(cost), &"coin", 26)
-	btn.custom_minimum_size = Vector2(320, 110)
-	btn.pressed.connect(on_press)
-	row.add_child(btn)
+	var col := UIKit.vbox(10)
+	panel.add_child(col)
+
+	var head := UIKit.hbox(10)
+	head.add_child(UIKit.heading(dog.display_name, 34))
+	head.add_child(UIKit.flexible_spacer())
+	head.add_child(UIKit.chip(DogService.condition_icon(dog), _condition_text(dog),
+		_condition_tint(dog)))
+	col.add_child(head)
+
+	var bar := UIKit.stat_row(&"health", UIStrings.t("STAT_HEALTH", "Здоровье"), dog.health,
+		PometTheme.stat_color(dog.health), 22)
+	col.add_child(bar)
+
+	if dog.is_sick():
+		var def := dog.illness_def()
+		var sick_row := UIKit.hbox(10)
+		sick_row.add_child(UIKit.icon_text(HealthService.icon_of(dog.illness_id()),
+			HealthService.sickness_text(dog), 28, PometTheme.RED))
+		col.add_child(sick_row)
+		if not bool(def.get("chronic", false)):
+			col.add_child(UIKit.label(
+				UIStrings.t("VET_CAN_CURE", "Курс лечения снимает болезнь полностью."),
+				22, PometTheme.INK_SOFT))
+	else:
+		col.add_child(UIKit.icon_text(&"shield",
+			UIStrings.t("VET_HEALTHY", "Собака здорова"), 26, PometTheme.GREEN))
+
+	var buttons := UIKit.hbox(8)
+	var treat_cost := HealthService.treat_cost(dog.illness_id()) if dog.is_sick() \
+		else int(Database.balance_value("costs.vet_visit", 600))
+	var treat := UIKit.button(
+		"%s · %s" % [UIStrings.t("VET_TREAT", "Лечение"), UIKit.format_int(treat_cost)],
+		&"stethoscope", 24)
+	treat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	treat.custom_minimum_size.y = 100
+	UIKit.set_enabled_state(treat, GameState.can_afford(treat_cost))
+	treat.pressed.connect(_on_treat.bind(dog.id))
+	buttons.add_child(treat)
+
+	var vaccine_cost := int(Database.balance_value("costs.vaccination", 900))
+	var vaccinated := dog.has_flag(&"vaccinated")
+	var vaccine := UIKit.button(
+		UIStrings.t("VET_VACCINATED", "Привита") if vaccinated
+		else "%s · %s" % [UIStrings.t("VET_VACCINE", "Вакцинация"),
+			UIKit.format_int(vaccine_cost)],
+		&"shield", 24)
+	vaccine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vaccine.custom_minimum_size.y = 100
+	UIKit.set_enabled_state(vaccine, not vaccinated and GameState.can_afford(vaccine_cost))
+	vaccine.pressed.connect(_on_vaccinate.bind(dog.id))
+	buttons.add_child(vaccine)
+	col.add_child(buttons)
 	return panel
 
 
-func UikitMoney(cost: int) -> String:
-	return UIKit.format_int(cost)
+func _on_treat(dog_id: StringName) -> void:
+	var result := GameState.vet_visit(dog_id)
+	if bool(result["ok"]):
+		toast(UIStrings.t("VET_DONE", "Осмотр и лечение завершены"))
+		_render()
+		return
+	toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
+
+
+func _on_vaccinate(dog_id: StringName) -> void:
+	var result := GameState.vaccinate(dog_id)
+	if bool(result["ok"]):
+		toast(UIStrings.t("VET_VACCINE_DONE", "Вакцинация сделана"))
+		_render()
+		return
+	toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
+
+
+func _condition_text(dog: DogData) -> String:
+	var defaults := {"happy": "в порядке", "calm": "спокоен", "tired": "устал",
+		"anxious": "тревожно", "sick": "болеет"}
+	var cond := String(DogService.condition(dog))
+	return UIStrings.t("COND_" + cond.to_upper(), defaults.get(cond, ""))
+
+
+func _condition_tint(dog: DogData) -> Color:
+	match DogService.condition(dog):
+		&"sick": return Color("#ecd0c6")
+		&"anxious": return Color("#eee0c4")
+		&"happy": return Color("#d7e6bd")
+		_: return PometTheme.PAPER_DARK

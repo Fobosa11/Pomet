@@ -50,13 +50,15 @@ func _notes_panel() -> PanelContainer:
 
 func _notes() -> Array:
 	var out: Array = []
+	if dog.is_sick():
+		out.append([HealthService.icon_of(dog.illness_id()), HealthService.sickness_text(dog)])
 	if dog.bond < 50.0:
 		out.append([&"bond", UIStrings.t("NOTE_BOND", "Связь пока неглубокая — больше времени вместе.")])
 	if dog.energy < 40.0:
 		out.append([&"sleep", UIStrings.t("NOTE_ENERGY", "Энергия на исходе: собаке нужен отдых.")])
 	if dog.stress > 40.0:
 		out.append([&"mood", UIStrings.t("NOTE_STRESS", "Тревожность повышена: помогут спокойные прогулки.")])
-	if dog.health < 70.0:
+	if dog.health < 70.0 and not dog.is_sick():
 		out.append([&"stethoscope", UIStrings.t("NOTE_HEALTH", "Здоровье проседает — стоит позвать ветеринара.")])
 	if out.is_empty():
 		out.append([&"cup", UIStrings.t("NOTE_FINE", "Всё ровно: хороший день для тренировки.")])
@@ -104,7 +106,20 @@ func _hero() -> HBoxContainer:
 
 	var cond_row := UIKit.hbox(10)
 	cond_row.add_child(UIKit.chip(DogService.condition_icon(dog), _condition_text(), _condition_tint()))
+	if dog.is_sick():
+		cond_row.add_child(UIKit.chip(HealthService.icon_of(dog.illness_id()),
+			HealthService.title_of(dog.illness_id()), Color("#ecd0c6")))
 	info.add_child(cond_row)
+
+	# Титулы — короткой лентой под состоянием.
+	if not dog.titles.is_empty():
+		var titles := HFlowContainer.new()
+		titles.add_theme_constant_override("h_separation", 8)
+		titles.add_theme_constant_override("v_separation", 8)
+		for title in dog.titles:
+			titles.add_child(UIKit.chip(&"medal",
+				ShowService.title_text(StringName(String(title))), Color("#f0dcae")))
+		info.add_child(titles)
 
 	info.add_child(UIKit.spacer(4))
 	info.add_child(UIKit.label(UIStrings.t("DOG_TRAITS", "Характер"), 26, PometTheme.INK_SOFT))
@@ -225,7 +240,8 @@ func _parent_row(icon_name: StringName, title: String, parent_id: StringName, fe
 	return row
 
 
-func _actions() -> HBoxContainer:
+func _actions() -> VBoxContainer:
+	var box := UIKit.vbox(8)
 	var row := UIKit.hbox(12)
 	var train := UIKit.button(UIStrings.t("DOG_TRAIN", "Тренировать"), &"cup", 30)
 	train.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -243,7 +259,22 @@ func _actions() -> HBoxContainer:
 	UIKit.set_enabled_state(breed, can_breed)
 	breed.pressed.connect(func() -> void: SceneRouter.goto(&"breeding", {"dam": dog.id}))
 	row.add_child(breed)
-	return row
+	box.add_child(row)
+
+	var row2 := UIKit.hbox(12)
+	var show := UIKit.button(UIStrings.t("DOG_SHOW", "Выставка"), &"medal", 30)
+	show.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	show.pressed.connect(func() -> void: SceneRouter.goto(&"shows", {}))
+	row2.add_child(show)
+
+	var sell := UIKit.button(UIStrings.t("DOG_SELL", "Продать"), &"coin", 30)
+	sell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sellable := dog.stage(GameState.day) == DogData.Stage.PUPPY
+	UIKit.set_enabled_state(sell, sellable)
+	sell.pressed.connect(func() -> void: SceneRouter.goto(&"families", {}))
+	row2.add_child(sell)
+	box.add_child(row2)
+	return box
 
 
 func _chip(icon_name: StringName, text: String) -> PanelContainer:

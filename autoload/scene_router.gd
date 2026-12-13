@@ -11,6 +11,7 @@ const SCREENS := {
 	&"settings": "res://scenes/screens/settings.tscn",
 	&"training": "res://scenes/screens/training.tscn",
 	&"vet": "res://scenes/screens/vet.tscn",
+	&"shows": "res://scenes/screens/shows.tscn",
 	&"shop": "res://scenes/screens/shop.tscn",
 	&"families": "res://scenes/screens/families.tscn",
 	&"events": "res://scenes/screens/events.tscn",
