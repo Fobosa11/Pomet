@@ -10,3 +10,4 @@ display_name_en = "Crate"
 price = 4200
 category = &"gear"
 spawns_event = &""
+art = &"item_crate"

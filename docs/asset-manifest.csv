@@ -148,6 +148,22 @@ dogs/faces/face_cream_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-
 dogs/faces/face_cream_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,253757
 dogs/faces/face_cream_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,253029
 dogs/faces/face_cream_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,257439
+dogs/faces/face_puppy_black_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,296175
+dogs/faces/face_puppy_black_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,289241
+dogs/faces/face_puppy_black_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,294278
+dogs/faces/face_puppy_black_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,298395
+dogs/faces/face_puppy_cream_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,315419
+dogs/faces/face_puppy_cream_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,321684
+dogs/faces/face_puppy_cream_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,323544
+dogs/faces/face_puppy_cream_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,318154
+dogs/faces/face_puppy_sable_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,364252
+dogs/faces/face_puppy_sable_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,363793
+dogs/faces/face_puppy_sable_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,353837
+dogs/faces/face_puppy_sable_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,360666
+dogs/faces/face_puppy_tan_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,347147
+dogs/faces/face_puppy_tan_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,339524
+dogs/faces/face_puppy_tan_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,332269
+dogs/faces/face_puppy_tan_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,360834
 dogs/faces/face_sable_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,320096
 dogs/faces/face_sable_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,291564
 dogs/faces/face_sable_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,290915
@@ -180,10 +196,14 @@ icons/ui_ic_accessibility.png,icons,ui_icons_sheet_ru.jpg,56,56,9656
 icons/ui_ic_adult.png,icons,ui_icons_sheet_ru.jpg,56,56,9494
 icons/ui_ic_autumn.png,icons,ui_icons_sheet_ru.jpg,56,56,8967
 icons/ui_ic_back.png,icons,ui_icons_sheet_ru.jpg,56,56,8552
+icons/ui_ic_bandage.png,icons,ui_icons_sheet_ru.jpg,112,112,16713
 icons/ui_ic_banknote.png,icons,ui_icons_sheet_ru.jpg,56,56,9589
+icons/ui_ic_basket.png,icons,ui_icons_sheet_ru.jpg,112,112,11728
 icons/ui_ic_bed.png,icons,ui_icons_sheet_ru.jpg,56,56,9176
 icons/ui_ic_bond.png,icons,ui_icons_sheet_ru.jpg,56,56,8975
+icons/ui_ic_bone.png,icons,ui_icons_sheet_ru.jpg,112,112,6346
 icons/ui_ic_bowl.png,icons,ui_icons_sheet_ru.jpg,56,56,9125
+icons/ui_ic_calendar.png,icons,ui_icons_sheet_ru.jpg,112,112,11863
 icons/ui_ic_clean.png,icons,ui_icons_sheet_ru.jpg,56,56,9441
 icons/ui_ic_clear.png,icons,ui_icons_sheet_ru.jpg,56,56,9186
 icons/ui_ic_close.png,icons,ui_icons_sheet_ru.jpg,56,56,8929
@@ -205,20 +225,27 @@ icons/ui_ic_health.png,icons,ui_icons_sheet_ru.jpg,56,56,8735
 icons/ui_ic_home.png,icons,ui_icons_sheet_ru.jpg,56,56,9259
 icons/ui_ic_hourglass.png,icons,ui_icons_sheet_ru.jpg,56,56,8667
 icons/ui_ic_info.png,icons,ui_icons_sheet_ru.jpg,56,56,7732
+icons/ui_ic_key.png,icons,ui_icons_sheet_ru.jpg,112,112,9872
 icons/ui_ic_language.png,icons,ui_icons_sheet_ru.jpg,56,56,9316
 icons/ui_ic_leash.png,icons,ui_icons_sheet_ru.jpg,56,56,8940
 icons/ui_ic_letter.png,icons,ui_icons_sheet_ru.jpg,56,56,8685
 icons/ui_ic_load.png,icons,ui_icons_sheet_ru.jpg,56,56,8409
 icons/ui_ic_lock.png,icons,ui_icons_sheet_ru.jpg,56,56,8475
 icons/ui_ic_male.png,icons,ui_icons_sheet_ru.jpg,56,56,8707
+icons/ui_ic_meat.png,icons,ui_icons_sheet_ru.jpg,112,112,13850
 icons/ui_ic_medal.png,icons,ui_icons_sheet_ru.jpg,56,56,9490
 icons/ui_ic_mood.png,icons,ui_icons_sheet_ru.jpg,56,56,8902
 icons/ui_ic_music.png,icons,ui_icons_sheet_ru.jpg,56,56,8467
+icons/ui_ic_paw.png,icons,ui_icons_sheet_ru.jpg,112,112,13550
 icons/ui_ic_pedigree.png,icons,ui_icons_sheet_ru.jpg,56,56,9662
+icons/ui_ic_pill.png,icons,ui_icons_sheet_ru.jpg,112,112,8814
 icons/ui_ic_plus.png,icons,ui_icons_sheet_ru.jpg,56,56,7854
+icons/ui_ic_price_tag.png,icons,ui_icons_sheet_ru.jpg,112,112,8711
 icons/ui_ic_puppy.png,icons,ui_icons_sheet_ru.jpg,56,56,8868
 icons/ui_ic_rain.png,icons,ui_icons_sheet_ru.jpg,56,56,8702
 icons/ui_ic_reputation.png,icons,ui_icons_sheet_ru.jpg,56,56,9121
+icons/ui_ic_ribbon.png,icons,ui_icons_sheet_ru.jpg,112,112,12631
+icons/ui_ic_rosette.png,icons,ui_icons_sheet_ru.jpg,112,112,13178
 icons/ui_ic_save.png,icons,ui_icons_sheet_ru.jpg,56,56,8574
 icons/ui_ic_scales.png,icons,ui_icons_sheet_ru.jpg,56,56,8747
 icons/ui_ic_search.png,icons,ui_icons_sheet_ru.jpg,56,56,9289
@@ -232,6 +259,7 @@ icons/ui_ic_spring.png,icons,ui_icons_sheet_ru.jpg,56,56,9506
 icons/ui_ic_stethoscope.png,icons,ui_icons_sheet_ru.jpg,56,56,8843
 icons/ui_ic_storm.png,icons,ui_icons_sheet_ru.jpg,56,56,9035
 icons/ui_ic_summer.png,icons,ui_icons_sheet_ru.jpg,56,56,9369
+icons/ui_ic_syringe.png,icons,ui_icons_sheet_ru.jpg,112,112,9264
 icons/ui_ic_teen.png,icons,ui_icons_sheet_ru.jpg,56,56,8992
 icons/ui_ic_toy.png,icons,ui_icons_sheet_ru.jpg,56,56,9377
 icons/ui_ic_vibration.png,icons,ui_icons_sheet_ru.jpg,56,56,8792
@@ -285,6 +313,18 @@ props/flower.png,props,ui_kennel_kit_watercolor_sheet.png,126,160,47076
 props/flowerbed.png,props,"gemini-white-sheet (user, 2026-12-09)",78,54,11198
 props/gate.png,props,"gemini-white-sheet (user, 2026-12-09)",121,65,17010
 props/hurdle.png,props,"gemini-white-sheet (user, 2026-12-09)",64,69,7328
+props/item_collar.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,63658
+props/item_crate.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,87510
+props/item_grooming.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,83751
+props/item_harness.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,94755
+props/item_kennel_panel.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,81780
+props/item_long_leash.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,80534
+props/item_puppy_kit.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,90538
+props/item_shampoo.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,37866
+props/item_show_leash.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,60403
+props/item_treats.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,82605
+props/item_vitamins.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,52155
+props/item_xray.png,props,ui_kennel_kit_watercolor_sheet.png,256,256,67126
 props/kennel_1.png,props,"gemini-white-sheet (user, 2026-12-09)",91,87,17162
 props/kennel_2.png,props,"gemini-white-sheet (user, 2026-12-09)",86,85,16358
 props/kennel_3.png,props,"gemini-white-sheet (user, 2026-12-09)",86,81,15538

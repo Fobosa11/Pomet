@@ -179,6 +179,44 @@ func _suite_genetics() -> void:
 	_check(face != null and String(face.resource_path).contains("_happy"),
 		"радостная собака получает радостное лицо")
 
+	# Щенки берут детский лист, а не взрослый.
+	for coat in ["sable", "tan", "black", "cream"]:
+		for emotion in ["calm", "happy", "anxious", "sick"]:
+			var pup_path := "res://assets/art/dogs/faces/face_puppy_%s_%s.png" % [coat, emotion]
+			_check(ResourceLoader.exists(pup_path),
+				"есть щенячье лицо %s/%s" % [coat, emotion])
+	var pup := DogData.new()
+	pup.genome = {"A": ["As", "As"], "E": ["E", "E"], "L": ["L", "L"], "S": ["S", "S"]}
+	pup.born_day = GameState.day
+	pup.mood = 60.0
+	pup.stress = 10.0
+	pup.illness = {}
+	var pup_face := UIKit.dog_face(pup, &"puppy")
+	_check(pup_face != null, "щенок получает лицо")
+	_check(pup_face != null and String(pup_face.resource_path).contains("_puppy_"),
+		"лицо щенка берётся из щенячьего листа")
+	var adult_face := UIKit.dog_face(pup, &"adult")
+	_check(adult_face != null and not String(adult_face.resource_path).contains("_puppy_"),
+		"взрослая собака не берёт щенячье лицо")
+
+	# Каждый предмет магазина имеет свою картинку, а не родовую иконку.
+	for item_id in Database.items.keys():
+		var item: ItemDef = Database.items[item_id]
+		var item_tex := UIKit.item_art(item)
+		_check(item_tex != null, "у предмета %s есть своя картинка" % item_id)
+	_check(Database.items.size() == 12, "в магазине ровно 12 предметов")
+	var unique_art := {}
+	for item_id in Database.items.keys():
+		var item: ItemDef = Database.items[item_id]
+		if not item.art.is_empty():
+			unique_art[String(item.art)] = true
+	_check(unique_art.size() == 12, "все 12 картинок предметов уникальны")
+
+	# Новые иконки интерфейса на месте и читаемы.
+	for icon_id in ["basket", "price_tag", "bone", "meat", "pill", "syringe",
+			"bandage", "rosette", "ribbon", "calendar", "key", "paw"]:
+		_check(UIKit.icon(StringName(icon_id)) != null, "есть иконка %s" % icon_id)
+
 	# 4. COI потомства единокровных сибсов ≈ 0.25.
 	var by_id := {}
 	var sire := _test_dog(&"t_sire", 1)

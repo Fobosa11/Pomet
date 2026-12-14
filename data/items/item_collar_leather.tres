@@ -10,3 +10,4 @@ display_name_en = "Leather collar"
 price = 1500
 category = &"gear"
 spawns_event = &""
+art = &"item_collar"

@@ -14,3 +14,4 @@ effect = &"treat"
 effect_value = 1.0
 description = "Быстро поднимают настроение и связь."
 description_en = "Quick mood and bond boost."
+art = &"item_treats"

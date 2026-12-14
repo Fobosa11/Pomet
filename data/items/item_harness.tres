@@ -10,3 +10,4 @@ display_name_en = "Harness"
 price = 2600
 category = &"gear"
 spawns_event = &""
+art = &"item_harness"

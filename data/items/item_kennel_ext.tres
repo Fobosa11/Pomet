@@ -14,3 +14,4 @@ effect = &"kennel_slot"
 effect_value = 1.0
 description = "Ещё одно место в питомнике."
 description_en = "One more kennel slot."
+art = &"item_kennel_panel"

@@ -10,3 +10,4 @@ display_name_en = "X-ray screening"
 price = 6000
 category = &"care"
 spawns_event = &"event_hd_screening"
+art = &"item_xray"

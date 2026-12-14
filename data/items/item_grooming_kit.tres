@@ -10,3 +10,4 @@ display_name_en = "Grooming kit"
 price = 3600
 category = &"care"
 spawns_event = &""
+art = &"item_grooming"

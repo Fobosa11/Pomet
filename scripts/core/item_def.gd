@@ -14,6 +14,9 @@ extends Resource
 @export var effect_value: float = 0.0
 @export var description: String = ""
 @export var description_en: String = ""
+## Своя картинка предмета (файл в assets/art/props без расширения).
+## Пусто — магазин покажет родовую иконку категории.
+@export var art: StringName = &""
 
 
 func name_for(locale: String) -> String:

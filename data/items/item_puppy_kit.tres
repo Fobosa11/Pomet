@@ -10,3 +10,4 @@ display_name_en = "Puppy kit"
 price = 2400
 category = &"care"
 spawns_event = &""
+art = &"item_puppy_kit"

@@ -10,3 +10,4 @@ display_name_en = "Long leash"
 price = 1800
 category = &"gear"
 spawns_event = &""
+art = &"item_long_leash"

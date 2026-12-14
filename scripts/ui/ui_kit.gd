@@ -39,6 +39,15 @@ static func art(relative: String) -> Texture2D:
 
 ## Полнотельная собака по стадии жизни (вырезана из листа заказчика).
 ## Порядок поиска: точный вариант → стадия → взрослая → стойка.
+static func item_art(item: ItemDef) -> Texture2D:
+	if item == null or item.art.is_empty():
+		return null
+	var path := ART_DIR + "props/" + String(item.art) + ".png"
+	if ResourceLoader.exists(path):
+		return load(path)
+	return null
+
+
 static func dog_sprite(stage: StringName, variant: StringName = &"") -> Texture2D:
 	var stage_name := String(stage)
 	var tries: Array[String] = []
@@ -75,19 +84,27 @@ static func dog_variant_parts(dog: DogData) -> Array[String]:
 
 
 ## Портрет-лицо собаки: рисованные головы 4 окраса × 4 эмоции.
-## Возвращает null, если лист не нарезан — тогда интерфейс берёт тело.
-static func dog_face(dog: DogData) -> Texture2D:
+## Щенки берут отдельный лист (у них круглая морда), остальные — взрослый.
+## Откат по одному признаку, чтобы новая комбинация не дала пустоту.
+static func dog_face(dog: DogData, stage: StringName = &"") -> Texture2D:
 	if dog == null:
 		return null
+	var stage_id: StringName = stage
+	if stage_id.is_empty():
+		stage_id = dog.stage_id(GameState.day)
+	var prefix := "face_puppy" if stage_id == &"puppy" else "face"
 	var coat := coat_variant(String(dog.coat_id()))
 	var emotion := String(dog.emotion())
-	var path := ART_DIR + "dogs/faces/face_" + coat + "_" + emotion + ".png"
-	if ResourceLoader.exists(path):
-		return load(path)
-	# «calm» — базовый портрет, если для эмоции файла нет.
-	var fallback := ART_DIR + "dogs/faces/face_" + coat + "_calm.png"
-	if ResourceLoader.exists(fallback):
-		return load(fallback)
+	var candidates: Array[String] = [
+		"%s_%s_%s" % [prefix, coat, emotion],
+		"%s_%s_calm" % [prefix, coat],
+		"face_%s_%s" % [coat, emotion],
+		"face_%s_calm" % coat,
+	]
+	for candidate in candidates:
+		var path := ART_DIR + "dogs/faces/" + candidate + ".png"
+		if ResourceLoader.exists(path):
+			return load(path)
 	return null
 
 

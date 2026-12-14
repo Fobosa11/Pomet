@@ -14,3 +14,4 @@ effect = &"care"
 effect_value = 1.0
 description = "Груминг со скидкой: −стресс, +здоровье."
 description_en = "Grooming boost: less stress, more health."
+art = &"item_shampoo"

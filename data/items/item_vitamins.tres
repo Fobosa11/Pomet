@@ -14,3 +14,4 @@ effect = &"vitamins"
 effect_value = 1.0
 description = "Курс на неделю: меньше риск заболеть."
 description_en = "Weekly course: lower illness risk."
+art = &"item_vitamins"

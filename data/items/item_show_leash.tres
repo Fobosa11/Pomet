@@ -10,3 +10,4 @@ display_name_en = "Show leash"
 price = 5200
 category = &"show"
 spawns_event = &""
+art = &"item_show_leash"

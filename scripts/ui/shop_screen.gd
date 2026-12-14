@@ -109,7 +109,9 @@ func _item_card(item: ItemDef) -> PanelContainer:
 	panel.add_child(row)
 
 	var icon_name := _icon_for(item)
-	var tex := UIKit.icon(icon_name)
+	var tex := UIKit.item_art(item)
+	if tex == null:
+		tex = UIKit.icon(icon_name)
 	if tex != null:
 		var pic := UIKit.texture_rect(tex, Vector2(64, 64))
 		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
