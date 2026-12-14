@@ -112,7 +112,9 @@ func _postcard() -> PanelContainer:
 	frame.add_theme_stylebox_override("panel", sb)
 
 	var season := String(Calendar.season(GameState.day))
-	var tex := UIKit.yard_background(season, _is_evening())
+	# Берём «открыточный» кроп: он уже обрезан под пропорции панели, поэтому
+	# в кадр попадают дом и вольеры, а не случайная полоса неба или травы.
+	var tex := UIKit.yard_card(season, _is_evening())
 	if tex == null:
 		tex = UIKit.art("env/bg_farm.png")
 
@@ -127,10 +129,6 @@ func _postcard() -> PanelContainer:
 	var picture := TextureRect.new()
 	picture.texture = tex
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Кадр сдвинут вверх: иначе в широкую невысокую рамку попадает середина
-	# рисунка — полоса травы без дома и вольеров.
-	picture.offset_top = -150
-	picture.offset_bottom = -150
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(picture)

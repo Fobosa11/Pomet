@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://m5v7fbkrfp1s"
-path="res://.godot/imported/ui_ic_key.png-8eba013fb52aded980f730d581791bc5.ctex"
+uid="uid://r0mtt4gexvdc"
+path="res://.godot/imported/bg_yard_summer_day_card.png-fb1630dc8c9371c7e05a955f7ad5b714.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/icons/ui_ic_key.png"
-dest_files=["res://.godot/imported/ui_ic_key.png-8eba013fb52aded980f730d581791bc5.ctex"]
+source_file="res://assets/art/env/bg_yard_summer_day_card.png"
+dest_files=["res://.godot/imported/bg_yard_summer_day_card.png-fb1630dc8c9371c7e05a955f7ad5b714.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -16,6 +16,7 @@ NAMES = [
     ['shield', 'medal', 'cup', 'paw', 'bone', 'stethoscope', 'pill', 'syringe'],
     ['save', 'load', 'sound', 'music', 'vibration', 'language', 'accessibility', 'info'],
     ['gear', 'letter', 'envelope', 'gift', 'leash', 'collar', 'bowl', 'scales'],
+    ['lock', 'toy', 'bed', 'basket', 'price_tag', 'rosette', 'ribbon', 'calendar'],
 ]
 
 rows = len(NAMES)

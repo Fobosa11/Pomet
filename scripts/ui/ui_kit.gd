@@ -74,6 +74,21 @@ static func yard_background(season: String, evening: bool = false) -> Texture2D:
 	return null
 
 
+## «Открыточный» фон двора: полоса под пропорции панели хаба, выбранная по
+## детализации (дом и вольеры, а не небо). Откат — обычный фон.
+static func yard_card(season: String, evening: bool = false) -> Texture2D:
+	var suffix := "_evening" if evening else "_day"
+	var parts: Array[String] = [
+		"env/bg_yard_" + season + suffix + "_card.png",
+		"env/bg_yard_" + season + suffix + ".png",
+	]
+	for relative in parts:
+		var tex := art(relative)
+		if tex != null:
+			return tex
+	return yard_background(season, evening)
+
+
 ## Кадры эффекта из assets/art/vfx (vfx_<name>_01..06).
 static func vfx_frames(effect: StringName) -> Array[Texture2D]:
 	var frames: Array[Texture2D] = []

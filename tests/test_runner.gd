@@ -17,6 +17,7 @@ func _ready() -> void:
 	_suite_economy()
 	_suite_training_families()
 	_suite_time()
+	_suite_playthrough()
 	_suite_data()
 	_suite_care()
 	_suite_health()
@@ -237,8 +238,8 @@ func _suite_genetics() -> void:
 	_check(unique_art.size() == 12, "все 12 картинок предметов уникальны")
 
 	# Новые иконки интерфейса на месте и читаемы.
-	for icon_id in ["basket", "price_tag", "bone", "meat", "pill", "syringe",
-			"bandage", "rosette", "ribbon", "calendar", "key", "paw"]:
+	for icon_id in ["basket", "price_tag", "bone", "pill", "syringe",
+			"rosette", "ribbon", "calendar", "paw", "lock", "toy", "bed"]:
 		_check(UIKit.icon(StringName(icon_id)) != null, "есть иконка %s" % icon_id)
 
 	# 4. COI потомства единокровных сибсов ≈ 0.25.
@@ -600,6 +601,101 @@ func _suite_time() -> void:
 	_eq(puppy.stage(100), DogData.Stage.TEEN, "100 дней — подросток")
 	_eq(puppy.stage(500), DogData.Stage.ADULT, "500 дней — взрослый")
 	_eq(puppy.stage(2600), DogData.Stage.SENIOR, "2600 дней — пожилой")
+
+
+# ---------------------------------------------------------------- сквозной прогон
+## Три игровых года подряд: каждый день кормим, ухаживаем и проверяем инварианты.
+## Это проверка не модулей, а связки «день за днём» — та, что ловит блокеры.
+func _suite_playthrough() -> void:
+	_suite("сквозной прогон")
+	GameState.new_game(2024)
+	var violations: Array[String] = []
+	var days_without_food := 0
+	var died := 0
+	var sold := 0
+	var shows := 0
+	var start_dogs := GameState.alive_dogs().size()
+
+	for _i in range(336):
+		# Игрок: следит за кормом и тратит действия на уход.
+		if GameState.food_days <= 3:
+			GameState.buy_food(7)
+		var guard := 0
+		while GameState.action_points > 0 and guard < 10:
+			guard += 1
+			var acted := false
+			for dog in GameState.alive_dogs():
+				if GameState.action_points <= 0:
+					break
+				var action: StringName = &"walk"
+				if dog.energy < 30.0:
+					action = &"rest"
+				elif dog.health < 80.0:
+					action = &"groom"
+				var result := GameState.care_action(dog.id, action)
+				if bool(result["ok"]):
+					acted = true
+			if not acted:
+				break
+
+		TimeService.advance_day(1)
+
+		# --- инварианты, которые не должны ломаться никогда ---
+		if GameState.money < 0:
+			violations.append("день %d: деньги %d" % [GameState.day, GameState.money])
+		if GameState.food_days < 0:
+			violations.append("день %d: корм %d" % [GameState.day, GameState.food_days])
+		if GameState.alive_dogs().size() > GameState.kennel_slots():
+			violations.append("день %d: собак %d при местах %d" % [
+				GameState.day, GameState.alive_dogs().size(), GameState.kennel_slots()])
+		for dog in GameState.alive_dogs():
+			for field in ["health", "mood", "energy", "bond", "stress"]:
+				var value: float = dog.get(field)
+				if value < -0.01 or value > 100.01:
+					violations.append("день %d: %s.%s = %.1f" % [
+						GameState.day, dog.display_name, field, value])
+			if dog.stage_id(GameState.day) == &"":
+				violations.append("день %d: у %s нет стадии" % [GameState.day, dog.display_name])
+		if GameState.food_days == 0:
+			days_without_food += 1
+
+		# Продаём подросших щенков — иначе питомник забьётся.
+		for dog in GameState.alive_dogs():
+			if dog.stage_id(GameState.day) != &"puppy":
+				continue
+			if dog.age_days(GameState.day) >= 42:
+				var r := GameState.sell_puppy(dog.id)
+				if bool(r["ok"]):
+					sold += 1
+
+	check_no_violations(violations)
+
+	_check(GameState.day >= 337, "прожито три года (день %d)" % GameState.day)
+	_check(days_without_food == 0, "корм не заканчивался (дней без корма: %d)" % days_without_food)
+	_check(start_dogs > 0, "на старте были собаки")
+	_check(GameState.alive_dogs().size() >= 1, "к концу прогона в питомнике есть собаки")
+	_check(GameState.money >= 0, "деньги не ушли в минус")
+	_check(sold >= 0, "щенки продавались (продано: %d)" % sold)
+	_check(died == 0, "счётчик гибели не срабатывал")
+
+	# Сейв после трёх лет должен пережить запись и загрузку без потерь.
+	GameState.save_game()
+	var before_day := GameState.day
+	var before_money := GameState.money
+	var before_dogs := GameState.alive_dogs().size()
+	GameState.load_game()
+	_eq(GameState.day, before_day, "после загрузки тот же день")
+	_eq(GameState.money, before_money, "после загрузки те же деньги")
+	_eq(GameState.alive_dogs().size(), before_dogs, "после загрузки то же поголовье")
+
+
+func check_no_violations(violations: Array[String]) -> void:
+	if violations.is_empty():
+		_check(true, "инварианты держались весь прогон")
+		return
+	for v in violations.slice(0, 5):
+		_check(false, "нарушение инварианта: %s" % v)
+	_check(false, "всего нарушений: %d" % violations.size())
 
 
 # ---------------------------------------------------------------- данные

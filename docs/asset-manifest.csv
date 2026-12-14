@@ -174,13 +174,21 @@ dogs/faces/face_tan_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)"
 dogs/faces/face_tan_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,336590
 env/bg_farm.png,env,ui_kennel_kit_watercolor_sheet.png,754,274,471953
 env/bg_yard_autumn_day.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,1440,4156887
+env/bg_yard_autumn_day_card.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,638,2060620
 env/bg_yard_autumn_evening.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,1440,4243267
+env/bg_yard_autumn_evening_card.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,638,2009986
 env/bg_yard_spring_day.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,1440,4377283
+env/bg_yard_spring_day_card.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,638,2072039
 env/bg_yard_spring_evening.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,1440,4036331
+env/bg_yard_spring_evening_card.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,638,2020573
 env/bg_yard_summer_day.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,1440,4080299
+env/bg_yard_summer_day_card.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,638,1955025
 env/bg_yard_summer_evening.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,1440,3431431
+env/bg_yard_summer_evening_card.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,638,1691091
 env/bg_yard_winter_day.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,1440,4266145
+env/bg_yard_winter_day_card.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,638,2072938
 env/bg_yard_winter_evening.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,1440,4351280
+env/bg_yard_winter_evening_card.png,env,"gemini-white-sheet (user, 2026-12-09)",1620,638,2076331
 env/field_exercise.png,env,"gemini-white-sheet (user, 2026-12-09)",176,133,54304
 env/field_show.png,env,"gemini-white-sheet (user, 2026-12-09)",175,133,53518
 env/field_training.png,env,"gemini-white-sheet (user, 2026-12-09)",177,132,51625
@@ -208,16 +216,15 @@ icons/ui_ic_accessibility.png,icons,ui_icons_sheet_ru.jpg,112,112,10953
 icons/ui_ic_adult.png,icons,ui_icons_sheet_ru.jpg,112,112,9328
 icons/ui_ic_autumn.png,icons,ui_icons_sheet_ru.jpg,112,112,8070
 icons/ui_ic_back.png,icons,ui_icons_sheet_ru.jpg,112,112,6075
-icons/ui_ic_bandage.png,icons,ui_icons_sheet_ru.jpg,112,112,16713
 icons/ui_ic_banknote.png,icons,ui_icons_sheet_ru.jpg,112,112,7076
-icons/ui_ic_basket.png,icons,ui_icons_sheet_ru.jpg,112,112,11728
-icons/ui_ic_bed.png,icons,ui_icons_sheet_ru.jpg,56,56,9176
+icons/ui_ic_basket.png,icons,ui_icons_sheet_ru.jpg,112,112,13961
+icons/ui_ic_bed.png,icons,ui_icons_sheet_ru.jpg,112,112,11617
 icons/ui_ic_bond.png,icons,ui_icons_sheet_ru.jpg,112,112,10589
 icons/ui_ic_bone.png,icons,ui_icons_sheet_ru.jpg,112,112,6344
 icons/ui_ic_bowl.png,icons,ui_icons_sheet_ru.jpg,112,112,9715
-icons/ui_ic_calendar.png,icons,ui_icons_sheet_ru.jpg,112,112,11863
+icons/ui_ic_calendar.png,icons,ui_icons_sheet_ru.jpg,112,112,11906
 icons/ui_ic_clean.png,icons,ui_icons_sheet_ru.jpg,112,112,9906
-icons/ui_ic_clear.png,icons,ui_icons_sheet_ru.jpg,56,56,9186
+icons/ui_ic_clear.png,icons,ui_icons_sheet_ru.jpg,112,112,6112
 icons/ui_ic_close.png,icons,ui_icons_sheet_ru.jpg,112,112,12620
 icons/ui_ic_cloudy.png,icons,ui_icons_sheet_ru.jpg,112,112,4390
 icons/ui_ic_coin.png,icons,ui_icons_sheet_ru.jpg,112,112,12951
@@ -238,14 +245,12 @@ icons/ui_ic_health.png,icons,ui_icons_sheet_ru.jpg,112,112,8676
 icons/ui_ic_home.png,icons,ui_icons_sheet_ru.jpg,112,112,7284
 icons/ui_ic_hourglass.png,icons,ui_icons_sheet_ru.jpg,112,112,7812
 icons/ui_ic_info.png,icons,ui_icons_sheet_ru.jpg,112,112,8023
-icons/ui_ic_key.png,icons,ui_icons_sheet_ru.jpg,112,112,9872
 icons/ui_ic_language.png,icons,ui_icons_sheet_ru.jpg,112,112,12840
 icons/ui_ic_leash.png,icons,ui_icons_sheet_ru.jpg,112,112,9269
 icons/ui_ic_letter.png,icons,ui_icons_sheet_ru.jpg,112,112,5674
 icons/ui_ic_load.png,icons,ui_icons_sheet_ru.jpg,112,112,7062
-icons/ui_ic_lock.png,icons,ui_icons_sheet_ru.jpg,56,56,8475
+icons/ui_ic_lock.png,icons,ui_icons_sheet_ru.jpg,112,112,6784
 icons/ui_ic_male.png,icons,ui_icons_sheet_ru.jpg,112,112,7946
-icons/ui_ic_meat.png,icons,ui_icons_sheet_ru.jpg,112,112,13850
 icons/ui_ic_medal.png,icons,ui_icons_sheet_ru.jpg,112,112,10132
 icons/ui_ic_mood.png,icons,ui_icons_sheet_ru.jpg,112,112,9072
 icons/ui_ic_music.png,icons,ui_icons_sheet_ru.jpg,112,112,7112
@@ -253,12 +258,12 @@ icons/ui_ic_paw.png,icons,ui_icons_sheet_ru.jpg,112,112,12687
 icons/ui_ic_pedigree.png,icons,ui_icons_sheet_ru.jpg,112,112,7636
 icons/ui_ic_pill.png,icons,ui_icons_sheet_ru.jpg,112,112,8858
 icons/ui_ic_plus.png,icons,ui_icons_sheet_ru.jpg,112,112,6081
-icons/ui_ic_price_tag.png,icons,ui_icons_sheet_ru.jpg,112,112,8711
+icons/ui_ic_price_tag.png,icons,ui_icons_sheet_ru.jpg,112,112,6016
 icons/ui_ic_puppy.png,icons,ui_icons_sheet_ru.jpg,112,112,8395
 icons/ui_ic_rain.png,icons,ui_icons_sheet_ru.jpg,112,112,6851
 icons/ui_ic_reputation.png,icons,ui_icons_sheet_ru.jpg,112,112,13377
-icons/ui_ic_ribbon.png,icons,ui_icons_sheet_ru.jpg,112,112,12631
-icons/ui_ic_rosette.png,icons,ui_icons_sheet_ru.jpg,112,112,13178
+icons/ui_ic_ribbon.png,icons,ui_icons_sheet_ru.jpg,112,112,11147
+icons/ui_ic_rosette.png,icons,ui_icons_sheet_ru.jpg,112,112,12452
 icons/ui_ic_save.png,icons,ui_icons_sheet_ru.jpg,112,112,7439
 icons/ui_ic_scales.png,icons,ui_icons_sheet_ru.jpg,112,112,8926
 icons/ui_ic_search.png,icons,ui_icons_sheet_ru.jpg,112,112,10134
@@ -275,11 +280,11 @@ icons/ui_ic_summer.png,icons,ui_icons_sheet_ru.jpg,112,112,11206
 icons/ui_ic_sun.png,icons,ui_icons_sheet_ru.jpg,112,112,6112
 icons/ui_ic_syringe.png,icons,ui_icons_sheet_ru.jpg,112,112,6162
 icons/ui_ic_teen.png,icons,ui_icons_sheet_ru.jpg,112,112,7530
-icons/ui_ic_toy.png,icons,ui_icons_sheet_ru.jpg,56,56,9377
+icons/ui_ic_toy.png,icons,ui_icons_sheet_ru.jpg,112,112,13006
 icons/ui_ic_vibration.png,icons,ui_icons_sheet_ru.jpg,112,112,9804
 icons/ui_ic_water.png,icons,ui_icons_sheet_ru.jpg,112,112,5683
 icons/ui_ic_week.png,icons,ui_icons_sheet_ru.jpg,112,112,10209
-icons/ui_ic_winter.png,icons,ui_icons_sheet_ru.jpg,56,56,9892
+icons/ui_ic_winter.png,icons,ui_icons_sheet_ru.jpg,112,112,6762
 people/char_athlete.png,people,"gemini-white-sheet (user, 2026-12-09)",86,97,16375
 people/char_boy_cheer.png,people,"gemini-white-sheet (user, 2026-12-09)",71,80,12872
 people/char_couple.png,people,"gemini-white-sheet (user, 2026-12-09)",96,96,19465
