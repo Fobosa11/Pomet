@@ -204,6 +204,7 @@ func _on_buy_item(item_id: StringName) -> void:
 		toast(UIStrings.tf("SHOP_BOUGHT_ITEM", "Куплено: %s",
 			[item.name_for(SettingsService.get_locale()) if item != null else ""]))
 		_render()
+		VfxBurst.spawn(self, &"confetti", get_viewport_rect().size * Vector2(0.5, 0.5))
 	else:
 		AudioService.play_sfx("deny")
 		toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))

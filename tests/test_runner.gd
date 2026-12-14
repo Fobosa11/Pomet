@@ -693,8 +693,56 @@ func _suite_data() -> void:
 	_check(UIKit.prop_art(&"") == null, "пустой пропс не даёт текстуру")
 	_check(UIKit.prop_art(&"no_such_prop") == null, "неизвестный пропс не даёт текстуру")
 	var strip := UIKit.prop_strip(["hurdle", "cones", "no_such_prop"], 76)
-	_check(strip.get_child_count() == 2, "полоса пропсов пропускает отсутствующие")
+	_check(strip.get_child_count() == 2, "полосы пропсов пропускает отсутствующие")
 	strip.free()
+
+	# Фоны двора: 8 штук, 4 сезона × день/вечер, откат на день.
+	for season in ["spring", "summer", "autumn", "winter"]:
+		for suffix in ["_day", "_evening"]:
+			var path := "res://assets/art/env/bg_yard_%s%s.png" % [season, suffix]
+			_check(ResourceLoader.exists(path), "фон %s%s на месте" % [season, suffix])
+			var tex := UIKit.yard_background(season, suffix == "_evening")
+			_check(tex != null, "фон %s%s загружается" % [season, suffix])
+			if tex != null:
+				var expected := "bg_yard_%s%s" % [season, suffix]
+				_check(String(tex.resource_path).contains(expected),
+					"для %s выбран правильный файл" % expected)
+	# Неизвестный сезон не даёт пустоту — откат на общий двор.
+	_check(UIKit.yard_background("no_such_season", false) != null,
+		"неизвестный сезон откатывается на общий фон")
+
+	# VFX: 12 эффектов по 6 кадров (последний кадр может отсутствовать).
+	for effect in ["dust", "hearts", "sparks", "confetti", "mud", "water",
+			"fur", "snow", "flies", "sleep", "exclamation", "question"]:
+		var frames := UIKit.vfx_frames(StringName(effect))
+		_check(frames.size() >= 5, "у эффекта %s есть кадры (%d)" % [effect, frames.size()])
+	_check(UIKit.vfx_frames(&"no_such_effect").is_empty(),
+		"неизвестный эффект не даёт кадров")
+	var burst := VfxBurst.spawn(self, &"hearts", Vector2(540, 800))
+	_check(burst != null, "эффект создаётся")
+	if burst != null:
+		burst.free()
+	_check(VfxBurst.spawn(self, &"no_such_effect", Vector2.ZERO) == null,
+		"эффект без кадров не создаётся")
+
+	# Стор-иконка: без неё приложение не опубликовать.
+	_check(ResourceLoader.exists("res://assets/art/store/app_icon.png"),
+		"иконка приложения на месте")
+	var icon_tex := load("res://assets/art/store/app_icon.png") as Texture2D
+	_check(icon_tex != null and icon_tex.get_width() == 1024 and icon_tex.get_height() == 1024,
+		"иконка приложения 1024x1024")
+
+	# Двор темнеет к вечеру: пока день не потрачен — дневной фон, потом вечерний.
+	GameState.new_game(777)
+	var hub: Control = load("res://scenes/screens/hub.tscn").instantiate()
+	add_child(hub)
+	GameState.actions_used = 0
+	_check(hub.call("_is_evening") == false, "в начале дня двор дневной")
+	GameState.actions_used = CareService.action_points_max()
+	_check(hub.call("_is_evening") == true, "к концу дня двор вечерний")
+	remove_child(hub)
+	hub.free()
+	GameState.new_game(777)
 	_check(UIStrings.t("GAME_TITLE", "запасной") != "запасной", "перевод GAME_TITLE загружен")
 
 

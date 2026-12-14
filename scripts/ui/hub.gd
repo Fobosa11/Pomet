@@ -112,7 +112,7 @@ func _postcard() -> PanelContainer:
 	frame.add_theme_stylebox_override("panel", sb)
 
 	var season := String(Calendar.season(GameState.day))
-	var tex := UIKit.art("env/house_" + season + ".png")
+	var tex := UIKit.yard_background(season, _is_evening())
 	if tex == null:
 		tex = UIKit.art("env/bg_farm.png")
 	var picture := TextureRect.new()
@@ -186,6 +186,8 @@ func _on_care(dog_id: StringName, action: StringName) -> void:
 			dog.display_name if dog != null else "", CareService.action_title(action).to_lower()])
 		toast(text)
 		_render()
+		# Эффект вешаем после перерисовки, иначе _render() его снесёт.
+		VfxBurst.spawn(_body, &"hearts", get_viewport_rect().size * Vector2(0.5, 0.42))
 		return
 	match StringName(result["error"]):
 		&"points":
@@ -399,6 +401,15 @@ func _report_lines() -> Array[String]:
 	if out.is_empty():
 		return out
 	return out
+
+
+func _is_evening() -> bool:
+	## Вечер — когда день в основном потрачен. Смена дня сбрасывает счётчик,
+	## поэтому двор утром снова дневной.
+	var max_points: int = CareService.action_points_max()
+	if max_points <= 0:
+		return false
+	return float(GameState.actions_used) >= float(max_points) * 0.6
 
 
 func _weather_text() -> String:

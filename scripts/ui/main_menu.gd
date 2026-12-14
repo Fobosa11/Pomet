@@ -84,7 +84,9 @@ func _postcard() -> PanelContainer:
 	sb.shadow_offset = Vector2(0, 5)
 	frame.add_theme_stylebox_override("panel", sb)
 	var picture := TextureRect.new()
-	picture.texture = UIKit.art("env/bg_farm.png")
+	picture.texture = UIKit.yard_background("summer", false)
+	if picture.texture == null:
+		picture.texture = UIKit.art("env/bg_farm.png")
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL

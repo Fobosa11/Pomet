@@ -59,6 +59,33 @@ static func person_art(person: StringName) -> Texture2D:
 	return null
 
 
+## Фон двора по сезону и времени суток. Вечер включается в хабе, когда день
+## в основном потрачен; если файла нет — откат на старый дом и общий двор.
+static func yard_background(season: String, evening: bool = false) -> Texture2D:
+	var parts: Array[String] = []
+	parts.append("env/bg_yard_" + season + ("_evening" if evening else "_day") + ".png")
+	parts.append("env/bg_yard_" + season + "_day.png")
+	parts.append("env/house_" + season + ".png")
+	parts.append("env/bg_farm.png")
+	for relative in parts:
+		var tex := art(relative)
+		if tex != null:
+			return tex
+	return null
+
+
+## Кадры эффекта из assets/art/vfx (vfx_<name>_01..06).
+static func vfx_frames(effect: StringName) -> Array[Texture2D]:
+	var frames: Array[Texture2D] = []
+	if effect == &"":
+		return frames
+	for index in range(1, 7):
+		var path := ART_DIR + "vfx/vfx_" + String(effect) + "_%02d.png" % index
+		if ResourceLoader.exists(path):
+			frames.append(load(path))
+	return frames
+
+
 ## Пропс из assets/art/props (снаряды, кубки, аптечка). Спрайты мелкие
 ## (30–120 px), поэтому показываем их без растяжения.
 static func prop_art(prop: StringName) -> Texture2D:
