@@ -13,3 +13,4 @@ cooldown_days = 30
 effects = {
 "illness_chance": 0.45
 }
+person = &"staff_vet"

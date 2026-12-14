@@ -59,6 +59,30 @@ func _approx(actual: float, expected: float, tolerance: float, message: String) 
 		% [message, actual, expected, tolerance])
 
 
+## Сколько в дереве картинок с текстурой из assets/art/people.
+func _count_people_portraits(root: Node) -> int:
+	var found := 0
+	for child in root.get_children():
+		if child is TextureRect:
+			var rect := child as TextureRect
+			if rect.texture != null and String(rect.texture.resource_path).contains("/people/"):
+				found += 1
+		found += _count_people_portraits(child)
+	return found
+
+
+## Сколько в дереве картинок из assets/art/env (комнаты, поля, дома).
+func _count_env_pictures(root: Node) -> int:
+	var found := 0
+	for child in root.get_children():
+		if child is TextureRect:
+			var rect := child as TextureRect
+			if rect.texture != null and String(rect.texture.resource_path).contains("/env/"):
+				found += 1
+		found += _count_env_pictures(child)
+	return found
+
+
 # ---------------------------------------------------------------- календарь
 func _suite_calendar() -> void:
 	_suite("календарь")
@@ -610,6 +634,56 @@ func _suite_data() -> void:
 		_check(display.has_char(ch.unicode_at(0)), "заголовочный шрифт содержит «%s»" % ch)
 	_check(body.get_font_name() != display.get_font_name(),
 		"заголовки и текст — разные гарнитуры")
+
+	# События показывают персонажа из people/, а не только иконку.
+	_check(Database.events.size() >= 7, "события загружены")
+	for event_id in Database.events.keys():
+		var event: EventDef = Database.events[event_id]
+		_check(not event.person.is_empty(), "у события %s задан персонаж" % event_id)
+		var person_tex := UIKit.person_art(event.person)
+		_check(person_tex != null, "персонаж %s существует как файл" % event.person)
+	_check(UIKit.person_art(&"") == null, "пустой персонаж не даёт текстуру")
+	_check(UIKit.person_art(&"char_no_such_person") == null,
+		"отсутствующий персонаж не даёт текстуру")
+
+	# Звук: вызовы не должны падать, пока файлов нет.
+	AudioService.play_sfx("buy")
+	AudioService.play_sfx("deny")
+	AudioService.play_sfx("heal")
+	AudioService.play_sfx("train")
+	AudioService.play_sfx("day")
+	AudioService.play_sfx("show_perfect")
+	AudioService.play_ui()
+	AudioService.play_music("season_summer")
+	AudioService.play_music("menu")
+	for bus_name in ["Music", "SFX", "UI", "Ambience"]:
+		_check(AudioServer.get_bus_index(bus_name) >= 0, "шина %s создана" % bus_name)
+	AudioService.stop_music()
+
+	# Карточка события реально показывает портрет человека.
+	GameState.pending_events = [{
+		"id": "event_vet_checkup",
+		"title": "Визит ветеринара",
+		"body": "Плановый осмотр",
+	}]
+	var screen: ScreenBase = load("res://scenes/screens/events.tscn").instantiate()
+	add_child(screen)
+	var portraits := _count_people_portraits(screen)
+	_check(portraits >= 1, "в карточке события есть портрет человека")
+	remove_child(screen)
+	screen.queue_free()
+	GameState.pending_events = []
+
+	# Верхние панели показывают место: комната ветеринара, поле тренировок и т.д.
+	for scene_art in ["room_office", "room_pantry", "room_trophy",
+			"field_training", "room_kitchen"]:
+		_check(ResourceLoader.exists("res://assets/art/env/%s.png" % scene_art),
+			"картинка места %s на месте" % scene_art)
+	var vet_screen: ScreenBase = load("res://scenes/screens/vet.tscn").instantiate()
+	add_child(vet_screen)
+	_check(_count_env_pictures(vet_screen) >= 1, "в панели экрана есть картинка места")
+	remove_child(vet_screen)
+	vet_screen.queue_free()
 	_check(UIStrings.t("GAME_TITLE", "запасной") != "запасной", "перевод GAME_TITLE загружен")
 
 

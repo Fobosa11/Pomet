@@ -49,8 +49,8 @@ func add_paper_background() -> void:
 		add_child(vt)
 
 
-## Верхняя панель с кнопкой «назад» и заголовком.
-func add_top_bar(title: String, back_enabled: bool = true) -> HBoxContainer:
+## Верхняя панель с кнопкой «назад», заголовком и (необязательно) картинкой места.
+func add_top_bar(title: String, back_enabled: bool = true, scene_art: String = "") -> HBoxContainer:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 16)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -68,6 +68,14 @@ func add_top_bar(title: String, back_enabled: bool = true) -> HBoxContainer:
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(title_label)
+	# Маленькая картинка места (комната, поле) справа в заголовке.
+	# Спрайты ~180 px, поэтому показываем их без растяжения — 1:1.
+	if not scene_art.is_empty():
+		var tex := UIKit.art("env/" + scene_art + ".png")
+		if tex != null:
+			var pic := UIKit.texture_rect(tex, Vector2(124, 100))
+			pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			bar.add_child(pic)
 	return bar
 
 

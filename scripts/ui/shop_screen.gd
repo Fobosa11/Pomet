@@ -18,7 +18,7 @@ func _render() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	add_paper_background()
-	add_top_bar(UIStrings.t("HUB_SHOP", "Магазин"))
+	add_top_bar(UIStrings.t("HUB_SHOP", "Магазин"), true, "room_pantry")
 	_tab = &"care"
 
 	var margin := MarginContainer.new()
@@ -188,20 +188,24 @@ func _kennel_card() -> PanelContainer:
 func _on_buy_food(days: int) -> void:
 	var result := GameState.buy_food(days)
 	if bool(result["ok"]):
+		AudioService.play_sfx("buy")
 		toast(UIStrings.tf("SHOP_FOOD_OK", "Корм: %d дн.", [int(result["days"])]))
 		_render()
 	else:
+		AudioService.play_sfx("deny")
 		toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
 
 
 func _on_buy_item(item_id: StringName) -> void:
 	var result := GameState.buy_item(item_id)
 	if bool(result["ok"]):
+		AudioService.play_sfx("buy")
 		var item: ItemDef = Database.items.get(item_id)
 		toast(UIStrings.tf("SHOP_BOUGHT_ITEM", "Куплено: %s",
 			[item.name_for(SettingsService.get_locale()) if item != null else ""]))
 		_render()
 	else:
+		AudioService.play_sfx("deny")
 		toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
 
 

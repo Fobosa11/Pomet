@@ -14,3 +14,4 @@ effects = {
 "reputation": 1,
 "money": 500
 }
+person = &"char_family_kids"

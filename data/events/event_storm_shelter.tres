@@ -14,3 +14,4 @@ effects = {
 "stress": -4.0,
 "bond": 3.0
 }
+person = &"char_farmer"

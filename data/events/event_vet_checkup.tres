@@ -11,3 +11,4 @@ icon = &"stethoscope"
 weight = 2.0
 cooldown_days = 20
 effects = {}
+person = &"staff_vet"

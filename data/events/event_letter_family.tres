@@ -11,3 +11,4 @@ icon = &"letter"
 weight = 3.0
 cooldown_days = 30
 effects = {"reputation": 1}
+person = &"char_couple"

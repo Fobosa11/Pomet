@@ -17,7 +17,7 @@ func _render() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	add_paper_background()
-	add_top_bar(UIStrings.t("HUB_VET", "Ветеринар"))
+	add_top_bar(UIStrings.t("HUB_VET", "Ветеринар"), true, "room_office")
 
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -101,18 +101,22 @@ func _dog_card(dog: DogData) -> PanelContainer:
 func _on_treat(dog_id: StringName) -> void:
 	var result := GameState.vet_visit(dog_id)
 	if bool(result["ok"]):
+		AudioService.play_sfx("heal")
 		toast(UIStrings.t("VET_DONE", "Осмотр и лечение завершены"))
 		_render()
 		return
+	AudioService.play_sfx("deny")
 	toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
 
 
 func _on_vaccinate(dog_id: StringName) -> void:
 	var result := GameState.vaccinate(dog_id)
 	if bool(result["ok"]):
+		AudioService.play_sfx("heal")
 		toast(UIStrings.t("VET_VACCINE_DONE", "Вакцинация сделана"))
 		_render()
 		return
+	AudioService.play_sfx("deny")
 	toast(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"))
 
 

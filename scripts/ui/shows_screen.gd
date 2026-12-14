@@ -28,7 +28,7 @@ func _render() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	add_paper_background()
-	add_top_bar(UIStrings.t("SHOWS_TITLE", "Выставки"))
+	add_top_bar(UIStrings.t("SHOWS_TITLE", "Выставки"), true, "room_trophy")
 
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -212,10 +212,13 @@ func _on_stop() -> void:
 	var window := _num("show.window", 0.20)
 	if offset <= window * 0.25:
 		_round_label.text = UIStrings.t("SHOWS_PERFECT", "Точно в центр — судья доволен")
+		AudioService.play_sfx("show_perfect")
 	elif offset <= window:
 		_round_label.text = UIStrings.t("SHOWS_GOOD", "В зоне — зачёт")
+		AudioService.play_sfx("show_good")
 	else:
 		_round_label.text = UIStrings.t("SHOWS_MISS", "Мимо зоны — зачёт слабее")
+		AudioService.play_sfx("show_miss")
 	AudioService.play_ui()
 
 	if _timings.size() >= ShowService.rounds():

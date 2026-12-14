@@ -4,6 +4,7 @@ extends ScreenBase
 
 func _build() -> void:
 	add_paper_background()
+	AudioService.play_music("menu")
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -48,6 +48,17 @@ static func item_art(item: ItemDef) -> Texture2D:
 	return null
 
 
+## Фигура человека из assets/art/people (char_*, staff_*). Спрайты мелкие
+## (~96 px), поэтому показываем их без сильного растяжения.
+static func person_art(person: StringName) -> Texture2D:
+	if person == &"":
+		return null
+	var path := ART_DIR + "people/" + String(person) + ".png"
+	if ResourceLoader.exists(path):
+		return load(path)
+	return null
+
+
 static func dog_sprite(stage: StringName, variant: StringName = &"") -> Texture2D:
 	var stage_name := String(stage)
 	var tries: Array[String] = []

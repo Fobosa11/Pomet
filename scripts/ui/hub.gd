@@ -8,6 +8,8 @@ func _build() -> void:
 	_body = Control.new()
 	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_body)
+	# Музыка сезона (файла ещё нет — AudioService молча пропустит).
+	AudioService.play_music("season_" + String(Calendar.season(GameState.day)))
 	_render()
 
 
@@ -621,6 +623,7 @@ func _next_day_number() -> int:
 
 
 func _on_next_day() -> void:
+	AudioService.play_sfx("day")
 	TimeService.advance_day(1)
 	GameState.advance_tutorial(2)
 	_refresh_after_day()

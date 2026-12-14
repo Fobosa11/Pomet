@@ -46,9 +46,27 @@ func _today() -> PanelContainer:
 		col.add_child(UIKit.label(UIStrings.t("EVENT_NONE", "Спокойный день"), 28))
 	else:
 		for ev in GameState.pending_events:
-			col.add_child(UIKit.label(String(ev.get("title", "")), 28))
-			col.add_child(UIKit.label(String(ev.get("body", "")), 24, PometTheme.INK_SOFT))
+			var row := UIKit.hbox(12)
+			var person := person_art_for(StringName(ev.get("id", "")))
+			if person != null:
+				var pic := UIKit.texture_rect(person, Vector2(96, 96))
+				pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+				row.add_child(pic)
+			var texts := UIKit.vbox(4)
+			texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			texts.add_child(UIKit.label(String(ev.get("title", "")), 28, PometTheme.INK, false, true))
+			texts.add_child(UIKit.label(String(ev.get("body", "")), 24, PometTheme.INK_SOFT, true))
+			row.add_child(texts)
+			col.add_child(row)
 	return panel
+
+
+## Кто изображён в событии: берём person из данных события.
+func person_art_for(event_id: StringName) -> Texture2D:
+	var ev: EventDef = Database.events.get(event_id)
+	if ev == null:
+		return null
+	return UIKit.person_art(ev.person)
 
 
 func _letters() -> PanelContainer:

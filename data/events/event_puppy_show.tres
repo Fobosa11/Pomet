@@ -11,3 +11,4 @@ icon = &"cup"
 weight = 2.0
 cooldown_days = 30
 effects = {"reputation": 2}
+person = &"char_boy_cheer"

@@ -18,7 +18,7 @@ func _render() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	add_paper_background()
-	add_top_bar(UIStrings.t("HUB_FAMILIES", "Семьи и продажа"))
+	add_top_bar(UIStrings.t("HUB_FAMILIES", "Семьи и продажа"), true, "room_kitchen")
 
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

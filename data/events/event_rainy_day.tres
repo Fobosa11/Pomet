@@ -11,3 +11,4 @@ icon = &"rain"
 weight = 4.0
 cooldown_days = 3
 effects = {"mood": -3}
+person = &"char_courier"

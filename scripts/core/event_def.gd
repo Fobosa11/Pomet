@@ -9,3 +9,6 @@ extends Resource
 @export var cooldown_days: int = 0
 @export var icon: StringName = &"letter"
 @export var effects: Dictionary = {}
+## Кто в этом событии: имя файла из assets/art/people (char_*, staff_*).
+## Пусто — событие показывается одной иконкой.
+@export var person: StringName = &""

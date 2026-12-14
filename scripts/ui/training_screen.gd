@@ -19,7 +19,7 @@ func setup(p: Dictionary) -> void:
 
 func _build() -> void:
 	add_paper_background()
-	add_top_bar(UIStrings.t("HUB_TRAINING", "Тренировка"))
+	add_top_bar(UIStrings.t("HUB_TRAINING", "Тренировка"), true, "field_training")
 	_body = Control.new()
 	_body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_body.offset_top = 170
@@ -110,6 +110,7 @@ func _commands() -> PanelContainer:
 		btn.pressed.connect(func() -> void:
 			var result := GameState.train_command(dog.id, command.id, method)
 			if bool(result["ok"]):
+				AudioService.play_sfx("train")
 				toast(UIStrings.tf("TRAIN_DONE", "%s: навык %d%%", [command_name, int(result["skill"])]))
 				_render()
 			elif StringName(result["error"]) == &"stage":
