@@ -77,7 +77,7 @@ func _header() -> HBoxContainer:
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	titles.add_child(UIKit.heading(UIStrings.t("PED_TITLE", "Родословная"), 44))
-	titles.add_child(UIKit.label(dog.display_name + " · " + dog.coat_text(), 24, PometTheme.INK_SOFT))
+	titles.add_child(UIKit.label(dog.display_name + " · " + dog.coat_text(), 28, PometTheme.INK_SOFT))
 	bar.add_child(titles)
 
 	bar.add_child(UIKit.chip(&"female" if dog.is_female() else &"male",
@@ -137,7 +137,7 @@ func _build_tree_view() -> Control:
 	var completeness := PedigreeService.completeness(dog, GameState.dog_index(), 4)
 	if int(completeness["known"]) == 0:
 		var hint := UIKit.label(UIStrings.t("PED_NO_ANCESTORS",
-			"Предки появятся, когда у собаки будет свой помёт."), 26, PometTheme.INK_SOFT, true)
+			"Предки появятся, когда у собаки будет свой помёт."), 28, PometTheme.INK_SOFT, true)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 		hint.offset_left = -400
@@ -208,14 +208,14 @@ func _locus_row(locus: String) -> HBoxContainer:
 		var label := UIKit.label(String(pair[i]), 28, PometTheme.INK if dominant else PometTheme.INK_SOFT)
 		alleles.add_child(label)
 		if i == 0 and pair.size() > 1:
-			alleles.add_child(UIKit.label("/", 26, Color(PometTheme.INK_SOFT, 0.6)))
+			alleles.add_child(UIKit.label("/", 28, Color(PometTheme.INK_SOFT, 0.6)))
 	row.add_child(alleles)
 
 	var title_pair: Array = LOCUS_TITLE.get(locus, [locus, locus])
 	var titles := UIKit.vbox(0)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	titles.add_child(UIKit.label(String(title_pair[0]), 24, PometTheme.INK_SOFT))
-	titles.add_child(UIKit.label(_phenotype_text(locus), 26, PometTheme.INK))
+	titles.add_child(UIKit.label(String(title_pair[0]), 28, PometTheme.INK_SOFT))
+	titles.add_child(UIKit.label(_phenotype_text(locus), 28, PometTheme.INK))
 	row.add_child(titles)
 	return row
 
@@ -236,9 +236,9 @@ func _health_card() -> PanelContainer:
 	var grade := GeneticsService.hd_grade(dog.genome)
 	var hd_box := UIKit.vbox(4)
 	var hd_head := UIKit.hbox(10)
-	hd_head.add_child(UIKit.icon_text(&"shield", UIStrings.t("GENOME_HD", "Дисплазия (HD)"), 26))
+	hd_head.add_child(UIKit.icon_text(&"shield", UIStrings.t("GENOME_HD", "Дисплазия (HD)"), 28))
 	hd_head.add_child(UIKit.flexible_spacer())
-	hd_head.add_child(UIKit.label(String(HD_GRADE_TEXT.get(String(grade), String(grade))), 26,
+	hd_head.add_child(UIKit.label(String(HD_GRADE_TEXT.get(String(grade), String(grade))), 28,
 		PometTheme.GREEN if (grade == &"hd_a" or grade == &"hd_b") else PometTheme.TERRACOTTA))
 	hd_box.add_child(hd_head)
 
@@ -263,14 +263,14 @@ func _health_card() -> PanelContainer:
 	var dm_risk: bool = sod1.count("DM") == 2
 	col.add_child(UIKit.icon_text(&"health",
 		UIStrings.t("GENOME_DM_RISK", "DM: повышенный риск") if dm_risk
-		else UIStrings.t("GENOME_DM_CLEAR", "DM: чисто"), 26,
+		else UIStrings.t("GENOME_DM_CLEAR", "DM: чисто"), 28,
 		PometTheme.TERRACOTTA if dm_risk else PometTheme.INK))
 
 	var mdr_pair: Array = dog.genome.get("MDR1", [])
 	var mdr_risk := mdr_pair.has("m")
 	col.add_child(UIKit.icon_text(&"stethoscope",
 		UIStrings.t("GENOME_MDR1_RISK", "MDR1: чувствительность к препаратам") if mdr_risk
-		else UIStrings.t("GENOME_MDR1_CLEAR", "MDR1: норма"), 26,
+		else UIStrings.t("GENOME_MDR1_CLEAR", "MDR1: норма"), 28,
 		PometTheme.GOLD if mdr_risk else PometTheme.INK))
 	return panel
 
@@ -313,14 +313,14 @@ func _coi_card() -> PanelContainer:
 		&"severe": UIStrings.t("PED_COI_SEVERE", "сильное предупреждение: риск осложнений"),
 		&"blocked": UIStrings.t("PED_COI_BLOCKED", "вязка с таким родством заблокирована"),
 	}.get(report["level"], ""))
-	col.add_child(UIKit.label(String(level_text), 25, report["color"], true))
+	col.add_child(UIKit.label(String(level_text), 28, report["color"], true))
 
 	var thresholds := UIKit.hbox(0)
 	thresholds.add_child(UIKit.label(UIStrings.t("PED_COI_COMPLETENESS",
 		"Известно предков: %d из %d") % [completeness["known"], completeness["total"]],
-		22, PometTheme.INK_SOFT))
+		28, PometTheme.INK_SOFT))
 	thresholds.add_child(UIKit.flexible_spacer())
-	thresholds.add_child(UIKit.label(UIStrings.t("PED_COI_SCALE", "шкала: 0 · 10 · 25 · 40%"), 22,
+	thresholds.add_child(UIKit.label(UIStrings.t("PED_COI_SCALE", "шкала: 0 · 10 · 25 · 40%"), 28,
 		Color(PometTheme.INK_SOFT, 0.8)))
 	col.add_child(thresholds)
 	return panel

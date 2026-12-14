@@ -54,7 +54,7 @@ func _build_list(col: VBoxContainer) -> void:
 	col.add_child(UIKit.heading(UIStrings.t("SHOWS_PICK", "Кого выставляем?"), 40))
 	col.add_child(UIKit.icon_text(&"coin",
 		UIStrings.tf("SHOWS_ENTRY", "Взнос за ринг: %s",
-			[UIKit.format_int(ShowService.entry_cost())]), 26, PometTheme.INK_SOFT))
+			[UIKit.format_int(ShowService.entry_cost())]), 28, PometTheme.INK_SOFT))
 
 	var dogs := GameState.alive_dogs()
 	if dogs.is_empty():
@@ -82,9 +82,9 @@ func _dog_card(dog: DogData) -> PanelContainer:
 
 	var scores := UIKit.hbox(14)
 	scores.add_child(UIKit.icon_text(&"scales", UIStrings.tf("SHOWS_EXT", "Экстерьер: %d",
-		[int(round(float(ready["exterior"])))]), 24, PometTheme.INK_SOFT))
+		[int(round(float(ready["exterior"])))]), 28, PometTheme.INK_SOFT))
 	scores.add_child(UIKit.icon_text(&"cup", UIStrings.tf("SHOWS_PREP", "Подготовка: %d",
-		[int(round(float(ready["prep"])))]), 24, PometTheme.INK_SOFT))
+		[int(round(float(ready["prep"])))]), 28, PometTheme.INK_SOFT))
 	col.add_child(scores)
 
 	if bool(ready["ok"]):
@@ -94,7 +94,7 @@ func _dog_card(dog: DogData) -> PanelContainer:
 		col.add_child(btn)
 	else:
 		var reason := _reason_text(ready["reasons"] as Array)
-		col.add_child(UIKit.icon_text(&"info", reason, 24, PometTheme.RED))
+		col.add_child(UIKit.icon_text(&"info", reason, 28, PometTheme.RED))
 	return panel
 
 
@@ -131,7 +131,7 @@ func _build_game(col: VBoxContainer) -> void:
 	card.add_child(inner)
 	inner.add_child(UIKit.label(UIStrings.t("SHOWS_HOWTO",
 		"Остановите бегунок в золотой зоне — судья смотрит на стойку и движение."),
-		26, PometTheme.INK_SOFT, true))
+		28, PometTheme.INK_SOFT, true))
 
 	_track = Control.new()
 	_track.custom_minimum_size = Vector2(0, 90)
@@ -169,7 +169,7 @@ func _build_game(col: VBoxContainer) -> void:
 	_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_track.add_child(_marker)
 
-	_round_label = UIKit.label("", 26, PometTheme.INK_SOFT, true)
+	_round_label = UIKit.label("", 28, PometTheme.INK_SOFT, true)
 	inner.add_child(_round_label)
 
 	var stop := UIKit.button(UIStrings.t("SHOWS_STOP", "Стоп"), &"cup", 38)
@@ -257,17 +257,17 @@ func _build_result(col: VBoxContainer) -> void:
 		UIStrings.tf("SHOWS_BREAKDOWN", "Экстерьер %d · подготовка %d · исполнение %d", [
 			int(round(float(_result["exterior"]))),
 			int(round(float(_result["prep"]))),
-			int(round(float(_result["execution"])))]), 24, PometTheme.INK_SOFT))
+			int(round(float(_result["execution"])))]), 28, PometTheme.INK_SOFT))
 	if int(_result["prize"]) > 0:
 		inner.add_child(UIKit.icon_text(&"coin",
 			UIStrings.tf("SHOWS_PRIZE", "Приз: %s", [UIKit.format_int(int(_result["prize"]))]), 30,
 			PometTheme.GREEN))
 	else:
 		inner.add_child(UIKit.icon_text(&"info",
-			UIStrings.t("SHOWS_NO_PRIZE", "Без приза, но опыт остался"), 24, PometTheme.INK_SOFT))
+			UIStrings.t("SHOWS_NO_PRIZE", "Без приза, но опыт остался"), 28, PometTheme.INK_SOFT))
 	if int(_result["reputation"]) > 0:
 		inner.add_child(UIKit.icon_text(&"reputation",
-			UIStrings.tf("SHOWS_REP", "Репутация: +%d", [int(_result["reputation"])]), 26))
+			UIStrings.tf("SHOWS_REP", "Репутация: +%d", [int(_result["reputation"])]), 28))
 	col.add_child(panel)
 
 	var again := UIKit.button(UIStrings.t("SHOWS_AGAIN", "Ещё один выход"), &"medal", 30)

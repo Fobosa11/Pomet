@@ -1,6 +1,8 @@
 extends ScreenBase
 ## Хаб: двор, календарь, собаки, очки действий, уход, разделы, кнопка «Дальше».
 
+const TUTORIAL_STEPS := 6
+
 var _body: Control
 
 
@@ -67,7 +69,7 @@ func _top_bar() -> PanelContainer:
 	if unread > 0:
 		row.add_child(_letters_button(unread))
 	row.add_child(UIKit.flexible_spacer())
-	row.add_child(UIKit.icon_text(Calendar.season_icon(GameState.day), TimeService.date_text(), 25))
+	row.add_child(UIKit.icon_text(Calendar.season_icon(GameState.day), TimeService.date_text(), 28))
 	return bar
 
 
@@ -184,7 +186,7 @@ func _dogs_panel() -> PanelContainer:
 	head.add_child(UIKit.icon_text(&"pedigree", UIStrings.t("HUB_KENNEL", "Питомник"), 34))
 	head.add_child(UIKit.flexible_spacer())
 	var dogs := GameState.alive_dogs()
-	head.add_child(UIKit.icon_text(&"puppy", _dogs_count_text(dogs.size()), 26))
+	head.add_child(UIKit.icon_text(&"puppy", _dogs_count_text(dogs.size()), 28))
 	col.add_child(head)
 
 	if dogs.is_empty():
@@ -266,7 +268,7 @@ func _empty_slot() -> PanelContainer:
 	p.add_theme_stylebox_override("panel", sb)
 	var row := UIKit.hbox(12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(UIKit.icon_text(&"home", UIStrings.t("HUB_FREE_SLOT", "Свободный вольер"), 24, PometTheme.INK_SOFT))
+	row.add_child(UIKit.icon_text(&"home", UIStrings.t("HUB_FREE_SLOT", "Свободный вольер"), 28, PometTheme.INK_SOFT))
 	p.add_child(row)
 	return p
 
@@ -291,7 +293,7 @@ func _journal_panel() -> PanelContainer:
 	var head := UIKit.hbox(12)
 	head.add_child(UIKit.icon_text(&"letter", UIStrings.t("HUB_JOURNAL", "Дневник"), 32))
 	head.add_child(UIKit.flexible_spacer())
-	head.add_child(UIKit.label(_weather_text(), 24, PometTheme.INK_SOFT))
+	head.add_child(UIKit.label(_weather_text(), 28, PometTheme.INK_SOFT))
 	col.add_child(head)
 
 	var note := UIKit.label(_journal_text(), 28, PometTheme.INK, true)
@@ -302,12 +304,12 @@ func _journal_panel() -> PanelContainer:
 	# Сводка прошедшего дня: болезни, голод, выставки, продажи.
 	for line in _report_lines():
 		var row := UIKit.hbox(8)
-		row.add_child(UIKit.label(line, 26, PometTheme.INK_SOFT, true))
+		row.add_child(UIKit.label(line, 28, PometTheme.INK_SOFT, true))
 		col.add_child(row)
 
 	var footer := UIKit.hbox(20)
-	footer.add_child(UIKit.icon_text(&"food", _food_text(), 24, PometTheme.INK_SOFT))
-	footer.add_child(UIKit.icon_text(&"hourglass", _reputation_note(), 24, PometTheme.INK_SOFT))
+	footer.add_child(UIKit.icon_text(&"food", _food_text(), 28, PometTheme.INK_SOFT))
+	footer.add_child(UIKit.icon_text(&"hourglass", _reputation_note(), 28, PometTheme.INK_SOFT))
 	col.add_child(footer)
 
 	var fresh := _today_litter()
@@ -341,19 +343,19 @@ func _contracts_panel() -> PanelContainer:
 	head.add_child(UIKit.icon_text(&"leash", UIStrings.t("HUB_CONTRACTS", "Платные курсы"), 32))
 	head.add_child(UIKit.flexible_spacer())
 	head.add_child(UIKit.label(UIStrings.tf("HUB_CONTRACT_INSTRUCTOR",
-		"наставник: %d", [ContractService.instructor_skill()]), 22, PometTheme.INK_SOFT))
+		"наставник: %d", [ContractService.instructor_skill()]), 28, PometTheme.INK_SOFT))
 	col.add_child(head)
 
 	if not ContractService.can_teach():
 		col.add_child(UIKit.label(UIStrings.tf("HUB_CONTRACT_NEED_SKILL",
 			"Нужен навык %d у любой своей собаки — курсы откроются после тренировок.",
-			[ContractService.min_skill()]), 22, PometTheme.INK_SOFT, true))
+			[ContractService.min_skill()]), 28, PometTheme.INK_SOFT, true))
 		return panel
 
 	if GameState.contracts.is_empty():
 		col.add_child(UIKit.label(UIStrings.tf("HUB_CONTRACT_EMPTY",
 			"Заявок пока нет. Они приходят раз в %d дн.", [ContractService.offer_every()]),
-			22, PometTheme.INK_SOFT, true))
+			28, PometTheme.INK_SOFT, true))
 		return panel
 
 	for i in range(GameState.contracts.size()):
@@ -361,7 +363,7 @@ func _contracts_panel() -> PanelContainer:
 
 	var note := UIKit.label(UIStrings.t("HUB_CONTRACT_NOTE",
 		"Занятие тратит одно действие дня и даёт прогресс."),
-		22, PometTheme.INK_SOFT, true)
+		28, PometTheme.INK_SOFT, true)
 	col.add_child(note)
 	return panel
 
@@ -373,9 +375,9 @@ func _contract_row(index: int) -> HBoxContainer:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(info)
 	info.add_child(UIKit.label(
-		UIStrings.tf("HUB_CONTRACT_DOG", "Курс: %s", [String(contract.get("dog_name", ""))]), 26))
+		UIStrings.tf("HUB_CONTRACT_DOG", "Курс: %s", [String(contract.get("dog_name", ""))]), 28))
 	info.add_child(UIKit.label(UIStrings.tf("HUB_CONTRACT_PAY",
-		"оплата %s", [UIKit.format_int(int(contract.get("reward", 0)))]), 22, PometTheme.INK_SOFT))
+		"оплата %s", [UIKit.format_int(int(contract.get("reward", 0)))]), 28, PometTheme.INK_SOFT))
 
 	var bar := ProgressBar.new()
 	bar.min_value = 0.0
@@ -558,8 +560,8 @@ func _dog_row(dog: DogData, _index: int) -> Button:
 	info.add_child(UIKit.heading(dog.display_name, 36, PometTheme.INK))
 
 	var meta := UIKit.hbox(14)
-	meta.add_child(UIKit.icon_text(_sex_icon(dog), _sex_text(dog), 22, PometTheme.INK_SOFT))
-	meta.add_child(UIKit.icon_text(dog.stage_id(GameState.day), _stage_text(dog), 22, PometTheme.INK_SOFT))
+	meta.add_child(UIKit.icon_text(_sex_icon(dog), _sex_text(dog), 28, PometTheme.INK_SOFT))
+	meta.add_child(UIKit.icon_text(dog.stage_id(GameState.day), _stage_text(dog), 28, PometTheme.INK_SOFT))
 	info.add_child(meta)
 
 	var right := UIKit.hbox(10)
@@ -578,7 +580,7 @@ func _dog_card(dog: DogData, index: int) -> VBoxContainer:
 	box.add_child(_dog_row(dog, index))
 	if dog.is_sick():
 		box.add_child(UIKit.icon_text(&"stethoscope",
-			HealthService.sickness_text(dog), 24, PometTheme.RED))
+			HealthService.sickness_text(dog), 28, PometTheme.RED))
 	box.add_child(_care_row(dog))
 	return box
 
@@ -633,11 +635,18 @@ func _tutorial_panel() -> PanelContainer:
 	var row := UIKit.hbox(12)
 	panel.add_child(row)
 	row.add_child(UIKit.icon_text(&"info", UIStrings.t("HUB_TUTORIAL", "Советы"), 30))
+	# Шесть шагов туториала (ТЗ §3): после последнего плашка скрывается.
+	if GameState.tutorial_step >= TUTORIAL_STEPS:
+		panel.visible = false
+		return panel
 	var tip := UIStrings.t("TUTORIAL_FEED", "Кормите собаку и следите за запасом")
 	match GameState.tutorial_step:
-		1: tip = UIStrings.t("TUTORIAL_TRAIN", "Тренируйте команды поощрением")
-		2: tip = UIStrings.t("TUTORIAL_FAMILY", "Подбирайте щенков подходящим семьям")
-	row.add_child(UIKit.label(tip, 24, PometTheme.INK_SOFT))
+		1: tip = UIStrings.t("TUTORIAL_CARE", "Гуляйте и играйте: действия дня тратятся по одному")
+		2: tip = UIStrings.t("TUTORIAL_TRAIN", "Тренируйте команды поощрением")
+		3: tip = UIStrings.t("TUTORIAL_BREED", "Подберите пару в разделе «Разведение» и следите за COI")
+		4: tip = UIStrings.t("TUTORIAL_FAMILY", "Подбирайте щенков подходящим семьям")
+		5: tip = UIStrings.t("TUTORIAL_SHOW", "Выставки дают титулы, деньги и репутацию")
+	row.add_child(UIKit.label(tip, 28, PometTheme.INK_SOFT))
 	return panel
 
 

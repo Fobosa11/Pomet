@@ -208,7 +208,7 @@ func in_debt() -> bool:
 	return money < 0
 
 
-func advance_tutorial(max_step: int = 10) -> void:
+func advance_tutorial(max_step: int = 6) -> void:
 	tutorial_step = clampi(tutorial_step + 1, 0, max_step)
 
 
@@ -434,7 +434,7 @@ func vet_visit(dog_id: StringName) -> Dictionary:
 		return {"ok": false, "error": &"dog"}
 	var result := HealthService.treat(dog, day)
 	if bool(result["ok"]):
-		advance_tutorial(1)
+		advance_tutorial(6)
 	return result
 
 
@@ -463,6 +463,7 @@ func train_command(dog_id: StringName, command_id: StringName, method: StringNam
 		var history: Dictionary = training_history.get(String(dog_id), {})
 		history[String(command_id)] = int(result["skill"])
 		training_history[String(dog_id)] = history
+		advance_tutorial(6)
 		EventBus.dog_changed.emit(dog.id)
 	return result
 
@@ -570,7 +571,7 @@ func care_action(dog_id: StringName, action: StringName) -> Dictionary:
 	if bool(result["ok"]):
 		action_points = maxi(0, action_points - 1)
 		actions_used += 1
-		advance_tutorial(3)
+		advance_tutorial(6)
 		EventBus.dog_changed.emit(dog.id)
 	return result
 
@@ -589,7 +590,7 @@ func show_dog(dog_id: StringName, timings: Array = []) -> Dictionary:
 		return {"ok": false, "error": &"dog"}
 	var result := ShowService.run(dog, timings, day)
 	if bool(result["ok"]):
-		advance_tutorial(5)
+		advance_tutorial(6)
 		if day_report.size() < 40:
 			day_report.append({
 				"kind": "show",
@@ -605,7 +606,7 @@ func sell_puppy(dog_id: StringName, family_id: StringName = &"") -> Dictionary:
 		return {"ok": false, "error": &"dog"}
 	var result := SalesService.sell(dog, family_id)
 	if bool(result["ok"]):
-		advance_tutorial(4)
+		advance_tutorial(6)
 		day_report.append({
 			"kind": "sale",
 			"dog_id": String(dog_id),

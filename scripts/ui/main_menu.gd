@@ -28,7 +28,7 @@ func _build() -> void:
 		col.add_child(continue_btn)
 		var hint := UIKit.label(
 			UIStrings.tf("MENU_LAST_SAVE", "День %d · %d собак", [summary.get("day", 1), summary.get("dogs", 0)]),
-			24, PometTheme.INK_SOFT)
+			28, PometTheme.INK_SOFT)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(hint)
 
@@ -126,10 +126,10 @@ func _logo() -> PanelContainer:
 
 func _footer() -> VBoxContainer:
 	var box := UIKit.vbox(4)
-	var note := UIKit.label(UIStrings.t("MENU_OFFLINE", "Полностью офлайн · без рекламы и покупок"), 24, PometTheme.INK_SOFT)
+	var note := UIKit.label(UIStrings.t("MENU_OFFLINE", "Полностью офлайн · без рекламы и покупок"), 28, PometTheme.INK_SOFT)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(note)
-	var version := UIKit.label("v0.1 · этап M0 — каркас", 22, Color(PometTheme.INK_SOFT, 0.7))
+	var version := UIKit.label("v0.1 · этап M0 — каркас", 28, Color(PometTheme.INK_SOFT, 0.7))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(version)
 	return box

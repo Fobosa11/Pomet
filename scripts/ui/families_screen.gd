@@ -50,7 +50,7 @@ func _render() -> void:
 
 	col.add_child(UIKit.label(UIStrings.t("SALE_HINT",
 		"Класс щенка определяет цену. Семья — это репутация и письма, но отбор строже."),
-		24, PometTheme.INK_SOFT, true))
+		28, PometTheme.INK_SOFT, true))
 	for dog in sellable:
 		col.add_child(_puppy_card(dog))
 
@@ -70,12 +70,12 @@ func _youngest_note() -> PanelContainer:
 			youngest = dog
 	if youngest == null:
 		col.add_child(UIKit.icon_text(&"info",
-			UIStrings.t("SALE_NO_PUPPIES", "Подходящих по возрасту щенков нет"), 24,
+			UIStrings.t("SALE_NO_PUPPIES", "Подходящих по возрасту щенков нет"), 28,
 			PometTheme.INK_SOFT))
 		return panel
 	col.add_child(UIKit.icon_text(&"hourglass",
 		UIStrings.tf("SALE_WAIT", "%s: передача с 6 недель, осталось %d дн.",
-			[youngest.display_name, maxi(0, 42 - youngest_age)]), 26))
+			[youngest.display_name, maxi(0, 42 - youngest_age)]), 28))
 	return panel
 
 
@@ -95,9 +95,9 @@ func _puppy_card(dog: DogData) -> PanelContainer:
 	var meta := UIKit.hbox(14)
 	meta.add_child(UIKit.icon_text(&"scales",
 		UIStrings.tf("SALE_QUALITY", "Качество: %d", [int(round(float(offer["quality"])))]),
-		24, PometTheme.INK_SOFT))
+		28, PometTheme.INK_SOFT))
 	meta.add_child(UIKit.icon_text(dog.stage_id(GameState.day), dog.age_text(GameState.day),
-		24, PometTheme.INK_SOFT))
+		28, PometTheme.INK_SOFT))
 	col.add_child(meta)
 
 	var price_row := UIKit.hbox(10)
@@ -125,7 +125,7 @@ func _puppy_card(dog: DogData) -> PanelContainer:
 func _families_for(dog: DogData, offer: Dictionary) -> VBoxContainer:
 	var box := UIKit.vbox(8)
 	box.add_child(UIKit.label(UIStrings.t("SALE_PICK_FAMILY", "Кому передаём:"),
-		24, PometTheme.INK_SOFT))
+		28, PometTheme.INK_SOFT))
 	for entry in SalesService.eligible_families(dog):
 		var family: FamilyTemplate = entry["family"]
 		var ok := bool(entry["ok"])
@@ -139,7 +139,7 @@ func _families_for(dog: DogData, offer: Dictionary) -> VBoxContainer:
 		box.add_child(btn)
 	if box.get_child_count() == 1:
 		box.add_child(UIKit.label(UIStrings.t("SALE_NO_FAMILY", "Подходящих семей нет"),
-			24, PometTheme.RED))
+			28, PometTheme.RED))
 	return box
 
 

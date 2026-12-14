@@ -70,7 +70,7 @@ func _make_node(node: DogData, generation: int) -> Control:
 		sb.set_border_width_all(2)
 		sb.border_color = Color(0.72, 0.62, 0.47, 0.55)
 		missing.add_theme_stylebox_override("panel", sb)
-		var label := UIKit.label(UIStrings.t("PED_MISSING", "нет данных"), 22, Color(PometTheme.INK_SOFT, 0.8))
+		var label := UIKit.label(UIStrings.t("PED_MISSING", "нет данных"), 28, Color(PometTheme.INK_SOFT, 0.8))
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		missing.add_child(label)
@@ -126,11 +126,11 @@ func _make_node(node: DogData, generation: int) -> Control:
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(info)
 
-	var name_label := UIKit.label(node.display_name, 25, PometTheme.INK)
+	var name_label := UIKit.label(node.display_name, 28, PometTheme.INK)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(name_label)
 
-	var sub := UIKit.label(_node_subtitle(node), 19, PometTheme.INK_SOFT)
+	var sub := UIKit.label(_node_subtitle(node), 28, PometTheme.INK_SOFT)
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(sub)
 	return btn

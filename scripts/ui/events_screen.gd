@@ -29,7 +29,7 @@ func _calendar() -> PanelContainer:
 	grid.columns = 7
 	for i in range(28):
 		var day_number := i + 1
-		var lbl := UIKit.label("%d" % day_number, 20, PometTheme.INK if day_number == Calendar.day_of_season(GameState.day) else PometTheme.INK_SOFT)
+		var lbl := UIKit.label("%d" % day_number, 28, PometTheme.INK if day_number == Calendar.day_of_season(GameState.day) else PometTheme.INK_SOFT)
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.custom_minimum_size = Vector2(0, 58)
 		grid.add_child(lbl)
@@ -55,7 +55,7 @@ func _today() -> PanelContainer:
 			var texts := UIKit.vbox(4)
 			texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			texts.add_child(UIKit.label(String(ev.get("title", "")), 28, PometTheme.INK, false, true))
-			texts.add_child(UIKit.label(String(ev.get("body", "")), 24, PometTheme.INK_SOFT, true))
+			texts.add_child(UIKit.label(String(ev.get("body", "")), 28, PometTheme.INK_SOFT, true))
 			row.add_child(texts)
 			col.add_child(row)
 	return panel
@@ -85,7 +85,7 @@ func _letters() -> PanelContainer:
 		var unread := not bool(letter.get("read", false))
 		var row := UIKit.hbox(10)
 		row.add_child(UIKit.icon_text(&"letter" if unread else &"envelope",
-			LetterService.family_name(letter), 26,
+			LetterService.family_name(letter), 28,
 			PometTheme.INK if unread else PometTheme.INK_SOFT))
 		row.add_child(UIKit.flexible_spacer())
 		if unread:

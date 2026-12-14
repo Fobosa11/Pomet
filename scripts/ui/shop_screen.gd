@@ -57,8 +57,6 @@ func _render() -> void:
 		&"item_crate", &"item_show_leash"]))
 	list.add_child(_kennel_card())
 
-	_body.add_child(UIKit.label("", 1))
-
 
 func _money_bar() -> PanelContainer:
 	var bar := UIKit.card_panel(6)
@@ -72,7 +70,7 @@ func _money_bar() -> PanelContainer:
 			PometTheme.RED))
 	row.add_child(UIKit.flexible_spacer())
 	row.add_child(UIKit.icon_text(&"food",
-		UIStrings.tf("SHOP_FOOD", "Корм: %d дн.", [GameState.food_days]), 26, PometTheme.INK_SOFT))
+		UIStrings.tf("SHOP_FOOD", "Корм: %d дн.", [GameState.food_days]), 28, PometTheme.INK_SOFT))
 	return bar
 
 
@@ -86,7 +84,7 @@ func _stock_panel() -> PanelContainer:
 	head.add_child(UIKit.flexible_spacer())
 	if GameState.in_debt():
 		head.add_child(UIKit.icon_text(&"info",
-			UIStrings.t("HUB_DEBT_HINT", "Продайте снаряжение в магазине"), 22, PometTheme.RED))
+			UIStrings.t("HUB_DEBT_HINT", "Продайте снаряжение в магазине"), 28, PometTheme.RED))
 	col.add_child(head)
 
 	var locale := SettingsService.get_locale()
@@ -103,7 +101,7 @@ func _stock_panel() -> PanelContainer:
 			var pic := UIKit.texture_rect(tex, Vector2(56, 56))
 			pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			row.add_child(pic)
-		row.add_child(UIKit.label("%s ×%d" % [item.name_for(locale), owned], 26))
+		row.add_child(UIKit.label("%s ×%d" % [item.name_for(locale), owned], 28))
 		row.add_child(UIKit.flexible_spacer())
 		var half := int(round(float(item.price) * 0.5))
 		var sell := UIKit.button(UIStrings.tf("SHOP_SELL", "Продать") + " · " +
@@ -114,7 +112,7 @@ func _stock_panel() -> PanelContainer:
 		col.add_child(row)
 	if not any:
 		col.add_child(UIKit.label(UIStrings.t("SHOP_STOCK_EMPTY", "Запасов нет"),
-			24, PometTheme.INK_SOFT))
+			28, PometTheme.INK_SOFT))
 	return panel
 
 
@@ -142,7 +140,7 @@ func _food_card() -> PanelContainer:
 
 	var note := UIStrings.tf("SHOP_FOOD_NOTE",
 		"Неделя на %d собак. Без корма собаки голодают и болеют.", [GameState.alive_dogs().size()])
-	col.add_child(UIKit.label(note, 22, PometTheme.INK_SOFT, true))
+	col.add_child(UIKit.label(note, 28, PometTheme.INK_SOFT, true))
 
 	var row := UIKit.hbox(8)
 	for days in [7, 14]:
@@ -190,11 +188,11 @@ func _item_card(item: ItemDef) -> PanelContainer:
 	info.add_child(UIKit.label(item.name_for(locale), 30))
 	var note := _item_note(item, locale)
 	if not note.is_empty():
-		info.add_child(UIKit.label(note, 22, PometTheme.INK_SOFT, true))
+		info.add_child(UIKit.label(note, 28, PometTheme.INK_SOFT, true))
 	var owned := GameState.item_count(item.id)
 	if owned > 0:
 		info.add_child(UIKit.label(UIStrings.tf("SHOP_OWNED", "в запасе: %d", [owned]),
-			22, PometTheme.INK_SOFT))
+			28, PometTheme.INK_SOFT))
 
 	var btn := UIKit.button(UIKit.format_int(item.price), &"coin", 24)
 	btn.custom_minimum_size = Vector2(220, 96)
@@ -232,17 +230,17 @@ func _kennel_card() -> PanelContainer:
 	head.add_child(UIKit.icon_text(&"home", UIStrings.t("SHOP_KENNEL", "Питомник"), 30))
 	head.add_child(UIKit.flexible_spacer())
 	head.add_child(UIKit.label(UIStrings.tf("SHOP_SLOTS", "%d из %d мест",
-		[GameState.alive_dogs().size(), GameState.kennel_slots()]), 24, PometTheme.INK_SOFT))
+		[GameState.alive_dogs().size(), GameState.kennel_slots()]), 28, PometTheme.INK_SOFT))
 	col.add_child(head)
 
 	var cost := GameState.kennel_upgrade_cost()
 	if cost < 0:
 		col.add_child(UIKit.label(UIStrings.t("SHOP_KENNEL_MAX", "Все вольеры уже построены"),
-			24, PometTheme.INK_SOFT))
+			28, PometTheme.INK_SOFT))
 		return panel
 	col.add_child(UIKit.label(
 		UIStrings.t("SHOP_KENNEL_NOTE", "Больше мест — больше собак и помётов."),
-		22, PometTheme.INK_SOFT, true))
+		28, PometTheme.INK_SOFT, true))
 	var btn := UIKit.button(UIStrings.tf("SHOP_KENNEL_BUY", "Построить вольер · %s",
 		[UIKit.format_int(cost)]), &"home", 26)
 	btn.custom_minimum_size.y = 100

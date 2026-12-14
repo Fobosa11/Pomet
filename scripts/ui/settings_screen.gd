@@ -61,7 +61,7 @@ func _slider_row(title: String, icon_name: StringName, setting_key: String) -> H
 	slider.custom_minimum_size = Vector2(0, 64)
 	row.add_child(slider)
 
-	var value_label := UIKit.label("%d%%" % int(round(slider.value * 100.0)), 26, PometTheme.INK_SOFT)
+	var value_label := UIKit.label("%d%%" % int(round(slider.value * 100.0)), 28, PometTheme.INK_SOFT)
 	value_label.custom_minimum_size = Vector2(90, 0)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(value_label)
@@ -147,7 +147,7 @@ func _slot_row(slot: int) -> HBoxContainer:
 	var info := UIKit.vbox(2)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(UIKit.label(title, 32))
-	info.add_child(UIKit.label(subtitle, 24, PometTheme.INK_SOFT))
+	info.add_child(UIKit.label(subtitle, 28, PometTheme.INK_SOFT))
 	row.add_child(info)
 
 	if slot != 0:

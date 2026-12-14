@@ -58,7 +58,7 @@ func _header() -> HBoxContainer:
 	titles.add_child(UIKit.heading(UIStrings.t("LITTER_TITLE", "Помёт"), 46))
 	if not _litter.is_empty():
 		titles.add_child(UIKit.label(UIStrings.tf("LITTER_SUBTITLE_SHORT", "День %d",
-			[int(_litter.get("born_day", 0))]), 24, PometTheme.INK_SOFT))
+			[int(_litter.get("born_day", 0))]), 28, PometTheme.INK_SOFT))
 	bar.add_child(titles)
 
 	if not _litter.is_empty():
@@ -81,13 +81,13 @@ func _parents_card() -> PanelContainer:
 	var coi := int(round(float(_litter.get("coi", 0.0)) * 100.0))
 	var meta := UIKit.hbox(12)
 	meta.add_child(UIKit.icon_text(&"dna",
-		UIStrings.tf("LITTER_COI", "COI помёта: %d%%", [coi]), 24,
+		UIStrings.tf("LITTER_COI", "COI помёта: %d%%", [coi]), 28,
 		PometTheme.GREEN if coi < 10 else PometTheme.TERRACOTTA))
 	meta.add_child(UIKit.flexible_spacer())
 	if mother != null:
-		meta.add_child(UIKit.icon_text(&"female", mother.age_text(GameState.day), 22, PometTheme.INK_SOFT))
+		meta.add_child(UIKit.icon_text(&"female", mother.age_text(GameState.day), 28, PometTheme.INK_SOFT))
 	if father != null:
-		meta.add_child(UIKit.icon_text(&"male", father.age_text(GameState.day), 22, PometTheme.INK_SOFT))
+		meta.add_child(UIKit.icon_text(&"male", father.age_text(GameState.day), 28, PometTheme.INK_SOFT))
 	col.add_child(meta)
 	return panel
 
@@ -111,10 +111,10 @@ func _outcome_card() -> PanelContainer:
 	head.add_child(UIKit.icon_text(&"health", outcome_text, 28, outcome_color))
 	head.add_child(UIKit.flexible_spacer())
 	head.add_child(UIKit.label(UIStrings.tf("LITTER_BORN_COUNT", "Родилось: %d",
-		[int(_litter.get("born", 0))]), 26, PometTheme.INK))
+		[int(_litter.get("born", 0))]), 28, PometTheme.INK))
 	col.add_child(head)
 	col.add_child(UIKit.label(UIStrings.tf("LITTER_PLANNED", "Планировалось: %d",
-		[int(_litter.get("planned", 0))]), 24, PometTheme.INK_SOFT))
+		[int(_litter.get("planned", 0))]), 28, PometTheme.INK_SOFT))
 	return panel
 
 
@@ -126,7 +126,7 @@ func _puppies_panel() -> PanelContainer:
 
 	var puppies := GameState.puppies_of(_litter)
 	if puppies.is_empty():
-		col.add_child(UIKit.label(UIStrings.t("LITTER_EMPTY", "Помёт не найден"), 24,
+		col.add_child(UIKit.label(UIStrings.t("LITTER_EMPTY", "Помёт не найден"), 28,
 			PometTheme.INK_SOFT, true))
 		return panel
 	for puppy in puppies:
@@ -177,8 +177,8 @@ func _puppy_row(dog: DogData) -> Button:
 	var meta := UIKit.hbox(12)
 	var sex_icon: StringName = &"female" if dog.is_female() else &"male"
 	var sex_text := UIStrings.t("SEX_FEMALE", "Сука") if dog.is_female() else UIStrings.t("SEX_MALE", "Кобель")
-	meta.add_child(UIKit.icon_text(sex_icon, sex_text, 22, PometTheme.INK_SOFT))
-	meta.add_child(UIKit.icon_text(&"pedigree", dog.coat_text(), 22, PometTheme.INK_SOFT))
+	meta.add_child(UIKit.icon_text(sex_icon, sex_text, 28, PometTheme.INK_SOFT))
+	meta.add_child(UIKit.icon_text(&"pedigree", dog.coat_text(), 28, PometTheme.INK_SOFT))
 	info.add_child(meta)
 
 	var traits := _trait_chips(dog)

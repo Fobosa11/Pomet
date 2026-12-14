@@ -373,3 +373,6 @@ SHOP_SELL,Продать,Sell
 SHOP_SELL_OK,Продано за %s,Sold for %s
 SHOP_STOCK,Запасы,In stock
 SHOP_STOCK_EMPTY,Запасов нет,Nothing in stock
+TUTORIAL_CARE,"Гуляйте и играйте: действия дня тратятся по одному","Walk and play: daily actions are spent one by one"
+TUTORIAL_BREED,"Подберите пару в разделе «Разведение» и следите за COI","Pick a pair in Breeding and watch the COI"
+TUTORIAL_SHOW,"Выставки дают титулы, деньги и репутацию","Shows bring titles, money and reputation"

@@ -87,7 +87,7 @@ func _methods() -> PanelContainer:
 	col.add_child(row)
 	col.add_child(UIKit.label(
 		UIStrings.t("TRAIN_METHOD_" + String(method).to_upper(), "Выбранный метод"),
-		24, PometTheme.INK_SOFT))
+		28, PometTheme.INK_SOFT))
 	return panel
 
 
@@ -105,7 +105,7 @@ func _commands() -> PanelContainer:
 			command_name = command.display_name_en
 		row.add_child(UIKit.label(command_name, 28))
 		row.add_child(UIKit.flexible_spacer())
-		row.add_child(UIKit.label("%d%%" % skill, 26, PometTheme.INK_SOFT))
+		row.add_child(UIKit.label("%d%%" % skill, 28, PometTheme.INK_SOFT))
 		var btn := UIKit.button(UIStrings.t("TRAIN_GO", "Учить"), command.icon, 24)
 		btn.custom_minimum_size = Vector2(220, 92)
 		btn.pressed.connect(func() -> void:

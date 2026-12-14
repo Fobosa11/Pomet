@@ -151,7 +151,7 @@ func _dam_section() -> VBoxContainer:
 	var dams := _eligible_dams()
 	if dams.is_empty():
 		box.add_child(UIKit.label(UIStrings.t("BREED_NO_DAM", "Нет подходящей взрослой суки"),
-			24, PometTheme.INK_SOFT, true))
+			28, PometTheme.INK_SOFT, true))
 		return box
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 8)
@@ -171,7 +171,7 @@ func _sire_section() -> VBoxContainer:
 	var sires := _eligible_sires()
 	if sires.is_empty():
 		box.add_child(UIKit.label(UIStrings.t("BREED_NO_SIRE", "Нет подходящего взрослого кобеля"),
-			24, PometTheme.INK_SOFT, true))
+			28, PometTheme.INK_SOFT, true))
 		return box
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 8)
@@ -194,7 +194,7 @@ func _choice_button(dog: DogData, selected: bool, on_press: Callable) -> Button:
 	var btn := Button.new()
 	btn.text = label
 	btn.custom_minimum_size = Vector2(0, 92)
-	btn.add_theme_font_size_override("font_size", 26)
+	btn.add_theme_font_size_override("font_size", 28)
 	btn.pressed.connect(func() -> void: AudioService.play_ui())
 	if selected:
 		var sb := StyleBoxFlat.new()
@@ -227,7 +227,7 @@ func _forecast_panel() -> PanelContainer:
 	var sire := GameState.find_dog(_sire_id)
 	if dam == null or sire == null:
 		col.add_child(UIKit.label(UIStrings.t("BREED_UNAVAILABLE", "Эта пара недоступна"),
-			26, PometTheme.INK_SOFT, true))
+			28, PometTheme.INK_SOFT, true))
 		return panel
 
 	var check := _check()
@@ -235,21 +235,21 @@ func _forecast_panel() -> PanelContainer:
 	var coi_percent := int(round(float(check["coi"]) * 100.0))
 
 	var coi_row := UIKit.hbox(10)
-	coi_row.add_child(UIKit.icon_text(&"dna", UIStrings.t("BREED_COI", "COI щенков"), 27))
+	coi_row.add_child(UIKit.icon_text(&"dna", UIStrings.t("BREED_COI", "COI щенков"), 28))
 	coi_row.add_child(UIKit.flexible_spacer())
 	coi_row.add_child(UIKit.heading("%d%%" % coi_percent, 32, _risk_color(risk)))
 	col.add_child(coi_row)
-	col.add_child(UIKit.label(_risk_text(risk), 26, _risk_color(risk), true))
+	col.add_child(UIKit.label(_risk_text(risk), 28, _risk_color(risk), true))
 
 	col.add_child(UIKit.icon_text(&"puppy",
 		UIStrings.tf("BREED_LITTER_RANGE", "%d–%d щенков",
-			[int(check["litter_min"]), int(check["litter_max"])]), 26))
+			[int(check["litter_min"]), int(check["litter_max"])]), 28))
 	col.add_child(UIKit.icon_text(&"coin",
 		UIStrings.tf("BREED_COST", "Стоимость вязки: %s",
-			[UIKit.format_int(int(check["cost"]))]), 26))
+			[UIKit.format_int(int(check["cost"]))]), 28))
 	if bool(check["ok"]) and not GameState.can_afford(int(check["cost"])):
 		col.add_child(UIKit.label(UIStrings.t("BREED_NO_MONEY", "Не хватает кредитов"),
-			24, PometTheme.RED, true))
+			28, PometTheme.RED, true))
 
 	var reasons: Array = check["reasons"]
 	if not reasons.is_empty():
@@ -330,11 +330,11 @@ func _pregnancy_card(pregnancy: Dictionary) -> PanelContainer:
 	col.add_child(UIKit.icon_text(&"hourglass", UIStrings.t("PREG_TITLE", "Ожидание"), 32))
 	col.add_child(UIKit.label(UIStrings.tf("PREG_LINE", "%s ждёт щенков от %s", [
 		mother.display_name if mother != null else "?",
-		father.display_name if father != null else "?"]), 27, PometTheme.INK, true))
+		father.display_name if father != null else "?"]), 28, PometTheme.INK, true))
 
 	var due := int(pregnancy.get("due_day", GameState.day))
 	var left := maxi(0, due - GameState.day)
-	col.add_child(UIKit.label(UIStrings.tf("PREG_DUE", "Роды через %d дн.", [left]), 26,
+	col.add_child(UIKit.label(UIStrings.tf("PREG_DUE", "Роды через %d дн.", [left]), 28,
 		PometTheme.TERRACOTTA if left <= 7 else PometTheme.INK_SOFT))
 
 	var elapsed := maxi(0, GameState.day - int(pregnancy.get("conceived_day", GameState.day)))
@@ -366,7 +366,7 @@ func _litters_panel() -> PanelContainer:
 
 	if GameState.litters.is_empty():
 		col.add_child(UIKit.label(UIStrings.t("BREED_NO_LITTERS", "Помётов пока не было"),
-			24, PometTheme.INK_SOFT, true))
+			28, PometTheme.INK_SOFT, true))
 		return panel
 
 	var from := maxi(0, GameState.litters.size() - 4)

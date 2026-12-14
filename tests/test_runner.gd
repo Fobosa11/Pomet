@@ -21,6 +21,7 @@ func _ready() -> void:
 	_suite_letters()
 	_suite_debt_events()
 	_suite_audio()
+	_suite_tutorial_text()
 	_suite_data()
 	_suite_care()
 	_suite_health()
@@ -963,6 +964,60 @@ func _suite_audio() -> void:
 	AudioService.play_music("menu")
 	AudioService.play_music("season_spring")
 	AudioService.stop_music()
+
+
+# ---------------------------------------------------------------- туториал и текст
+## Шесть шагов туториала и минимальный размер шрифта (ТЗ §3, §9).
+func _suite_tutorial_text() -> void:
+	_suite("туториал и текст")
+	GameState.new_game(777)
+	_eq(GameState.tutorial_step, 0, "новая игра начинается с первого шага")
+	# Каждый шаг имеет свою подсказку.
+	for step in range(6):
+		var keys: Array[String] = ["TUTORIAL_FEED", "TUTORIAL_CARE", "TUTORIAL_TRAIN",
+			"TUTORIAL_BREED", "TUTORIAL_FAMILY", "TUTORIAL_SHOW"]
+		var key := keys[step]
+		var text := UIStrings.t(key, "")
+		_check(not text.is_empty(), "подсказка шага %d переведена (%s)" % [step, key])
+	# Продвижение упирается в шесть шагов, а не в пять.
+	var dog := GameState.alive_dogs()[0]
+	dog.energy = 80.0
+	for _i in range(10):
+		GameState.advance_tutorial(6)
+	_eq(GameState.tutorial_step, 6, "туториал доходит ровно до шести шагов")
+
+	# Панель подсказок скрывается после последнего шага.
+	var hub: Control = load("res://scenes/screens/hub.tscn").instantiate()
+	add_child(hub)
+	var tip_panel := hub.call("_tutorial_panel") as Control
+	_check(tip_panel != null and not tip_panel.visible, "после шести шагов подсказки скрыты")
+	tip_panel.free()
+	GameState.tutorial_step = 2
+	var tip_panel2 := hub.call("_tutorial_panel") as Control
+	_check(tip_panel2 != null and tip_panel2.visible, "на втором шаге подсказки видны")
+	tip_panel2.free()
+	remove_child(hub)
+	hub.free()
+
+	# Ни одна подпись в интерфейсе не мельче 28 px (ТЗ §9).
+	# Проверяем только однострочные вызовы, где размер стоит перед закрывающей
+	# скобкой: так в проверку не попадают числа из аргументов форматирования.
+	var small := 0
+	for path in ["res://scripts/ui/hub.gd", "res://scripts/ui/dog_card.gd",
+			"res://scripts/ui/shop_screen.gd", "res://scripts/ui/shows_screen.gd",
+			"res://scripts/ui/breeding_screen.gd", "res://scripts/ui/pedigree_screen.gd"]:
+		var code := FileAccess.get_file_as_string(path)
+		var label_size := RegEx.new()
+		label_size.compile("UIKit\\.(label|heading)\\([^)\\n]*,\\s*(\\d+)\\)")
+		for m in label_size.search_all(code):
+			if int(m.get_string(2)) < 28:
+				small += 1
+		var override_size := RegEx.new()
+		override_size.compile("add_theme_font_size_override\\(\"font_size\",\\s*(\\d+)\\)")
+		for m in override_size.search_all(code):
+			if int(m.get_string(1)) < 28:
+				small += 1
+	_eq(small, 0, "в интерфейсе нет подписей мельче 28 px")
 
 
 # ---------------------------------------------------------------- данные

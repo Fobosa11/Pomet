@@ -66,10 +66,10 @@ func _dog_card(dog: DogData) -> PanelContainer:
 		if not bool(def.get("chronic", false)):
 			col.add_child(UIKit.label(
 				UIStrings.t("VET_CAN_CURE", "Курс лечения снимает болезнь полностью."),
-				22, PometTheme.INK_SOFT))
+				28, PometTheme.INK_SOFT))
 	else:
 		col.add_child(UIKit.icon_text(&"shield",
-			UIStrings.t("VET_HEALTHY", "Собака здорова"), 26, PometTheme.GREEN))
+			UIStrings.t("VET_HEALTHY", "Собака здорова"), 28, PometTheme.GREEN))
 
 	var buttons := UIKit.hbox(8)
 	var treat_cost := HealthService.treat_cost(dog.illness_id()) if dog.is_sick() \

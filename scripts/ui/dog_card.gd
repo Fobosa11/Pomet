@@ -43,7 +43,7 @@ func _notes_panel() -> PanelContainer:
 	panel.add_child(col)
 	col.add_child(UIKit.icon_text(&"info", UIStrings.t("DOG_NOTES", "Заметки"), 32))
 	for tip in _notes():
-		col.add_child(UIKit.icon_text(tip[0], tip[1], 27, PometTheme.INK))
+		col.add_child(UIKit.icon_text(tip[0], tip[1], 28, PometTheme.INK))
 	col.add_child(UIKit.flexible_spacer())
 	return panel
 
@@ -129,7 +129,7 @@ func _hero() -> HBoxContainer:
 		info.add_child(titles)
 
 	info.add_child(UIKit.spacer(4))
-	info.add_child(UIKit.label(UIStrings.t("DOG_TRAITS", "Характер"), 26, PometTheme.INK_SOFT))
+	info.add_child(UIKit.label(UIStrings.t("DOG_TRAITS", "Характер"), 28, PometTheme.INK_SOFT))
 
 	var traits := HFlowContainer.new()
 	traits.add_theme_constant_override("h_separation", 8)
@@ -170,10 +170,10 @@ func _stat(icon_name: StringName, title: String, value: float, inverted: bool = 
 	var box := UIKit.vbox(4)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var head := UIKit.hbox(8)
-	head.add_child(UIKit.icon_text(icon_name, title, 24))
+	head.add_child(UIKit.icon_text(icon_name, title, 28))
 	head.add_child(UIKit.flexible_spacer())
 	var color := PometTheme.stat_color(100.0 - value if inverted else value)
-	head.add_child(UIKit.label(_qualitative(value, inverted), 22, color))
+	head.add_child(UIKit.label(_qualitative(value, inverted), 28, color))
 	box.add_child(head)
 
 	var bar := ProgressBar.new()
@@ -206,10 +206,10 @@ func _genetics_panel() -> PanelContainer:
 	rows.add_theme_constant_override("v_separation", 6)
 	col.add_child(rows)
 
-	rows.add_child(UIKit.icon_text(&"shield", dog.coat_text(), 26))
-	rows.add_child(UIKit.icon_text(&"medal", _hd_text(GeneticsService.hd_grade(dog.genome)), 26))
-	rows.add_child(UIKit.icon_text(&"pedigree", UIStrings.tf("DOG_COI", "COI: %s", [_percent(dog.coi)]), 26))
-	rows.add_child(UIKit.icon_text(&"stethoscope", _sod1_text(), 26))
+	rows.add_child(UIKit.icon_text(&"shield", dog.coat_text(), 28))
+	rows.add_child(UIKit.icon_text(&"medal", _hd_text(GeneticsService.hd_grade(dog.genome)), 28))
+	rows.add_child(UIKit.icon_text(&"pedigree", UIStrings.tf("DOG_COI", "COI: %s", [_percent(dog.coi)]), 28))
+	rows.add_child(UIKit.icon_text(&"stethoscope", _sod1_text(), 28))
 	return panel
 
 
@@ -221,7 +221,7 @@ func _pedigree_panel() -> PanelContainer:
 	var head := UIKit.hbox(12)
 	head.add_child(UIKit.icon_text(&"pedigree", UIStrings.t("DOG_PEDIGREE", "Родословная"), 32))
 	head.add_child(UIKit.flexible_spacer())
-	head.add_child(UIKit.label(UIStrings.tf("DOG_GENERATION", "поколение %d", [_generation()]), 24, PometTheme.INK_SOFT))
+	head.add_child(UIKit.label(UIStrings.tf("DOG_GENERATION", "поколение %d", [_generation()]), 28, PometTheme.INK_SOFT))
 	col.add_child(head)
 
 	col.add_child(_parent_row(&"female", UIStrings.t("DOG_MOTHER", "Мать"), dog.mother_id, true))
@@ -237,7 +237,7 @@ func _pedigree_panel() -> PanelContainer:
 
 func _parent_row(icon_name: StringName, title: String, parent_id: StringName, female: bool) -> HBoxContainer:
 	var row := UIKit.hbox(12)
-	row.add_child(UIKit.icon_text(icon_name, title, 26, PometTheme.INK_SOFT))
+	row.add_child(UIKit.icon_text(icon_name, title, 28, PometTheme.INK_SOFT))
 	var parent := GameState.find_dog(parent_id)
 	var text := UIStrings.t("DOG_UNKNOWN_F", "неизвестна") if female else UIStrings.t("DOG_UNKNOWN_M", "неизвестен")
 	if parent != null:
