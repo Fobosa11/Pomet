@@ -711,6 +711,18 @@ func _suite_data() -> void:
 	_check(UIKit.yard_background("no_such_season", false) != null,
 		"неизвестный сезон откатывается на общий фон")
 
+	# Передний план двора: полоса на каждый сезон, шире экрана 1080.
+	for season in ["spring", "summer", "autumn", "winter"]:
+		var front_path := "res://assets/art/env/front_%s.png" % season
+		_check(ResourceLoader.exists(front_path), "передний план %s на месте" % season)
+		var front_tex := UIKit.art("env/front_%s.png" % season)
+		_check(front_tex != null, "передний план %s загружается" % season)
+		if front_tex != null:
+			_check(front_tex.get_width() >= 1080,
+				"передний план %s не уже экрана (%d)" % [season, front_tex.get_width()])
+	_check(UIKit.art("env/front_no_such_season.png") == null,
+		"неизвестный передний план не даёт текстуру")
+
 	# VFX: 12 эффектов по 6 кадров (последний кадр может отсутствовать).
 	for effect in ["dust", "hearts", "sparks", "confetti", "mud", "water",
 			"fur", "snow", "flies", "sleep", "exclamation", "question"]:
@@ -740,6 +752,15 @@ func _suite_data() -> void:
 	_check(hub.call("_is_evening") == false, "в начале дня двор дневной")
 	GameState.actions_used = CareService.action_points_max()
 	_check(hub.call("_is_evening") == true, "к концу дня двор вечерний")
+	var front_layer := hub.find_child("FrontLayer", true, false)
+	_check(front_layer != null, "передний план добавлен в сцену двора")
+	if front_layer is TextureRect:
+		var front_rect := front_layer as TextureRect
+		_check(front_rect.texture != null, "у переднего плана есть текстура")
+		_check(String(front_rect.texture.resource_path).contains("/env/front_"),
+			"передний план — файл из env/front_")
+		_check(front_rect.get_anchor(SIDE_BOTTOM) == 1.0,
+			"передний план прижат к низу сцены")
 	remove_child(hub)
 	hub.free()
 	GameState.new_game(777)

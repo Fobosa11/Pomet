@@ -47,3 +47,29 @@ for i, effect in enumerate(effects):
         vsheet.paste(frame, (x, y), frame)
 vsheet.save('docs/screenshots/vfx_contact_sheet.png')
 print('эффекты:', vsheet.size)
+
+# --- передний план: полосы на шахматке, чтобы видеть прозрачность ---
+fronts = sorted(glob.glob('assets/art/env/front_*.png'))
+if fronts:
+    FW = 820
+    fH = sum(int(FW * Image.open(p).height / Image.open(p).width) + 26 for p in fronts) + PAD
+    fsheet = Image.new('RGB', (FW + 2 * PAD, fH), (243, 235, 216))
+    fdraw = ImageDraw.Draw(fsheet)
+    y = PAD
+    for path in fronts:
+        im = Image.open(path).convert('RGBA')
+        h = int(FW * im.height / im.width)
+        im = im.resize((FW, h), Image.LANCZOS)
+        # шахматка
+        for cy in range(0, h, 16):
+            for cx in range(0, FW, 16):
+                if ((cx // 16) + (cy // 16)) % 2 == 0:
+                    fdraw.rectangle([PAD + cx, y + cy, PAD + cx + 15, y + cy + 15],
+                                    fill=(205, 195, 178))
+        fsheet.paste(im, (PAD, y), im)
+        fdraw.text((PAD + 4, y + h + 4),
+                   os.path.basename(path)[:-4].replace('front_', 'передний план: '),
+                   fill=(61, 46, 34))
+        y += h + 26
+    fsheet.save('docs/screenshots/front_contact_sheet.png')
+    print('передний план:', fsheet.size)
