@@ -99,7 +99,9 @@ func _load_stream(dir: String, name: String) -> AudioStream:
 	var key := dir + "/" + name
 	if _cache.has(key):
 		return _cache[key]
-	for ext in [".ogg", ".wav"]:
+	# OGG — основной формат (ТЗ §10.2). MP3 и WAV принимаем, пока файлов
+	# в нужном формате нет: MP3 годен для музыки, WAV — для коротких SFX.
+	for ext in [".ogg", ".mp3", ".wav"]:
 		var path := dir.path_join(name + ext)
 		if ResourceLoader.exists(path):
 			var stream: AudioStream = load(path)

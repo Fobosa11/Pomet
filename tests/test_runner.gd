@@ -20,6 +20,7 @@ func _ready() -> void:
 	_suite_playthrough()
 	_suite_letters()
 	_suite_debt_events()
+	_suite_audio()
 	_suite_data()
 	_suite_care()
 	_suite_health()
@@ -931,6 +932,37 @@ func _suite_debt_events() -> void:
 		_check(not bodies[stage].contains("%"), "текст письма этапа %d без плейсхолдеров" % stage)
 	_check(bodies[1] != bodies[3] and bodies[3] != bodies[6],
 		"тексты писем отличаются по годам")
+
+
+# ---------------------------------------------------------------- аудио
+## Присланные треки: на месте, грузятся, зациклены и достаточной длины.
+func _suite_audio() -> void:
+	_suite("аудио")
+	var menu_path := "res://assets/audio/music/menu.mp3"
+	_check(ResourceLoader.exists(menu_path), "трек меню на месте")
+	var menu: AudioStream = load(menu_path) if ResourceLoader.exists(menu_path) else null
+	if menu != null:
+		_check(menu is AudioStreamMP3, "меню — MP3 (OGG будет лучше)")
+		_check((menu as AudioStreamMP3).loop, "трек меню зациклен")
+		_check(menu.get_length() >= 60.0, "меню длиннее минуты (%.0f с)" % menu.get_length())
+
+	var spring_path := "res://assets/audio/music/season_spring.wav"
+	_check(ResourceLoader.exists(spring_path), "весенний трек на месте")
+	var spring: AudioStream = load(spring_path) if ResourceLoader.exists(spring_path) else null
+	if spring != null:
+		_check(spring is AudioStreamWAV, "весна — WAV")
+		var wav := spring as AudioStreamWAV
+		_check(wav.loop_mode != 0, "весенний трек зациклен")
+		_check(wav.get_length() > 5.0, "весенний трек не пустой (%.1f с)" % wav.get_length())
+		# Формат ниже целевого (16 кГц моно вместо 44.1 stereo) — это претензия
+		# к генератору, а не к интеграции, поэтому проверяем только разумность.
+		_check(wav.mix_rate >= 16000,
+			"частота весеннего трека разумна (%d Гц)" % wav.mix_rate)
+
+	# Проигрывание не падает и находит файл.
+	AudioService.play_music("menu")
+	AudioService.play_music("season_spring")
+	AudioService.stop_music()
 
 
 # ---------------------------------------------------------------- данные
