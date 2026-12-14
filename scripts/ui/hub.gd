@@ -57,9 +57,26 @@ func _top_bar() -> PanelContainer:
 	row.add_child(UIKit.icon_text(&"coin", UIKit.format_int(GameState.money), 32))
 	row.add_child(UIKit.icon_text(&"reputation", str(GameState.reputation), 32))
 	row.add_child(UIKit.icon_text(&"medal", str(_titles_count()), 32, PometTheme.INK_SOFT))
+	# Непрочитанные письма: сразу видно, что есть весточка от семьи.
+	var unread := LetterService.ready().size()
+	if unread > 0:
+		row.add_child(_letters_button(unread))
 	row.add_child(UIKit.flexible_spacer())
 	row.add_child(UIKit.icon_text(Calendar.season_icon(GameState.day), TimeService.date_text(), 25))
 	return bar
+
+
+## Кнопка-счётчик непрочитанных писем: ведёт в события, где список писем.
+func _letters_button(unread: int) -> Button:
+	var button := Button.new()
+	button.flat = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(0, 64)
+	button.add_child(UIKit.icon_text(&"envelope", str(unread), 32, PometTheme.TERRACOTTA))
+	button.pressed.connect(func() -> void:
+		AudioService.play_ui()
+		SceneRouter.goto(&"events"))
+	return button
 
 
 func _titles_count() -> int:

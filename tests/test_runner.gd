@@ -780,6 +780,26 @@ func _suite_letters() -> void:
 	remove_child(screen)
 	screen.free()
 
+	# Счётчик непрочитанных в хабе: кнопка появляется только когда есть письма.
+	var hub: Control = load("res://scenes/screens/hub.tscn").instantiate()
+	add_child(hub)
+	var counter: Button = hub.call("_letters_button", 3)
+	_check(counter != null, "счётчик писем создаётся")
+	_check(_label_with_text(counter, "3"), "счётчик показывает число непрочитанных")
+	counter.free()
+	remove_child(hub)
+	hub.free()
+
+
+## Есть ли в поддереве подпись с заданным текстом.
+func _label_with_text(root: Node, needle: String) -> bool:
+	for child in root.get_children():
+		if child is Label and (child as Label).text == needle:
+			return true
+		if _label_with_text(child, needle):
+			return true
+	return false
+
 
 func _count_illo_pictures(root: Node) -> int:
 	var found := 0
