@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/ui_ic_sleep.png-85f7c57f179a20978293ebf3ec0df
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

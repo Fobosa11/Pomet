@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2aqaan41ya4y"
+uid="uid://cvakwsfck2y11"
 path="res://.godot/imported/dog_adult.png-7f61b6a7660f9c0defd52a7f66d60ab2.ctex"
 metadata={
 "vram_texture": false
@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/dog_adult.png-7f61b6a7660f9c0defd52a7f66d60ab
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

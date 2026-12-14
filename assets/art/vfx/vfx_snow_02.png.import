@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/vfx_snow_02.png-761ca5c261e834e699cd97a15279a
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/vfx_hearts_05.png-7b4b334ac21e3bac9cb0733c9ad
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
