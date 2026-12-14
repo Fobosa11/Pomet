@@ -228,6 +228,106 @@ lines, no background.
 
 ---
 
+## 2.5. Полный комплект иконок интерфейса (64 шт.)
+
+Фон вы удаляете сами (Photoroom), поэтому главное правило промта — **внутри
+иконок не должно быть белого**. Всё белое будет вырезано вместе с фоном:
+блики, заливки, «стекло» лупы. Только тёмные линии и тёплые акценты.
+
+Ещё два требования, без которых комплект не соберётся:
+
+- **Толстые линии, без волосяных.** Удаление фона и уменьшение до 56 px съедают
+  тонкие штрихи.
+- **Без теней и градиентов.** Они дают полупрозрачную кайму, которая после
+  удаления фона выглядит грязью.
+
+Лист 1 — ресурсы, время, погода, навигация (8 столбцов × 4 строки = 32):
+
+```text
+Square 2048x2048 icon sheet on a pure flat white background #FFFFFF: 32 game
+interface icons in a strict 8-column by 4-row grid of equal 256x256 cells. One
+icon per cell, centered, occupying about 70% of the cell, identical line weight
+and identical visual scale in every cell.
+
+STYLE: bold hand-drawn ink icons, dark warm brown #3D2E22, thick confident strokes
+with slightly soft ends, one warm accent color per icon only where noted (brass
+#C98B33, terracotta #8B3F2B, muted green #6D8F4E). NO white anywhere inside an
+icon: no highlights, no fills, no gloss. No gradients, no shadows, no outline
+glow, no 3D. Flat, two colors maximum per icon. Must stay readable at 56 px.
+
+Row 1: coin with a bone mark (brass accent); banknote; reputation as a small star
+       in a laurel; bond as a heart with a paw; energy as a bolt; health as a
+       heart with a cross; food as a filled bowl; water as a drop with a wave
+Row 2: clean as bubbles and a brush; sleep as a crescent moon and one Z;
+       mood as a smiling dog muzzle; day as a single calendar page; week as seven
+       small squares; hourglass; fast-forward as double triangle; sun
+Row 3: cloudy as two overlapping clouds; rain as a cloud with three drops; snow as
+       a cloud with three flakes; fog as a cloud with three flat lines; storm as a
+       cloud with a bolt; spring as a blossom sprig; summer as a green leaf;
+       autumn as a maple leaf
+Row 4: back as a left arrow; home as a house; search as a magnifier; filter as a
+       funnel; sort as three lines of decreasing length; plus; close as an X
+
+Pure white #FFFFFF everywhere outside the icons. At least 24 px of empty white
+between neighbours. Nothing touches the cell edge. No text, no numbers, no labels,
+no frames, no grid lines, no watermark, no drop shadows.
+```
+
+Лист 2 — собака, система, содержимое (8 × 4 = 32):
+
+```text
+Square 2048x2048 icon sheet on a pure flat white background #FFFFFF: 32 game
+interface icons in a strict 8-column by 4-row grid of equal 256x256 cells. One
+icon per cell, centered, about 70% of the cell, same line weight and same scale
+in every cell.
+
+STYLE: bold hand-drawn ink icons, dark warm brown #3D2E22, thick strokes, one warm
+accent color only where noted (brass, terracotta, muted green). NO white anywhere
+inside an icon — no highlights, no fills, no gloss. No gradients, no shadows, no
+3D. Flat, two colors maximum. Readable at 56 px.
+
+Row 1: male as a Mars symbol; female as a Venus symbol; puppy as a small dog head
+       with big ears; teen as a taller dog head; adult as a full dog head; senior
+       as a dog head with a slight beard; dna as a double helix; pedigree as a
+       small tree of nodes
+Row 2: shield with a check; medal on a ribbon; cup as a trophy; paw print;
+       bone; stethoscope; pill capsule; syringe
+Row 3: save as a floppy disk; load as an open folder with an arrow; sound as a
+       speaker with waves; music as two notes; vibration as a phone with waves;
+       language as a globe with a letter; accessibility as a person in a circle;
+       info as an i in a circle
+Row 4: gear; letter as a folded sheet; envelope; gift box with a ribbon;
+       leash as a loop; collar as a ring with a tag; bowl; scales as a balance
+
+Pure white #FFFFFF everywhere outside the icons. At least 24 px between
+neighbours. Nothing touches the cell edge. No text, no numbers, no labels, no
+frames, no grid lines, no watermark.
+
+NOTE: the glyphs i, X, Z inside the info, close and sleep icons are part of the
+icon itself and are expected; no other letters anywhere.
+```
+
+### Negative prompt (общий для обоих листов)
+
+```text
+white fill inside icons, white highlights, glass, transparent areas inside icons,
+gradients, drop shadow, glow, 3D render, photorealism, photorealistic, thin hairline
+strokes, colour photography, multiple colours, busy detail, text, letters, words,
+numbers, labels, watermark, signature, frame, border, rounded card, grid lines,
+overlapping icons, cropped icon, off-centre icon, varying icon size
+```
+
+### Что я сделаю с листами
+
+Нарежу по сетке 8×4 и подпишу файлы **по позиции**, имена — как в игре
+(`ui_ic_<имя>.png`). Перед нарезкой проверю: заполнены ли все 32 ячейки, нет ли
+иконок, вылезших за границы, и не осталось ли белых заливок внутри (по доле
+светлых пикселей внутри контура). Если какая-то ячейка пустая или содержит две
+иконки — скажу номер, а не буду угадывать.
+
+Старые 74 иконки не удаляю: новые лягут рядом, и я сверю, какие имена совпали.
+Заменю только те, что реально используются в коде.
+
 ## 3. Иконка приложения и логотип
 
 Иконка — единственный ассет, без которого приложение нельзя опубликовать.
