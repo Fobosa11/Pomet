@@ -18,6 +18,7 @@ func _ready() -> void:
 	_suite_training_families()
 	_suite_time()
 	_suite_playthrough()
+	_suite_letters()
 	_suite_data()
 	_suite_care()
 	_suite_health()
@@ -679,11 +680,11 @@ func _suite_playthrough() -> void:
 	_check(died == 0, "счётчик гибели не срабатывал")
 
 	# Сейв после трёх лет должен пережить запись и загрузку без потерь.
-	GameState.save_game()
+	SaveService.save_game(0)
 	var before_day := GameState.day
 	var before_money := GameState.money
 	var before_dogs := GameState.alive_dogs().size()
-	GameState.load_game()
+	SaveService.load_game(0)
 	_eq(GameState.day, before_day, "после загрузки тот же день")
 	_eq(GameState.money, before_money, "после загрузки те же деньги")
 	_eq(GameState.alive_dogs().size(), before_dogs, "после загрузки то же поголовье")
@@ -696,6 +697,99 @@ func check_no_violations(violations: Array[String]) -> void:
 	for v in violations.slice(0, 5):
 		_check(false, "нарушение инварианта: %s" % v)
 	_check(false, "всего нарушений: %d" % violations.size())
+
+
+# ---------------------------------------------------------------- письма
+## Письмо от семьи: приходит по due_day, открывается отдельным экраном
+## с иллюстрацией, а прочтение попадает в дневник.
+func _suite_letters() -> void:
+	_suite("письма")
+	GameState.new_game(999)
+	GameState.letters.clear()
+	GameState.day_report.clear()
+	var dog := GameState.alive_dogs()[0]
+	var day := GameState.day
+
+	# Письмо «в пути»: срок ещё не наступил.
+	GameState.letters.append({
+		"id": "letter_test_future",
+		"dog_id": String(dog.id),
+		"family_id": "",
+		"title": "letter_family",
+		"due_day": day + 28,
+		"read": false,
+	})
+	_check(LetterService.ready().is_empty(), "письмо со сроком в будущем не готово")
+	_check(not LetterService.has_unread(), "нет непрочитанных, пока срок не пришёл")
+
+	# Наступившее письмо.
+	GameState.letters.append({
+		"id": "letter_test_ready",
+		"dog_id": String(dog.id),
+		"family_id": "",
+		"title": "letter_family",
+		"due_day": day,
+		"read": false,
+	})
+	var ready := LetterService.ready()
+	_eq(ready.size(), 1, "готово ровно одно письмо")
+	_check(LetterService.has_unread(), "есть непрочитанное письмо")
+	var letter: Dictionary = ready[0]
+	_check(not LetterService.dog_name(letter).is_empty(), "в письме есть имя щенка")
+	_check(not LetterService.family_name(letter).is_empty(), "в письме есть имя семьи")
+	var body := LetterService.body_text(letter)
+	_check(not body.contains("%"), "в тексте письма нет сырых плейсхолдеров")
+	_check(body.length() > 40, "текст письма содержательный")
+
+	# Чтение: письмо помечается и появляется запись в дневнике.
+	var result := LetterService.mark_read("letter_test_ready")
+	_check(bool(result["ok"]), "письмо отмечается прочитанным")
+	_check(bool(LetterService.get_letter("letter_test_ready").get("read", false)),
+		"письмо действительно прочитано")
+	var journal_ok := false
+	for entry in GameState.day_report:
+		var record: Dictionary = entry
+		if String(record.get("kind", "")) == "letter":
+			journal_ok = true
+	_check(journal_ok, "прочтение письма попало в дневник")
+	_check(LetterService.ready().is_empty(), "прочитанное письмо не висит непрочитанным")
+
+	# Повторное чтение не дублирует запись.
+	var before_report := GameState.day_report.size()
+	LetterService.mark_read("letter_test_ready")
+	_eq(GameState.day_report.size(), before_report, "повторное чтение не дублирует дневник")
+	_check(not bool(LetterService.mark_read("no_such_letter")["ok"]),
+		"несуществующее письмо не отмечается")
+
+	# Экран письма строится и показывает иллюстрацию.
+	for path in ["res://assets/art/illo/letters.png", "res://assets/art/illo/letters_card.png"]:
+		_check(ResourceLoader.exists(path), "иллюстрация %s на месте" % path.get_file())
+	GameState.letters.clear()
+	GameState.letters.append({
+		"id": "letter_screen_test",
+		"dog_id": String(dog.id),
+		"family_id": "",
+		"title": "letter_family",
+		"due_day": day,
+		"read": false,
+	})
+	var screen: ScreenBase = load("res://scenes/screens/letter.tscn").instantiate()
+	screen.setup({"letter_id": "letter_screen_test"})
+	add_child(screen)
+	_check(_count_illo_pictures(screen) >= 1, "на экране письма есть иллюстрация")
+	remove_child(screen)
+	screen.free()
+
+
+func _count_illo_pictures(root: Node) -> int:
+	var found := 0
+	for child in root.get_children():
+		if child is TextureRect:
+			var rect := child as TextureRect
+			if rect.texture != null and String(rect.texture.resource_path).contains("/illo/"):
+				found += 1
+		found += _count_illo_pictures(child)
+	return found
 
 
 # ---------------------------------------------------------------- данные
@@ -861,6 +955,29 @@ func _suite_data() -> void:
 	hub.free()
 	GameState.new_game(777)
 	_check(UIStrings.t("GAME_TITLE", "запасной") != "запасной", "перевод GAME_TITLE загружен")
+
+	# CSV локализации: каждая строка — ровно 3 поля. Незакавыченные запятые
+	# в тексте рвут строку, и в интерфейсе появляется обрезанный перевод.
+	var csv_text := FileAccess.get_file_as_string("res://localization/strings.csv")
+	var broken := 0
+	var broken_keys: Array[String] = []
+	for line in csv_text.split("\n"):
+		if line.strip_edges().is_empty():
+			continue
+		# считаем запятые вне кавычек
+		var in_quotes := false
+		var commas := 0
+		for i in line.length():
+			var ch := line[i]
+			if ch == "\"":
+				in_quotes = not in_quotes
+			elif ch == "," and not in_quotes:
+				commas += 1
+		if commas != 2:
+			broken += 1
+			if broken_keys.size() < 3:
+				broken_keys.append(line.split(",")[0])
+	_eq(broken, 0, "все строки CSV имеют три поля (сломанные: %s)" % ", ".join(broken_keys))
 
 
 # ---------------------------------------------------------------- уход

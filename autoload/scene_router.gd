@@ -15,6 +15,7 @@ const SCREENS := {
 	&"shop": "res://scenes/screens/shop.tscn",
 	&"families": "res://scenes/screens/families.tscn",
 	&"events": "res://scenes/screens/events.tscn",
+	&"letter": "res://scenes/screens/letter.tscn",
 }
 
 signal screen_changed(screen: StringName)

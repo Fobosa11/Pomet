@@ -74,9 +74,31 @@ func _letters() -> PanelContainer:
 	var col := UIKit.vbox(8)
 	panel.add_child(col)
 	col.add_child(UIKit.icon_text(&"envelope", UIStrings.t("EVENT_LETTERS", "Письма"), 32))
-	if GameState.letters.is_empty():
-		col.add_child(UIKit.label(UIStrings.t("EVENT_NO_LETTERS", "Новых писем нет"), 28, PometTheme.INK_SOFT))
-	else:
-		for letter in GameState.letters:
-			col.add_child(UIKit.label(UIStrings.t("LETTER_FAMILY", "Письма из семьи"), 26))
+	var letters := LetterService.all_for_list()
+	if letters.is_empty():
+		col.add_child(UIKit.label(UIStrings.t("EVENT_NO_LETTERS", "Новых писем нет"),
+			28, PometTheme.INK_SOFT))
+		return panel
+	# Каждое письмо — кнопка: открывает экран с иллюстрацией и текстом.
+	for entry in letters:
+		var letter: Dictionary = entry
+		var unread := not bool(letter.get("read", false))
+		var row := UIKit.hbox(10)
+		row.add_child(UIKit.icon_text(&"letter" if unread else &"envelope",
+			LetterService.family_name(letter), 26,
+			PometTheme.INK if unread else PometTheme.INK_SOFT))
+		row.add_child(UIKit.flexible_spacer())
+		if unread:
+			row.add_child(UIKit.chip(&"letter", UIStrings.t("LETTER_UNREAD", "новое"),
+				PometTheme.TERRACOTTA))
+		var button := Button.new()
+		button.flat = true
+		button.custom_minimum_size = Vector2(0, 72)
+		button.add_child(row)
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.pressed.connect(func() -> void:
+			AudioService.play_ui()
+			SceneRouter.goto(&"letter", {"letter_id": String(letter.get("id", ""))}))
+		col.add_child(button)
 	return panel

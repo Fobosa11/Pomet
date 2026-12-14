@@ -230,7 +230,7 @@ CARE_PLAY,Игра,Play
 CARE_GROOM,Уход,Groom
 CARE_REST,Отдых,Rest
 CARE_HINT_WALK,Снять стресс и укрепить связь,Ease stress and build bond
-CARE_HINT_PLAY,Настроение вверх, но усталость,Mood up, but tiring
+CARE_HINT_PLAY,"Настроение вверх, но усталость","Mood up, but tiring"
 CARE_HINT_GROOM,Здоровье и стресс вниз,Health up and stress down
 CARE_HINT_REST,Вернуть энергию,Restore energy
 CLASS_PET,Пет-класс,Pet class
@@ -279,7 +279,7 @@ SALE_TITLE,Щенки к передаче,Puppies ready to go
 SALE_EMPTY,Щенков на продажу нет. Подрастают — или нужен новый помёт.,No puppies for sale. They are growing — or you need a new litter.
 SALE_HINT,"Класс щенка определяет цену. Семья — это репутация и письма, но отбор строже","Class sets the price. A family brings reputation and letters, but screens harder"
 SALE_NO_PUPPIES,Подходящих по возрасту щенков нет,No puppies of age yet
-SALE_WAIT,%s: передача с 6 недель, осталось %d дн.,%s: goes at 6 weeks, %d days left
+SALE_WAIT,"%s: передача с 6 недель, осталось %d дн.","%s: goes at 6 weeks, %d days left"
 SALE_QUALITY,Качество: %d,Quality: %d
 SALE_PRICE,Цена: %s,Price: %s
 SALE_TO_FAMILY,Подобрать семью,Find a family
@@ -298,7 +298,7 @@ SHOP_FOOD_BTN,+%d дн. · %s,+%d days · %s
 SHOP_FOOD_OK,Корм: %d дн.,Food: %d days
 SHOP_OWNED,в запасе: %d,in stock: %d
 SHOP_EFFECT_TREAT,Настроение и связь,Mood and bond
-SHOP_EFFECT_CARE,Стресс вниз, здоровье вверх,Stress down, health up
+SHOP_EFFECT_CARE,"Стресс вниз, здоровье вверх","Stress down, health up"
 SHOP_EFFECT_VITAMINS,Курс на неделю,A week-long course
 SHOP_EFFECT_KENNEL,Ещё одно место,One more slot
 SHOP_KENNEL,Питомник,Kennel
@@ -354,3 +354,13 @@ EMOTION_CALM,Спокойна,Calm
 EMOTION_HAPPY,Радостна,Happy
 EMOTION_ANXIOUS,Тревожится,Anxious
 EMOTION_SICK,Болеет,Unwell
+LETTER_TITLE,Письмо из семьи,Letter from the family
+LETTER_READ,прочитано,read
+LETTER_UNREAD,новое,new
+LETTER_TO_JOURNAL,Записать в дневник,Add to the journal
+LETTER_KEPT,Письмо записано в дневник,The letter is in your journal
+LETTER_NOT_FOUND,Письмо не найдено,Letter not found
+LETTER_UNKNOWN_FAMILY,Семья,The family
+LETTER_UNKNOWN_DOG,щенок,the puppy
+REPORT_LETTER,Прочитано письмо от %s,Read a letter from %s
+LETTER_FAMILY_BODY,"%s пишут, что %s уже освоился и стал полноправным членом семьи. Прислали фотографию: щенок спит у печи, рядом его новая лежанка. Просят передать спасибо питомнику за терпеливую работу.","%s write that %s has settled in and become a full member of the family. They sent a photo: the puppy asleep by the stove, his new bed beside him. They ask us to thank the kennel for the patient work."

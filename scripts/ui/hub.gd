@@ -426,6 +426,9 @@ func _report_lines() -> Array[String]:
 			"contract_offer":
 				out.append("• " + UIStrings.tf("REPORT_CONTRACT_OFFER",
 					"Новая заявка на дрессировку: %s", [String(record.get("text", ""))]))
+			"letter":
+				out.append("✉ " + UIStrings.tf("REPORT_LETTER", "Прочитано письмо от %s",
+					[String(record.get("text", ""))]))
 	if out.is_empty():
 		return out
 	return out
