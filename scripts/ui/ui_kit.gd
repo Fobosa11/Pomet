@@ -141,11 +141,13 @@ static func dog_portrait(dog: DogData, stage: StringName = &"") -> Texture2D:
 	return dog_sprite(stage_id)
 
 
-static func label(text: String, size: int = 32, color: Color = PometTheme.INK, wrap: bool = false) -> Label:
+static func label(text: String, size: int = 32, color: Color = PometTheme.INK, wrap: bool = false, bold: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
+	if bold:
+		l.add_theme_font_override("font", PometTheme.body_bold_font())
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l

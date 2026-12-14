@@ -14,8 +14,12 @@ const BLUE := Color("#4b6f8a")
 const RED := Color("#a63e2e")
 
 const UI := "res://assets/art/ui/"
+const FONT_DIR := "res://assets/fonts/"
 
 static var _cached: Theme
+static var _body: Font
+static var _body_bold: Font
+static var _display: Font
 
 
 static func get_theme() -> Theme:
@@ -40,12 +44,35 @@ static func _system_font(names: Array, weight: int = 400) -> SystemFont:
 	return font
 
 
+## Свои шрифты (OFL, полная кириллица). Системные — только аварийный запас:
+## на Android Georgia и PT Serif отсутствуют, и без файлов игра теряет облик.
+static func _font_file(file: String, fallback_names: Array) -> Font:
+	var path := FONT_DIR + file
+	if ResourceLoader.exists(path):
+		var font: FontFile = load(path)
+		return font
+	return _system_font(fallback_names)
+
+
 static func body_font() -> Font:
-	return _system_font(["Georgia", "Noto Serif", "PT Serif", "DejaVu Serif", "Roboto"])
+	if _body == null:
+		_body = _font_file("PTSans-Regular.ttf",
+			["PT Sans", "Noto Sans", "DejaVu Sans", "Roboto"])
+	return _body
+
+
+static func body_bold_font() -> Font:
+	if _body_bold == null:
+		_body_bold = _font_file("PTSans-Bold.ttf",
+			["PT Sans", "Noto Sans", "DejaVu Sans", "Roboto"])
+	return _body_bold
 
 
 static func display_font() -> Font:
-	return _system_font(["Georgia", "Noto Serif", "PT Serif", "DejaVu Serif", "Roboto"], 700)
+	if _display == null:
+		_display = _font_file("PTSerif-Bold.ttf",
+			["PT Serif", "Noto Serif", "Georgia", "DejaVu Serif"])
+	return _display
 
 
 static func _texture_box(path: String, margin: int, content: Vector4) -> StyleBoxTexture:

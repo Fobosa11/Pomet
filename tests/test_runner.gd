@@ -590,6 +590,26 @@ func _suite_data() -> void:
 		var breed: DogBreed = Database.breeds[id]
 		_check(not breed.base_genome.is_empty(), "у породы %s задан базовый геном" % id)
 	_check(ResourceLoader.exists("res://assets/art/ui/btn_wood.png"), "текстура кнопки на месте")
+
+	# Шрифты: свои файлы OFL, а не системные (на Android их нет).
+	for font_file in ["PTSans-Regular.ttf", "PTSans-Bold.ttf",
+			"PTSerif-Regular.ttf", "PTSerif-Bold.ttf"]:
+		_check(ResourceLoader.exists("res://assets/fonts/" + font_file),
+			"шрифт %s на месте" % font_file)
+	for license in ["OFL-PTSans.txt", "OFL-PTSerif.txt"]:
+		_check(FileAccess.file_exists("res://assets/fonts/" + license),
+			"лицензия %s приложена" % license)
+	var body := PometTheme.body_font()
+	var display := PometTheme.display_font()
+	_check(body is FontFile, "текстовый шрифт — файл, а не системный")
+	_check(display is FontFile, "заголовочный шрифт — файл, а не системный")
+	_check(PometTheme.body_bold_font() is FontFile, "жирный текстовый шрифт — файл")
+	# Кириллица обязательна по ТЗ §3.9.
+	for ch in ["А", "Ё", "щ", "ы", "Ю", "я"]:
+		_check(body.has_char(ch.unicode_at(0)), "текстовый шрифт содержит «%s»" % ch)
+		_check(display.has_char(ch.unicode_at(0)), "заголовочный шрифт содержит «%s»" % ch)
+	_check(body.get_font_name() != display.get_font_name(),
+		"заголовки и текст — разные гарнитуры")
 	_check(UIStrings.t("GAME_TITLE", "запасной") != "запасной", "перевод GAME_TITLE загружен")
 
 
