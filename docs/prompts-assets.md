@@ -71,47 +71,98 @@ colors, darkness, horror mood, blood, sharp geometric shapes, cut-off objects at
 the image borders
 ```
 
-### Слои для параллакса (по желанию, после фонов)
+### Слои для параллакса
 
-ТЗ §2 просит 2–3 слоя. Если нужен настоящий параллакс, второй заход — объекты
-среднего и переднего плана отдельно, на **чистом белом**, чтобы я вырезал их по
-белизне:
+Здесь важна не красота кадра, а **согласованность слоёв**: если небо, дом и трава
+нарисованы по отдельности разными генерациями, у них разойдутся палитра, свет и
+масштаб, и при движении это видно сразу. Поэтому оба варианта ниже — **один лист
+на все слои**, чтобы модель видела сцену целиком.
 
-```text
-Square 2048x2048 object sheet on a pure flat white background #FFFFFF: separate
-kennel-yard objects for a parallax midground layer, arranged in a strict 4-column
-by 3-row grid of equal 512x512 cells, one object per cell, centered, same scale in
-every cell, three-quarter front view, no ground, no shadows on the background.
+Два варианта. Первый даёт глубину за час и почти не может испортиться. Второй —
+полный параллакс по ТЗ §2, но требует переделать восемь уже готовых фонов.
 
-Row 1: wooden kennel with open wire door
-Row 2: stone well with a wooden roof
-Row 3: wooden fence section with a gate
-Row 4: birch tree, full crown
+#### Вариант A — передний план (рекомендую)
 
-Pure white everywhere else. No texture, no gradients, no vignette. At least 60 px
-of empty white between objects. Nothing touches the cell edge.
-Style: warm gouache and watercolor, soft edges, muted cozy palette, matching the
-kennel-yard background.
-No text, no numbers, no labels, no frames, no grid lines, no dogs, no people.
-```
+К готовому фоновому рисунку добавляется **только передняя полоса** травы, снега
+или листвы. Она сдвигается быстрее фона, поэтому двор сразу «оживает». Швов нет:
+полоса лежит поверх и имеет прозрачный верх.
 
-Передний план отдельным листом (трава/снег/листья по сезону), тоже на белом:
+Один лист, 4 строки — по сезону, чтобы стиль совпал:
 
 ```text
-Square 2048x2048 sheet on pure flat white background #FFFFFF: four separate
-foreground ground strips for a cozy kennel yard, one per row, each strip spanning
-the full width of its cell and 300 px tall, aligned to the bottom of the cell.
-Row 1: fresh summer grass with small daisies
-Row 2: autumn grass with fallen terracotta leaves
-Row 3: snow drift with a few dry twigs
-Row 4: spring grass with tiny puddles and blossom petals
-Style: warm gouache, soft brush strokes. Pure white above each strip.
-No text, no shadows, no frames, no dogs, no people.
+Square 2048x2048 sheet on a pure flat white background #FFFFFF: four separate
+foreground ground strips for a cozy German Shepherd kennel yard, one per row, in a
+strict 4-row grid of equal 2048x512 cells. In every cell the strip occupies ONLY
+the bottom 210 px, spans the full cell width, and touches the bottom edge of the
+cell. Everything above each strip is pure white.
+
+Row 1: tall summer grass blades with a few white daisies and one small stone
+Row 2: autumn grass with fallen terracotta and gold leaves, a few dry twigs
+Row 3: winter snow drift with dry grass poking through, small snow mounds
+Row 4: spring grass with tiny puddles, blossom petals and a few crocuses
+
+The top edge of each strip is irregular and organic — individual blades and leaves
+break the silhouette, no straight horizontal line.
+Style: warm hand-painted gouache and watercolor, soft visible brush strokes, muted
+cozy farm palette, same light from the upper left as the yard backgrounds.
+
+Pure white everywhere above the strips. No shadows cast on the white, no gradient,
+no vignette. No text, no numbers, no labels, no frames, no grid lines, no dogs, no
+people, no buildings, no trees.
 ```
 
----
+Что я сделаю: вырежу каждую полосу по белизне, поставлю в низ экрана и привяжу к
+параллаксу — сдвиг вверх-вниз на 10–18 px при прокрутке и при смене дня.
 
-## 2. VFX (11 эффектов)
+#### Вариант B — полный параллакс (3 слоя)
+
+Три плоскости: небо с дальними холмами (медленно), дом с вольерами и колодцем
+(средне), трава (быстро). **Базовый фон тогда должен стать только небом** —
+иначе дом нарисуется дважды. Значит, восемь готовых фонов остаются для меню и как
+запасной вариант, а двор переезжает на слои.
+
+Тот же приём — один лист на 4 строки, чтобы свет и палитра были общими:
+
+```text
+Square 2048x2048 sheet on a pure flat white background #FFFFFF: a complete cozy
+German Shepherd kennel yard scene split into FOUR horizontal layers, one per row,
+in a strict 4-row grid of equal 2048x512 cells. All four rows show the SAME scene
+assembled from the same parts, so their scale and palette must match exactly.
+
+Row 1 — SKY LAYER, fills its whole cell edge to edge: soft gradient sky, distant
+blue-gray hills on the horizon, far tree line silhouette. No buildings, no fence,
+no foreground ground, no white gaps.
+Row 2 — MIDGROUND LAYER, objects only, on pure white: a low wooden house with a dark
+gable roof, three wooden kennels with wire runs, a stone well, two large birch
+trees, a wooden fence section. All objects STAND ON the bottom edge of the cell,
+their bases touching it, so the layer can be aligned by that line. At least 50 px
+of white between separate objects. Nothing touches the left or right edge.
+Row 3 — FOREGROUND LAYER, on pure white: a full-width strip of grass, flowerbed and
+small path stones, occupying only the bottom 180 px of the cell, touching the
+bottom edge, irregular top edge.
+Row 4 — EMPTY: leave the whole cell pure white.
+
+Style: warm hand-painted gouache and watercolor, soft visible brush strokes,
+muted cozy farm palette, one consistent light from the upper left, soft shadows.
+Child's-book illustration, Spiritfarer-like softness.
+
+Pure white #FFFFFF everywhere outside the described objects. No text, no numbers,
+no labels, no frames, no grid lines, no dogs, no puppies, no people, no birds, no
+UI elements. Nothing cut off at the cell borders except where the layer is meant to
+continue (the sky fills its cell; ground strips touch the bottom).
+```
+
+Повторить 4 раза — `summer`, `autumn`, `winter`, `spring` — и добавить в конец
+строку сезона из таблицы выше.
+
+**Честное предупреждение про вариант B.** Даже на одном листе модель редко
+попадает в точное совпадение масштаба между строками 1 и 2. Я проверю это
+автоматически: найду линию горизонта на небе, нижнюю границу объектов среднего
+плана и сравню их x-позиции. Если расхождение больше ~6 %, честно скажу и
+предложу подрезать вручную, а не выдам «готово». Риск окупается: полный
+параллакс — это три плоскости против одной.
+
+## 2. VFX (11 эффектов по ТЗ, нарезано 12)
 
 VFX — это **кадры анимации**, а не одна картинка. Поэтому лист: одна строка =
 один эффект, 6 кадров слева направо.
