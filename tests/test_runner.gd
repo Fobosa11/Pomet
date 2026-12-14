@@ -121,6 +121,48 @@ func _suite_genetics() -> void:
 		"black_tan", "чепрачный окрас")
 	_eq(String(GeneticsService.coat_id({"A": ["As", "a"], "L": ["l", "l"], "S": ["s", "s"]})),
 		"sable_long_white", "зонарный длинношёрстный с пятнами")
+	_eq(String(GeneticsService.coat_id({"A": ["As", "As"], "E": ["e", "e"], "L": ["L", "L"], "S": ["S", "S"]})),
+		"cream", "рецессивный e/e даёт кремовый окрас")
+	_eq(String(GeneticsService.coat_id({"A": ["a", "a"], "E": ["e", "e"], "L": ["l", "l"], "S": ["S", "S"]})),
+		"cream_long", "кремовый сохраняет длинную шерсть")
+	_eq(String(GeneticsService.coat_id({"A": ["a", "a"], "E": ["E", "e"], "L": ["L", "L"], "S": ["S", "S"]})),
+		"black", "доминантный E не мешает чёрному окрасу")
+
+	# Собаки одной породы не должны быть все одного окраса и одной картинки.
+	var coat_seen := {}
+	var variant_seen := {}
+	for seed_value in [1, 2, 3, 42, 777, 4242, 9001]:
+		GameState.new_game(seed_value)
+		for dog in GameState.alive_dogs():
+			coat_seen[String(dog.coat_id())] = true
+			variant_seen[String(UIKit.dog_variant(dog))] = true
+			_check(UIKit.dog_portrait(dog) != null, "у собаки есть спрайт под её окрас")
+	_check(coat_seen.size() >= 2, "в питомнике встречаются разные окрасы")
+	_check(variant_seen.size() >= 2, "разные собаки выглядят по-разному")
+
+	# Каждый окрас из палитры породы получает свой файл спрайта.
+	for coat in [&"sable", &"black_tan", &"black", &"cream"]:
+		var variant := UIKit.coat_variant(String(coat))
+		_check(not variant.is_empty(), "окрас «%s» имеет свой спрайт" % coat)
+		for stage in ["puppy", "adult"]:
+			_check(ResourceLoader.exists("res://assets/art/dogs/dog_%s_%s.png" % [stage, variant]),
+				"есть файл спрайта %s для окраса «%s»" % [stage, coat])
+
+	# Эмоции: четыре состояния и у каждого свой спрайт.
+	var probe_dog := _test_dog(&"t_face", 100)
+	probe_dog.health = 100.0
+	probe_dog.mood = 90.0
+	probe_dog.energy = 90.0
+	probe_dog.stress = 5.0
+	_eq(String(probe_dog.emotion()), "happy", "довольная собака радостна")
+	probe_dog.mood = 60.0
+	_eq(String(probe_dog.emotion()), "calm", "среднее настроение — спокойствие")
+	probe_dog.stress = 80.0
+	_eq(String(probe_dog.emotion()), "anxious", "высокий стресс — тревога")
+	probe_dog.illness = {"id": "kennel_cough", "day": 1}
+	_eq(String(probe_dog.emotion()), "sick", "болезнь важнее настроения")
+	_check(not probe_dog.emotion_text().is_empty(), "у эмоции есть подпись")
+	_check(not probe_dog.emotion_icon().is_empty(), "у эмоции есть иконка")
 
 	# 4. COI потомства единокровных сибсов ≈ 0.25.
 	var by_id := {}

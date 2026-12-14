@@ -73,10 +73,10 @@ func new_game(p_seed: int = 0) -> void:
 	RNGService.set_seed(use_seed)
 
 	var breed_id: StringName = &"gsd"
-	var adult_genome := GeneticsService.make_genome(RNGService.rng, _breed_base())
+	var adult_genome := GeneticsService.make_genome(RNGService.rng, _breed_base(), _coat_pool())
 	# Первая собака игрока — здоровая по бёдрам: стартовый опыт не должен наказывать.
 	adult_genome[GeneticsService.HD_LOCUS] = [RNGService.randf_range(0.05, 0.3), RNGService.randf_range(0.05, 0.3)]
-	var stud_genome := GeneticsService.make_genome(RNGService.rng, _breed_base())
+	var stud_genome := GeneticsService.make_genome(RNGService.rng, _breed_base(), _coat_pool())
 	var puppy_genome := GeneticsService.inherit(adult_genome, stud_genome, RNGService.rng)
 
 	# Внешние предки: создают историю родословной и дают живые COI-расчёты.
@@ -110,7 +110,7 @@ func new_game(p_seed: int = 0) -> void:
 
 
 func _make_external(id: StringName, dog_name: String, sex: DogData.Sex, born: int) -> DogData:
-	var genome := GeneticsService.make_genome(RNGService.rng, _breed_base())
+	var genome := GeneticsService.make_genome(RNGService.rng, _breed_base(), _coat_pool())
 	var dog := DogService.make_dog(id, dog_name, sex, &"gsd", born, genome)
 	dog.flags["external"] = true
 	return dog
@@ -119,6 +119,14 @@ func _make_external(id: StringName, dog_name: String, sex: DogData.Sex, born: in
 func _breed_base() -> Dictionary:
 	var breed := Database.breed(&"gsd")
 	return breed.base_genome if breed != null else {}
+
+
+## Разрешённые породой окрасы — из них выбирается фенотип новой собаки.
+func _coat_pool() -> Array:
+	var breed := Database.breed(&"gsd")
+	if breed == null or breed.coat_palettes.is_empty():
+		return []
+	return breed.coat_palettes
 
 
 ## Новая игра с фиксированным сидом — для тестов.

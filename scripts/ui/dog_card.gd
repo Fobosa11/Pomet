@@ -81,11 +81,16 @@ func _header() -> HBoxContainer:
 func _hero() -> HBoxContainer:
 	var hero := UIKit.hbox(20)
 
-	var portrait_tex := UIKit.dog_sprite(dog.stage_id(GameState.day))
+	var portrait_tex := UIKit.dog_portrait(dog)
 	if portrait_tex != null:
+		var frame := UIKit.vbox(6)
+		frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var portrait := UIKit.texture_rect(portrait_tex, Vector2(360, 430))
 		portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		hero.add_child(portrait)
+		frame.add_child(portrait)
+		frame.add_child(UIKit.icon_text(dog.emotion_icon(), dog.emotion_text(), 28,
+			PometTheme.INK_SOFT))
+		hero.add_child(frame)
 
 	var info := UIKit.vbox(8)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL

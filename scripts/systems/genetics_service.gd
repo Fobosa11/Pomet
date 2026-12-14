@@ -45,9 +45,10 @@ static func express(genome: Dictionary, locus: String) -> String:
 
 
 ## Фенотип окраса в виде id, например "black_tan_long".
+## Рецессивный «e/e» — эпистаз: перекрывает чёрный пигмент, собака кремовая,
+## но длина шерсти и белые пятна при этом сохраняются.
 static func coat_id(genome: Dictionary) -> StringName:
-	var a := express(genome, "A")
-	var base: String = COAT_BASE.get(a, "sable")
+	var base: String = "cream" if express(genome, "E") == "e" else COAT_BASE.get(express(genome, "A"), "sable")
 	if express(genome, "L") == "l":
 		base += "_long"
 	if express(genome, "S") == "s":
@@ -75,7 +76,10 @@ static func hd_grade(genome: Dictionary) -> StringName:
 
 
 ## Случайный геном. base_genome позволяет породе задать обязательные аллели.
-static func make_genome(rng: RandomNumberGenerator, base_genome: Dictionary = {}) -> Dictionary:
+## Особый случай — локус «A»: порода задаёт допустимый НАБОР окрасов
+## (coat_palettes), а не одну жёсткую пару. Иначе все собаки питомника
+## рождаются одного окраса и различаются только по имени.
+static func make_genome(rng: RandomNumberGenerator, base_genome: Dictionary = {}, coat_pool: Array = []) -> Dictionary:
 	var g := {}
 	for locus in ALLELE_WEIGHTS.keys():
 		g[locus] = [_weighted_allele(rng, locus), _weighted_allele(rng, locus)]
@@ -83,8 +87,30 @@ static func make_genome(rng: RandomNumberGenerator, base_genome: Dictionary = {}
 		var forced: Array = base_genome[locus]
 		if forced.size() == 2:
 			g[locus] = [String(forced[0]), String(forced[1])]
+	if not coat_pool.is_empty():
+		_apply_coat_palette(rng, g, coat_pool)
 	g[HD_LOCUS] = [rng.randf_range(0.0, 1.0), rng.randf_range(0.0, 1.0)]
 	return g
+
+
+## Подгоняет аллели под один из разрешённых породой окрасов.
+## black_tan и black должны быть гомозиготны по аллелю локуса «A», иначе
+## доминантный «As» перекроет их. Кремовый задаётся эпистазом «e/e».
+static func _apply_coat_palette(rng: RandomNumberGenerator, genome: Dictionary, coat_pool: Array) -> void:
+	var coat := String(coat_pool[rng.randi_range(0, coat_pool.size() - 1)])
+	match coat:
+		"black":
+			genome["A"] = ["a", "a"]
+			genome["E"] = ["E", "e"]
+		"black_tan":
+			genome["A"] = ["At", "a"] if rng.randf() < 0.6 else ["At", "At"]
+			genome["E"] = ["E", "e"]
+		"cream":
+			genome["A"] = ["As", "As"]
+			genome["E"] = ["e", "e"]
+		_:
+			genome["A"] = ["As", "a"] if rng.randf() < 0.7 else ["As", "As"]
+			genome["E"] = ["E", "e"]
 
 
 ## Наследование: по одному случайному аллелю от каждого родителя на локус + мутации.

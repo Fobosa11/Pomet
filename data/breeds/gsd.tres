@@ -18,7 +18,7 @@ base_genome = {
 "SOD1": ["N", "N"],
 "MDR1": ["N", "N"]
 }
-coat_palettes = Array[StringName]([&"sable", &"black_tan", &"black"])
+coat_palettes = Array[StringName]([&"sable", &"black_tan", &"black", &"cream"])
 base_lifespan_days = 1230
 size_class = 3
 accent_color = Color(0.545, 0.286, 0.169, 1)

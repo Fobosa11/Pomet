@@ -250,8 +250,8 @@ HUB_NO_POINTS,Действия на сегодня закончились — ж
 HUB_SHOWS,Выставки,Shows
 HUB_CONTRACTS,Платные курсы,Paid courses
 HUB_CONTRACT_INSTRUCTOR,наставник: %d,instructor: %d
-HUB_CONTRACT_NEED_SKILL,"Нужен навык %d у любой своей собаки — курсы откроются после тренировок",Any dog needs skill %d — courses unlock after training
-HUB_CONTRACT_EMPTY,"Заявок пока нет. Они приходят раз в %d дн.","No requests yet. They arrive every %d days."
+HUB_CONTRACT_NEED_SKILL,Нужен навык %d у любой своей собаки — курсы откроются после тренировок,Any dog needs skill %d — courses unlock after training
+HUB_CONTRACT_EMPTY,Заявок пока нет. Они приходят раз в %d дн.,No requests yet. They arrive every %d days.
 HUB_CONTRACT_DOG,Курс: %s,Course: %s
 HUB_CONTRACT_PAY,оплата %s,pay %s
 HUB_CONTRACT_GO,Занятие,Session
@@ -276,7 +276,7 @@ REPORT_CONTRACT,Курс для %s оплачен: %s,Course for %s paid: %s
 REPORT_CONTRACT_OFFER,Новая заявка на дрессировку: %s,New training request: %s
 REPORT_HUNGER,Корм закончился — собаки голодают,Out of food — the dogs are hungry
 SALE_TITLE,Щенки к передаче,Puppies ready to go
-SALE_EMPTY,"Щенков на продажу нет. Подрастают — или нужен новый помёт.","No puppies for sale. They are growing — or you need a new litter."
+SALE_EMPTY,Щенков на продажу нет. Подрастают — или нужен новый помёт.,No puppies for sale. They are growing — or you need a new litter.
 SALE_HINT,"Класс щенка определяет цену. Семья — это репутация и письма, но отбор строже","Class sets the price. A family brings reputation and letters, but screens harder"
 SALE_NO_PUPPIES,Подходящих по возрасту щенков нет,No puppies of age yet
 SALE_WAIT,%s: передача с 6 недель, осталось %d дн.,%s: goes at 6 weeks, %d days left
@@ -293,7 +293,7 @@ SHOP_CARE,Уход и здоровье,Care and health
 SHOP_GEAR,Снаряжение,Gear
 SHOP_FOOD,Корм: %d дн.,Food: %d days
 SHOP_FOOD_BUY,Запас корма,Food supply
-SHOP_FOOD_NOTE,"Неделя на %d собак. Без корма собаки голодают и болеют.","A week for %d dogs. Without food they go hungry and get sick."
+SHOP_FOOD_NOTE,Неделя на %d собак. Без корма собаки голодают и болеют.,A week for %d dogs. Without food they go hungry and get sick.
 SHOP_FOOD_BTN,+%d дн. · %s,+%d days · %s
 SHOP_FOOD_OK,Корм: %d дн.,Food: %d days
 SHOP_OWNED,в запасе: %d,in stock: %d
@@ -350,3 +350,7 @@ WEATHER_FOG,туман,fog
 WEATHER_LEAVES,листопад,leaves
 WEATHER_NIGHT,ночь,night
 WEATHER_SUNSET,закат,sunset
+EMOTION_CALM,Спокойна,Calm
+EMOTION_HAPPY,Радостна,Happy
+EMOTION_ANXIOUS,Тревожится,Anxious
+EMOTION_SICK,Болеет,Unwell

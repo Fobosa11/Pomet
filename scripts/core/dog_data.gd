@@ -49,6 +49,35 @@ func is_sick() -> bool:
 	return not illness.is_empty()
 
 
+## Эмоция для портрета: sick / anxious / happy / calm.
+## Считается из состояния, а не хранится — так портрет всегда честный.
+func emotion() -> StringName:
+	if is_sick():
+		return &"sick"
+	if stress >= 55.0 or mood <= 32.0:
+		return &"anxious"
+	if mood >= 72.0 and energy >= 50.0 and stress <= 30.0:
+		return &"happy"
+	return &"calm"
+
+
+## Локализованное название эмоции — для подписи под портретом.
+func emotion_text() -> String:
+	return UIStrings.t("EMOTION_" + String(emotion()).to_upper(), String(emotion()))
+
+
+func emotion_icon() -> StringName:
+	match emotion():
+		&"sick":
+			return &"stethoscope"
+		&"anxious":
+			return &"storm"
+		&"happy":
+			return &"mood"
+		_:
+			return &"bond"
+
+
 func illness_id() -> StringName:
 	return StringName(String(illness.get("id", "")))
 
@@ -102,6 +131,7 @@ const COAT_BASE_NAMES := {
 	"sable": "Зонарный",
 	"black_tan": "Чепрачный",
 	"black": "Чёрный",
+	"cream": "Кремовый",
 }
 
 

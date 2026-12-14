@@ -38,12 +38,73 @@ static func art(relative: String) -> Texture2D:
 
 
 ## Полнотельная собака по стадии жизни (вырезана из листа заказчика).
-static func dog_sprite(stage: StringName) -> Texture2D:
-	for candidate in [String(stage), "adult", "stand"]:
-		var path: String = ART_DIR + "dogs/dog_" + String(candidate) + ".png"
+## Порядок поиска: точный вариант → стадия → взрослая → стойка.
+static func dog_sprite(stage: StringName, variant: StringName = &"") -> Texture2D:
+	var stage_name := String(stage)
+	var tries: Array[String] = []
+	if not variant.is_empty():
+		tries.append(stage_name + "_" + String(variant))
+		tries.append("adult_" + String(variant))
+	for candidate in [stage_name, "adult", "stand"]:
+		tries.append(candidate)
+	for candidate in tries:
+		var path: String = ART_DIR + "dogs/dog_" + candidate + ".png"
 		if ResourceLoader.exists(path):
 			return load(path)
 	return null
+
+
+## Вариант спрайта из данных собаки: окрас, длина шерсти и состояние.
+## Именно это делает собак разными на экранах, а не одинаковый силуэт.
+static func dog_variant(dog: DogData) -> StringName:
+	if dog == null:
+		return &""
+	return StringName("_".join(dog_variant_parts(dog)))
+
+
+static func dog_variant_parts(dog: DogData) -> Array[String]:
+	var coat := String(dog.coat_id())
+	var parts: Array[String] = [coat_variant(coat)]
+	if coat.contains("_long"):
+		parts.append("long")
+	# «calm» — это базовый спрайт без суффикса состояния.
+	var emotion := String(dog.emotion())
+	if emotion != "calm":
+		parts.append(emotion)
+	return parts
+
+
+## Окрас фенотипа → имя спрайта. Имена файлов короче генетических id
+## («black_tan» рисуется как «tan»), поэтому нужен явный перевод.
+static func coat_variant(coat: String) -> String:
+	var base := coat.replace("_long", "").replace("_white", "")
+	match base:
+		"black_tan":
+			return "tan"
+		"black":
+			return "black"
+		"cream":
+			return "cream"
+		_:
+			return "sable"
+
+
+## Текстура конкретной собаки с учётом окраса, шерсти и настроения.
+## Откат по одному признаку: больная чёрная длинношёрстная → чёрная длинная →
+## чёрная → базовая стадия. Так новый окрас никогда не оставит пустую картинку.
+static func dog_portrait(dog: DogData, stage: StringName = &"") -> Texture2D:
+	if dog == null:
+		return null
+	var stage_id: StringName = stage
+	if stage_id.is_empty():
+		stage_id = dog.stage_id(GameState.day)
+	var parts := dog_variant_parts(dog)
+	while not parts.is_empty():
+		var texture := dog_sprite(stage_id, StringName("_".join(parts)))
+		if texture != null:
+			return texture
+		parts.remove_at(parts.size() - 1)
+	return dog_sprite(stage_id)
 
 
 static func label(text: String, size: int = 32, color: Color = PometTheme.INK, wrap: bool = false) -> Label:
