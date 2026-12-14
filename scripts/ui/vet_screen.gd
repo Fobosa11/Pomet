@@ -30,6 +30,7 @@ func _render() -> void:
 	var col := UIKit.vbox(12)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(col)
+	col.add_child(UIKit.prop_strip(["first_aid", "scales"], 76))
 
 	var dogs := GameState.alive_dogs()
 	if dogs.is_empty():

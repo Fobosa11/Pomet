@@ -671,7 +671,7 @@ func _suite_data() -> void:
 	var portraits := _count_people_portraits(screen)
 	_check(portraits >= 1, "в карточке события есть портрет человека")
 	remove_child(screen)
-	screen.queue_free()
+	screen.free()
 	GameState.pending_events = []
 
 	# Верхние панели показывают место: комната ветеринара, поле тренировок и т.д.
@@ -683,7 +683,18 @@ func _suite_data() -> void:
 	add_child(vet_screen)
 	_check(_count_env_pictures(vet_screen) >= 1, "в панели экрана есть картинка места")
 	remove_child(vet_screen)
-	vet_screen.queue_free()
+	vet_screen.free()
+
+	# Пропсы: снаряды, кубки, приборы — показываются 1:1, без растяжения.
+	for prop in ["hurdle", "cones", "ramp", "tire", "ball",
+			"cup_gold", "cup_silver", "rosette", "medal_rosette",
+			"first_aid", "scales"]:
+		_check(UIKit.prop_art(StringName(prop)) != null, "пропс %s загружается" % prop)
+	_check(UIKit.prop_art(&"") == null, "пустой пропс не даёт текстуру")
+	_check(UIKit.prop_art(&"no_such_prop") == null, "неизвестный пропс не даёт текстуру")
+	var strip := UIKit.prop_strip(["hurdle", "cones", "no_such_prop"], 76)
+	_check(strip.get_child_count() == 2, "полоса пропсов пропускает отсутствующие")
+	strip.free()
 	_check(UIStrings.t("GAME_TITLE", "запасной") != "запасной", "перевод GAME_TITLE загружен")
 
 

@@ -47,6 +47,7 @@ func _render() -> void:
 		col.add_child(UIKit.label(UIStrings.t("ERROR_NO_DOG", "Собака не найдена"), 32))
 		return
 	col.add_child(UIKit.heading(dog.display_name, 42))
+	col.add_child(UIKit.prop_strip(["hurdle", "cones", "ramp", "tire", "ball"], 76))
 	col.add_child(_methods())
 	col.add_child(_commands())
 

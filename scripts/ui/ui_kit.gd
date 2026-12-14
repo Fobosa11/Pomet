@@ -59,6 +59,30 @@ static func person_art(person: StringName) -> Texture2D:
 	return null
 
 
+## Пропс из assets/art/props (снаряды, кубки, аптечка). Спрайты мелкие
+## (30–120 px), поэтому показываем их без растяжения.
+static func prop_art(prop: StringName) -> Texture2D:
+	if prop == &"":
+		return null
+	var path := ART_DIR + "props/" + String(prop) + ".png"
+	if ResourceLoader.exists(path):
+		return load(path)
+	return null
+
+
+## Ряд пропсов: снаряды площадки, кубки выставки, приборы кабинета.
+static func prop_strip(props: Array, size: int = 72) -> HBoxContainer:
+	var row := hbox(14)
+	for prop in props:
+		var tex := prop_art(StringName(prop))
+		if tex == null:
+			continue
+		var pic := texture_rect(tex, Vector2(size, size))
+		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(pic)
+	return row
+
+
 static func dog_sprite(stage: StringName, variant: StringName = &"") -> Texture2D:
 	var stage_name := String(stage)
 	var tries: Array[String] = []

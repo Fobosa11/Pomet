@@ -41,6 +41,7 @@ func _render() -> void:
 	var col := UIKit.vbox(14)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(col)
+	col.add_child(UIKit.prop_strip(["cup_gold", "cup_silver", "rosette", "medal_rosette"], 76))
 
 	match _mode:
 		&"game": _build_game(col)
