@@ -423,7 +423,157 @@ quiet tender mood. The figures occupy the lower two thirds, centered, with at le
 frames, no shadows cast on the white, no background scenery.
 ```
 
-## 5. Что мне понадобится на входе
+## 6. Аудио: музыка, эмбиент, SFX
+
+Аудио генерируется текстовыми промтами в Suno / Udio / Stable Audio / ElevenLabs
+SFX. Формат важен так же, как сетка для картинок: **на машине нет ffmpeg и
+аудио-библиотек**, поэтому конвертировать нечем. Просите генератор сразу на
+**OGG Vorbis**; если он умеет только WAV — присылайте WAV, я подниму как есть
+(файлы будут тяжелее), а сожмём позже.
+
+### Общие требования к файлам
+
+| Параметр | Музыка | Эмбиент | SFX |
+|---|---|---|---|
+| Формат | OGG Vorbis q4 | OGG Vorbis q4 | OGG Vorbis q5 |
+| Длина | 60–90 с, **бесшовный луп** | 30–60 с, бесшовный луп | 0.15–1.5 с |
+| Каналы | стерео | стерео | моно |
+| Уровень | −16 LUFS, пик −1.5 dBFS | −20 LUFS | пик −6 dBFS |
+| Тишина по краям | нет | нет | **нет** (обрезать ведущую тишину) |
+| Голос | без вокала и без «э-э» | без вокала | — |
+
+Бесшовный луп — главное. Требуйте: «seamless loop, tail wraps to the start, no
+fade-in, no fade-out, no build-up, steady texture». Если генератор добавляет
+затухание в конце, луп щёлкнет через каждые 90 секунд.
+
+### 4 трека по сезонам
+
+Общая рамка (подставить сезон):
+
+```text
+Instrumental background music for a cozy kennel-management game. Calm, warm,
+acoustic, no vocals, no drums, no percussion hits, no dramatic build-ups.
+Soft felt piano, nylon guitar, warm strings, light woodwind, brushed texture.
+Steady dynamics from start to end. Seamless loop, 80 seconds, tail wraps to the
+start, no intro, no outro, no fade-in, no fade-out, no key change, no sudden
+silence. Mix at -16 LUFS, true peak -1.5 dBFS. Stereo.
+
+Season: {SEASON}
+```
+
+| Файл | `{SEASON}` |
+|---|---|
+| `season_spring` | `early spring morning: light, airy, gentle optimism, major key, 72 BPM, birdsong-like woodwind ornaments, fresh and quiet` |
+| `season_summer` | `high summer afternoon: warm and lazy, slow 66 BPM, soft guitar and brushed strings, bees-and-sunlight feeling, contented` |
+| `season_autumn` | `autumn evening: bittersweet, minor-major mix, 60 BPM, low strings and felt piano, falling-leaf warmth, nostalgic but safe` |
+| `season_winter` | `winter at the stove: sparse, intimate, 56 BPM, piano with long reverb tail and soft low strings, quiet and still, a little sleepy` |
+
+Плюс отдельный трек для меню:
+
+```text
+Instrumental title-screen music for a cozy kennel game. 75 seconds, seamless
+loop, warm felt piano and soft strings, gentle and inviting, no vocals, no drums,
+no build-up, steady from the first second. -16 LUFS, true peak -1.5 dBFS.
+File name: menu.
+```
+
+### 4 эмбиента (шина Ambience)
+
+```text
+Seamless ambient loop for a cozy kennel game, no music, no voices, no sudden
+events, steady texture, 40 seconds, tail wraps to the start, no fade-in or
+fade-out. -20 LUFS, stereo.
+
+Variation: {PLACE}
+```
+
+| Файл | `{PLACE}` |
+|---|---|
+| `yard` | `spring farmyard: distant birds, a light breeze in leaves, very far-off dog bark once or twice, wooden fence creak` |
+| `house` | `inside a wooden farmhouse: clock ticking softly, fire crackling low, occasional wood creak, muffled outside wind` |
+| `rain` | `rain on a wooden roof and window, steady medium rain, no thunder, cozy and muffled` |
+| `snow` | `snowy winter day: soft wind, muffled silence, faint crunch of snow far away, no music` |
+
+### 40 SFX
+
+Список собран под реальные действия игры (ТЗ §10.2: лай, шаги, миска, дверь,
+щенки, ветприборы, UI). Промт-шаблон:
+
+```text
+Single game sound effect, clean, close-miked, no music, no reverb wash, no voice.
+Duration {LEN}. Mono. Peak -6 dBFS. No leading silence. Style: warm, naturalistic,
+soft-edged, cozy game — not cartoonish, not harsh.
+
+Sound: {DESC}
+```
+
+| № | Имя файла | `{DESC}` | `{LEN}` |
+|---|---|---|---|
+| 1 | `ui_click` | soft wooden button click | 0.12 s |
+| 2 | `ui_back` | softer, lower wooden click for going back | 0.15 s |
+| 3 | `ui_toggle` | small toggle switch, wooden | 0.18 s |
+| 4 | `buy` | coins placed on a wooden counter, warm and light | 0.6 s |
+| 5 | `deny` | short wooden knock, two dull taps, negative | 0.35 s |
+| 6 | `day` | page turn plus a soft clock tick, end of day | 1.0 s |
+| 7 | `heal` | clean medical cloth and a small metal instrument set down | 0.8 s |
+| 8 | `train` | short whistle and a single clap, encouraging | 0.7 s |
+| 9 | `show_perfect` | bright brass ring and a light crowd murmur | 1.2 s |
+| 10 | `show_good` | single brass ring, softer | 1.0 s |
+| 11 | `show_miss` | dull muted thud, no reward | 0.8 s |
+| 12 | `dog_bark` | one clear German Shepherd bark, medium distance | 0.6 s |
+| 13 | `dog_whine` | soft short whine, worried | 0.9 s |
+| 14 | `dog_pant` | happy panting close to the mic | 1.2 s |
+| 15 | `dog_eat` | dog eating dry food from a ceramic bowl | 1.5 s |
+| 16 | `dog_drink` | dog lapping water from a metal bowl | 1.2 s |
+| 17 | `dog_steps` | dog claws on wooden floor, four steps | 1.0 s |
+| 18 | `dog_shake` | dog shaking off, ears flapping | 0.8 s |
+| 19 | `puppy_whimper` | very small puppy whimper, high and soft | 0.7 s |
+| 20 | `puppy_play` | two small puppies tumbling, soft scuffle | 1.4 s |
+| 21 | `door_open` | wooden door opening with a light hinge creak | 1.0 s |
+| 22 | `door_close` | wooden door closing, soft latch | 0.8 s |
+| 23 | `gate_open` | metal gate latch and swing | 1.1 s |
+| 24 | `bowl_fill` | dry kibble poured into a ceramic bowl | 1.0 s |
+| 25 | `collar_clip` | metal buckle snapping shut on leather | 0.4 s |
+| 26 | `leash_attach` | carabiner clipping onto a collar ring | 0.35 s |
+| 27 | `brush_groom` | soft brush strokes through thick dog fur | 1.2 s |
+| 28 | `water_pour` | water poured into a metal bowl | 1.3 s |
+| 29 | `food_pour` | kibble poured into a sack, dry rustle | 1.1 s |
+| 30 | `paper_letter` | thick paper unfolding | 1.0 s |
+| 31 | `envelope_open` | paper envelope tearing open gently | 0.9 s |
+| 32 | `pen_write` | fountain pen writing on paper, short | 1.2 s |
+| 33 | `camera_shutter` | old film camera shutter, one shot | 0.3 s |
+| 34 | `rain_start` | rain beginning on a wooden roof, short swell then steady | 1.5 s |
+| 35 | `thunder_far` | distant thunder, low and soft, not scary | 2.0 s |
+| 36 | `snow_step` | boot and paw steps in fresh snow | 1.0 s |
+| 37 | `wind_gust` | short gust of wind through a yard | 1.4 s |
+| 38 | `leaves_rustle` | dry leaves rustling, autumn | 1.2 s |
+| 39 | `vet_heartbeat` | stethoscope heartbeat, calm and regular | 1.5 s |
+| 40 | `vet_tool_metal` | small steel instrument picked up from a tray | 0.6 s |
+
+### Куда класть
+
+```
+assets/audio/music/   menu.ogg, season_spring.ogg, season_summer.ogg,
+                      season_autumn.ogg, season_winter.ogg
+assets/audio/sfx/     <имя>.ogg  (40 файлов из таблицы)
+assets/audio/ambience/ yard.ogg, house.ogg, rain.ogg, snow.ogg
+```
+
+Имена менять нельзя: код ищет их по этим строкам (`play_sfx("buy")`,
+`play_music("season_autumn")`). Лишние файлы подхватываются без правок.
+
+### Что я сделаю при получении
+
+1. Проверю длительность, каналы и пики (клиппинг видно по сэмплам у 0 dBFS).
+2. Проверю бесшовность лупа: стык конца и начала по разнице амплитуды — щелчок
+   будет слышен, если разрыв больше, чем обычный шаг сигнала.
+3. Обрежу ведущую тишину у SFX, если она есть: иначе звук отстаёт от нажатия.
+4. Прогоню импорт в Godot и проверю, что `AudioService` видит файлы.
+
+Эмбиент потребует небольшой доработки кода: метод `play_ambience()` в
+`AudioService` пока не написан, шина есть.
+
+## 7. Что мне понадобится на входе
 
 Когда пришлёте файлы, я жду:
 
