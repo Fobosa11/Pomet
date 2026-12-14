@@ -140,6 +140,22 @@ dogs/dog_teen_tan_long_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12
 dogs/dog_teen_tan_long_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,335,235055
 dogs/dog_teen_tan_long_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,335,222747
 dogs/dog_teen_tan_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,335,193963
+dogs/faces/face_black_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,265391
+dogs/faces/face_black_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,243573
+dogs/faces/face_black_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,245323
+dogs/faces/face_black_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,254146
+dogs/faces/face_cream_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,271013
+dogs/faces/face_cream_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,253757
+dogs/faces/face_cream_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,253029
+dogs/faces/face_cream_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,257439
+dogs/faces/face_sable_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,320096
+dogs/faces/face_sable_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,291564
+dogs/faces/face_sable_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,290915
+dogs/faces/face_sable_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,361991
+dogs/faces/face_tan_anxious.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,283431
+dogs/faces/face_tan_calm.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,277870
+dogs/faces/face_tan_happy.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,272771
+dogs/faces/face_tan_sick.png,dogs,"dog-white-sheet-34ffe073 (user, 2026-12-09)",512,512,336590
 env/bg_farm.png,env,ui_kennel_kit_watercolor_sheet.png,754,274,471953
 env/field_exercise.png,env,"gemini-white-sheet (user, 2026-12-09)",176,133,54304
 env/field_show.png,env,"gemini-white-sheet (user, 2026-12-09)",175,133,53518

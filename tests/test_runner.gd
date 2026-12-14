@@ -164,6 +164,21 @@ func _suite_genetics() -> void:
 	_check(not probe_dog.emotion_text().is_empty(), "у эмоции есть подпись")
 	_check(not probe_dog.emotion_icon().is_empty(), "у эмоции есть иконка")
 
+	# Рисованные лица: 4 окраса × 4 эмоции, все файлы на месте.
+	for coat in ["sable", "tan", "black", "cream"]:
+		for emotion in ["calm", "happy", "anxious", "sick"]:
+			var face_path := "res://assets/art/dogs/faces/face_%s_%s.png" % [coat, emotion]
+			_check(ResourceLoader.exists(face_path),
+				"есть лицо %s/%s" % [coat, emotion])
+	probe_dog.illness = {}
+	probe_dog.mood = 95.0
+	probe_dog.energy = 90.0
+	probe_dog.stress = 5.0
+	var face := UIKit.dog_face(probe_dog)
+	_check(face != null, "портрет-лицо загружается")
+	_check(face != null and String(face.resource_path).contains("_happy"),
+		"радостная собака получает радостное лицо")
+
 	# 4. COI потомства единокровных сибсов ≈ 0.25.
 	var by_id := {}
 	var sire := _test_dog(&"t_sire", 1)

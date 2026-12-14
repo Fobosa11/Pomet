@@ -74,6 +74,23 @@ static func dog_variant_parts(dog: DogData) -> Array[String]:
 	return parts
 
 
+## Портрет-лицо собаки: рисованные головы 4 окраса × 4 эмоции.
+## Возвращает null, если лист не нарезан — тогда интерфейс берёт тело.
+static func dog_face(dog: DogData) -> Texture2D:
+	if dog == null:
+		return null
+	var coat := coat_variant(String(dog.coat_id()))
+	var emotion := String(dog.emotion())
+	var path := ART_DIR + "dogs/faces/face_" + coat + "_" + emotion + ".png"
+	if ResourceLoader.exists(path):
+		return load(path)
+	# «calm» — базовый портрет, если для эмоции файла нет.
+	var fallback := ART_DIR + "dogs/faces/face_" + coat + "_calm.png"
+	if ResourceLoader.exists(fallback):
+		return load(fallback)
+	return null
+
+
 ## Окрас фенотипа → имя спрайта. Имена файлов короче генетических id
 ## («black_tan» рисуется как «tan»), поэтому нужен явный перевод.
 static func coat_variant(coat: String) -> String:

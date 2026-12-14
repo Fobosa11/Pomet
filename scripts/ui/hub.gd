@@ -476,9 +476,11 @@ func _dog_row(dog: DogData, _index: int) -> Button:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(row)
 
-	var sprite := UIKit.dog_portrait(dog)
+	var sprite := UIKit.dog_face(dog)
+	if sprite == null:
+		sprite = UIKit.dog_portrait(dog)
 	if sprite != null:
-		var picture := UIKit.texture_rect(sprite, Vector2(128, 104))
+		var picture := UIKit.texture_rect(sprite, Vector2(104, 104))
 		picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(picture)
 

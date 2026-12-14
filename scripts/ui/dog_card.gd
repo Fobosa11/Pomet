@@ -81,11 +81,13 @@ func _header() -> HBoxContainer:
 func _hero() -> HBoxContainer:
 	var hero := UIKit.hbox(20)
 
-	var portrait_tex := UIKit.dog_portrait(dog)
+	var portrait_tex := UIKit.dog_face(dog)
+	if portrait_tex == null:
+		portrait_tex = UIKit.dog_portrait(dog)
 	if portrait_tex != null:
 		var frame := UIKit.vbox(6)
 		frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		var portrait := UIKit.texture_rect(portrait_tex, Vector2(360, 430))
+		var portrait := UIKit.texture_rect(portrait_tex, Vector2(360, 360))
 		portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		frame.add_child(portrait)
 		frame.add_child(UIKit.icon_text(dog.emotion_icon(), dog.emotion_text(), 28,
