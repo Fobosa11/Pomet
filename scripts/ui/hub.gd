@@ -127,6 +127,10 @@ func _postcard() -> PanelContainer:
 	var picture := TextureRect.new()
 	picture.texture = tex
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Кадр сдвинут вверх: иначе в широкую невысокую рамку попадает середина
+	# рисунка — полоса травы без дома и вольеров.
+	picture.offset_top = -150
+	picture.offset_bottom = -150
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(picture)
@@ -137,16 +141,16 @@ func _postcard() -> PanelContainer:
 		front.texture = front_tex
 		front.name = "FrontLayer"
 		front.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		front.offset_top = -170
+		front.offset_top = -96
 		front.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		front.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stack.add_child(front)
 		# Лёгкое покачивание: передний план живёт. При «уменьшить движение» — статика.
 		if not SettingsService.reduce_motion():
 			var sway := create_tween().set_loops()
-			sway.tween_property(front, "offset_top", -182.0, 3.4) \
+			sway.tween_property(front, "offset_top", -106.0, 3.4) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			sway.tween_property(front, "offset_top", -170.0, 3.4) \
+			sway.tween_property(front, "offset_top", -96.0, 3.4) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	return frame
 

@@ -265,7 +265,7 @@ ILLNESS_WORMS,Глисты,Worms
 ILLNESS_DISTEMPER,Чумка,Distemper
 ILLNESS_DYSPLASIA,Дисплазия,Dysplasia
 ILLNESS_CHRONIC,Хроническое,Chronic
-ILLNESS_DAYS_LEFT,осталось %d дн.,%d days left
+ILLNESS_DAYS_LEFT,%s · осталось %d дн.,%s · %d days left
 ILLNESS_UNKNOWN,Неясный недуг,Unknown ailment
 REPORT_ILLNESS,%s заболел(а): %s,%s is ill: %s
 REPORT_RECOVERY,%s идёт на поправку,%s is recovering

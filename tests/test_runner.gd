@@ -847,6 +847,13 @@ func _suite_health() -> void:
 	var dog := GameState.alive_dogs()[0]
 	_check(not dog.is_sick(), "новая собака здорова")
 
+	# Текст болезни должен быть уже подставлен: сырой «%d» в интерфейсе — баг.
+	dog.illness = {"id": "worms", "day": GameState.day, "days_left": 5}
+	var sick_text := HealthService.sickness_text(dog)
+	_check(not sick_text.contains("%"), "в тексте болезни нет сырых плейсхолдеров")
+	_check(not sick_text.strip_edges().is_empty(), "текст болезни не пустой")
+	dog.illness = {}
+
 	# Болезнь запускается, тикает и проходит.
 	var started := HealthService.start(dog, &"cold", GameState.day)
 	_check(not started.is_empty(), "болезнь фиксируется у собаки")
