@@ -12,3 +12,5 @@ extends Resource
 ## Кто в этом событии: имя файла из assets/art/people (char_*, staff_*).
 ## Пусто — событие показывается одной иконкой.
 @export var person: StringName = &""
+## Крупное событие: не чаще одного раза в несколько дней (ТЗ §4.7).
+@export var major: bool = false

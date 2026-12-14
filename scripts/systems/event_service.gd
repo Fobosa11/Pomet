@@ -2,6 +2,19 @@ class_name EventService
 extends RefCounted
 
 
+## Можно ли бросить это событие в этот день: кулдаун по id и лимит крупных.
+static func allowed(ev: EventDef, day: int) -> bool:
+	if ev.cooldown_days > 0 and GameState.event_last_day.has(String(ev.id)):
+		var last := int(GameState.event_last_day[String(ev.id)])
+		if day - last < ev.cooldown_days:
+			return false
+	if ev.major:
+		var gap := int(Database.balance_value("rules.major_event_gap_days", 3))
+		if day - GameState.last_major_day < gap:
+			return false
+	return true
+
+
 static func roll(day: int, scheduled: Array) -> Dictionary:
 	if Database.events.is_empty():
 		return {}
@@ -9,6 +22,9 @@ static func roll(day: int, scheduled: Array) -> Dictionary:
 	var total := 0.0
 	for id in Database.events.keys():
 		var ev: EventDef = Database.events[id]
+		# Кулдаун и лимит крупных событий (ТЗ §4.7).
+		if not allowed(ev, day):
+			continue
 		weighted.append(ev)
 		total += ev.weight
 	if total <= 0.0:

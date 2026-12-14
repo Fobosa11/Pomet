@@ -33,6 +33,13 @@ func _render() -> void:
 
 	col.add_child(_money_bar())
 	col.add_child(_food_card())
+	# Запасы показываем только когда есть что продать — иначе это пустая панель.
+	var has_stock := false
+	for item_id in Database.items.keys():
+		if GameState.item_count(item_id) > 0:
+			has_stock = true
+	if has_stock:
+		col.add_child(_stock_panel())
 
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -58,10 +65,70 @@ func _money_bar() -> PanelContainer:
 	var row := UIKit.hbox(12)
 	bar.add_child(row)
 	row.add_child(UIKit.icon_text(&"coin", UIKit.format_int(GameState.money), 30))
+	# Долг виден сразу: из него выходят продажей запасов, а не ожиданием.
+	if GameState.in_debt():
+		row.add_child(UIKit.chip(&"info",
+			UIStrings.tf("HUB_DEBT", "Долг %s", [UIKit.format_int(abs(GameState.money))]),
+			PometTheme.RED))
 	row.add_child(UIKit.flexible_spacer())
 	row.add_child(UIKit.icon_text(&"food",
 		UIStrings.tf("SHOP_FOOD", "Корм: %d дн.", [GameState.food_days]), 26, PometTheme.INK_SOFT))
 	return bar
+
+
+## Запасы: что лежит в инвентаре и за сколько это можно продать.
+func _stock_panel() -> PanelContainer:
+	var panel := UIKit.card_panel(12)
+	var col := UIKit.vbox(8)
+	panel.add_child(col)
+	var head := UIKit.hbox(12)
+	head.add_child(UIKit.icon_text(&"basket", UIStrings.t("SHOP_STOCK", "Запасы"), 30))
+	head.add_child(UIKit.flexible_spacer())
+	if GameState.in_debt():
+		head.add_child(UIKit.icon_text(&"info",
+			UIStrings.t("HUB_DEBT_HINT", "Продайте снаряжение в магазине"), 22, PometTheme.RED))
+	col.add_child(head)
+
+	var locale := SettingsService.get_locale()
+	var any := false
+	for item_id in Database.items.keys():
+		var owned := GameState.item_count(item_id)
+		if owned <= 0:
+			continue
+		any = true
+		var item: ItemDef = Database.items[item_id]
+		var row := UIKit.hbox(10)
+		var tex := UIKit.item_art(item)
+		if tex != null:
+			var pic := UIKit.texture_rect(tex, Vector2(56, 56))
+			pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(pic)
+		row.add_child(UIKit.label("%s ×%d" % [item.name_for(locale), owned], 26))
+		row.add_child(UIKit.flexible_spacer())
+		var half := int(round(float(item.price) * 0.5))
+		var sell := UIKit.button(UIStrings.tf("SHOP_SELL", "Продать") + " · " +
+			UIKit.format_int(half), &"coin", 22)
+		sell.custom_minimum_size = Vector2(220, 84)
+		sell.pressed.connect(_on_sell_item.bind(item_id))
+		row.add_child(sell)
+		col.add_child(row)
+	if not any:
+		col.add_child(UIKit.label(UIStrings.t("SHOP_STOCK_EMPTY", "Запасов нет"),
+			24, PometTheme.INK_SOFT))
+	return panel
+
+
+func _on_sell_item(item_id: StringName) -> void:
+	var result := GameState.sell_item(item_id)
+	if bool(result["ok"]):
+		AudioService.play_sfx("buy")
+		toast(UIStrings.tf("SHOP_SELL_OK", "Продано за %s",
+			[UIKit.format_int(int(result["price"]))]))
+		if GameState.inventory.get(String(item_id), 0) <= 0:
+			GameState.inventory.erase(String(item_id))
+		_render()
+	else:
+		AudioService.play_sfx("deny")
 
 
 func _food_card() -> PanelContainer:

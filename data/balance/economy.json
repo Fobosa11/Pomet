@@ -28,6 +28,7 @@
   },
   "rules": {
     "debt_floor": -3000,
+      "major_event_gap_days": 3,
     "tutorial_days": 10
   },
   "care": {

@@ -25,6 +25,10 @@ var food_days: int = 14
 var family_matches: Dictionary = {}
 var letters: Array = []
 var scheduled_events: Array = []
+## Когда каждое событие выпадало в последний раз: id -> день. Нужно для кулдауна.
+var event_last_day: Dictionary = {}
+## День последнего крупного события — не чаще раза в N дней (ТЗ §4.7).
+var last_major_day: int = -999
 var tutorial_step: int = 0
 var training_history: Dictionary = {}
 ## Очки действий на сегодня и сколько уже потрачено (для убывающего эффекта).
@@ -188,7 +192,20 @@ func all_dogs() -> Array[DogData]:
 
 func add_money(delta: int) -> void:
 	money += delta
-	EventBus.money_changed.emit(money)
+	# Долг не может уйти ниже предела: игра не блокируется, но и не даёт
+	# уходить в бесконечный минус (ТЗ §8.4).
+	if money < debt_floor():
+		money = debt_floor()
+	EventBus.money_changed.emit(delta)
+
+
+## Предел долга из баланса (по умолчанию −3000).
+func debt_floor() -> int:
+	return int(Database.balance_value("rules.debt_floor", -3000))
+
+
+func in_debt() -> bool:
+	return money < 0
 
 
 func advance_tutorial(max_step: int = 10) -> void:
@@ -196,7 +213,8 @@ func advance_tutorial(max_step: int = 10) -> void:
 
 
 func can_afford(amount: int) -> bool:
-	return money >= amount
+	# Покупка разрешена, пока баланс после неё не уйдёт ниже предела долга.
+	return money - amount >= debt_floor()
 
 
 func set_reputation(value: int) -> void:
@@ -307,6 +325,20 @@ func puppies_of(litter: Dictionary) -> Array[DogData]:
 # ---------------------------------------------------------------- M3 экономика
 func item_count(item_id: StringName) -> int:
 	return int(inventory.get(String(item_id), 0))
+
+
+## Продажа снаряжения из запаса: возвращает половину цены (ТЗ §8.4 —
+## выход из долга без блокировки игры).
+func sell_item(item_id: StringName, count: int = 1) -> Dictionary:
+	if count <= 0 or item_count(item_id) < count:
+		return {"ok": false, "error": &"count"}
+	var item: ItemDef = Database.items.get(item_id)
+	if item == null:
+		return {"ok": false, "error": &"unknown_item"}
+	var price := int(round(float(item.price) * 0.5)) * count
+	inventory[String(item_id)] = item_count(item_id) - count
+	add_money(price)
+	return {"ok": true, "price": price, "left": item_count(item_id)}
 
 
 func add_item(item_id: StringName, count: int = 1) -> void:
@@ -468,8 +500,19 @@ func process_daily_events() -> Array:
 			pending_events.append(event_result)
 	for ev in triggered:
 		EventService.apply(ev, self)
+		_remember_event(StringName(String(ev.get("id", ""))))
 		EventBus.event_triggered.emit(StringName(String(ev.get("id", ""))))
 	return triggered
+
+
+## Запоминаем день события: по нему работает кулдаун и лимит крупных событий.
+func _remember_event(event_id: StringName) -> void:
+	if event_id == &"":
+		return
+	event_last_day[String(event_id)] = day
+	var ev: EventDef = Database.events.get(event_id)
+	if ev != null and ev.major:
+		last_major_day = day
 
 
 func to_dict() -> Dictionary:
@@ -500,6 +543,8 @@ func to_dict() -> Dictionary:
 		"family_matches": family_matches.duplicate(true),
 		"letters": letters.duplicate(true),
 		"scheduled_events": scheduled_events.duplicate(true),
+		"event_last_day": event_last_day.duplicate(true),
+		"last_major_day": last_major_day,
 		"tutorial_step": tutorial_step,
 		"training_history": training_history.duplicate(true),
 		"action_points": action_points,
@@ -650,6 +695,8 @@ func from_dict(data: Dictionary) -> void:
 	family_matches = (data.get("family_matches", {}) as Dictionary).duplicate(true)
 	letters = (data.get("letters", []) as Array).duplicate(true)
 	scheduled_events = (data.get("scheduled_events", []) as Array).duplicate(true)
+	event_last_day = (data.get("event_last_day", {}) as Dictionary).duplicate(true)
+	last_major_day = int(data.get("last_major_day", -999))
 	tutorial_step = int(data.get("tutorial_step", 0))
 	training_history = (data.get("training_history", {}) as Dictionary).duplicate(true)
 	action_points = int(data.get("action_points", CareService.action_points_max()))
@@ -687,6 +734,8 @@ func reset_runtime() -> void:
 	day_report.clear()
 	kennel_upgrades = 0
 	contracts.clear()
+	event_last_day.clear()
+	last_major_day = -999
 	money = START_MONEY
 	reputation = START_REPUTATION
 	day = 1

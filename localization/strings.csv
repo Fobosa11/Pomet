@@ -364,3 +364,12 @@ LETTER_UNKNOWN_FAMILY,Семья,The family
 LETTER_UNKNOWN_DOG,щенок,the puppy
 REPORT_LETTER,Прочитано письмо от %s,Read a letter from %s
 LETTER_FAMILY_BODY,"%s пишут, что %s уже освоился и стал полноправным членом семьи. Прислали фотографию: щенок спит у печи, рядом его новая лежанка. Просят передать спасибо питомнику за терпеливую работу.","%s write that %s has settled in and become a full member of the family. They sent a photo: the puppy asleep by the stove, his new bed beside him. They ask us to thank the kennel for the patient work."
+LETTER_FAMILY_BODY_1,"%s пишут, что %s уже освоился и стал полноправным членом семьи. Прислали фотографию: щенок спит у печи, рядом его новая лежанка. Просят передать спасибо питомнику за терпеливую работу.","%s write that %s has settled in and become a full member of the family. They sent a photo: the puppy asleep by the stove, his new bed beside him. They ask us to thank the kennel for the patient work."
+LETTER_FAMILY_BODY_3,"%s пишут через три года. %s вырос в спокойного пса, знает команды и охраняет двор. Прислали снимок: он лежит на крыльце, рядом дети. Вспоминают питомник добрым словом.","%s write three years later. %s has grown into a calm dog, knows his commands and guards the yard. They sent a photo: him on the porch, the children beside him. They remember the kennel fondly."
+LETTER_FAMILY_BODY_6,"%s пишут, что %s постарел, но держится молодцом: медленнее ходит, больше спит у печи. Благодарят за родословную и говорят, что взяли бы ещё одного щенка из этого помёта.","%s write that %s is old now but still doing well: slower walks, longer sleeps by the stove. They thank us for the pedigree and say they would take another puppy from this litter."
+HUB_DEBT,Долг %s,Debt %s
+HUB_DEBT_HINT,Продайте снаряжение в магазине,Sell some gear in the shop
+SHOP_SELL,Продать,Sell
+SHOP_SELL_OK,Продано за %s,Sold for %s
+SHOP_STOCK,Запасы,In stock
+SHOP_STOCK_EMPTY,Запасов нет,Nothing in stock

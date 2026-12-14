@@ -10,6 +10,9 @@ const W_TRAITS := 0.18
 const W_SKILLS := 0.14
 const W_SOCIAL := 0.16
 
+## Через сколько игровых лет после передачи щенка приходит письмо (ТЗ §4.5).
+const LETTER_STAGES: Array[int] = [1, 3, 6]
+
 
 ## Оценка «качества» щенка 0..100 — из генетики, здоровья, характера и навыков.
 static func quality(dog: DogData) -> float:
@@ -148,14 +151,18 @@ static func sell(dog: DogData, family_id: StringName = &"") -> Dictionary:
 	if family_id != &"":
 		dog.flags["family_id"] = String(family_id)
 		GameState.family_matches[String(dog.id)] = family_id
-	GameState.letters.append({
-		"id": "letter_%04d" % (GameState.letters.size() + 1),
-		"dog_id": String(dog.id),
-		"family_id": String(family_id),
-		"title": "letter_family",
-		"due_day": GameState.day + 28,
-		"read": false,
-	})
+	# ТЗ §4.5: письма приходят через 1, 3 и 6 игровых лет — это главный
+	# источник эмоций в поздней игре, поэтому три весточки, а не одна.
+	for stage in LETTER_STAGES:
+		GameState.letters.append({
+			"id": "letter_%04d" % (GameState.letters.size() + 1),
+			"dog_id": String(dog.id),
+			"family_id": String(family_id),
+			"title": "letter_family",
+			"stage": stage,
+			"due_day": GameState.day + stage * Calendar.DAYS_PER_YEAR,
+			"read": false,
+		})
 	EventBus.dog_changed.emit(dog.id)
 	return {
 		"ok": true,

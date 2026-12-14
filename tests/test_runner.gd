@@ -19,6 +19,7 @@ func _ready() -> void:
 	_suite_time()
 	_suite_playthrough()
 	_suite_letters()
+	_suite_debt_events()
 	_suite_data()
 	_suite_care()
 	_suite_health()
@@ -536,9 +537,12 @@ func _suite_economy() -> void:
 	GameState.reset_runtime()
 	GameState.money = 1000
 	_check(GameState.can_afford(500), "хватает на покупку за 500")
-	_check(not GameState.can_afford(1500), "не хватает на покупку за 1500")
+	# С пределом долга покупка разрешена, пока баланс не уйдёт ниже −3000.
+	_check(GameState.can_afford(1500), "покупка в долг до предела разрешена")
+	_check(GameState.can_afford(4000), "можно дойти ровно до предела долга")
+	_check(not GameState.can_afford(4001), "за пределом долга покупка запрещена")
 	GameState.add_money(-1200)
-	_eq(GameState.money, -200, "баланс может уйти в минус (софтлок-защита в M3)")
+	_eq(GameState.money, -200, "баланс может уйти в минус (долг)")
 	GameState.add_money(1200)
 	_eq(GameState.money, 1000, "доход возвращает баланс")
 	_eq(int(Database.balance_value("costs.food_per_dog_day", 0)), 40, "цена корма из balance/economy.json")
@@ -640,6 +644,12 @@ func _suite_playthrough() -> void:
 				break
 
 		TimeService.advance_day(1)
+
+		# Компетентный игрок: больных лечит, пока хватает денег.
+		for dog in GameState.alive_dogs():
+			if dog.is_sick() and GameState.can_afford(
+					int(Database.balance_value("costs.vet_visit", 600))):
+				GameState.vet_visit(dog.id)
 
 		# --- инварианты, которые не должны ломаться никогда ---
 		if GameState.money < 0:
@@ -810,6 +820,117 @@ func _count_illo_pictures(root: Node) -> int:
 				found += 1
 		found += _count_illo_pictures(child)
 	return found
+
+
+# ---------------------------------------------------------------- долг и события
+## Долг ограничен, крупные события не сыплются подряд, письма приходят по годам.
+func _suite_debt_events() -> void:
+	_suite("долг и события")
+	GameState.new_game(555)
+
+	# --- долг ---
+	var floor_value := GameState.debt_floor()
+	_eq(floor_value, -3000, "предел долга из баланса")
+	GameState.money = 1000
+	_check(GameState.can_afford(4000), "покупка до предела долга разрешена")
+	_check(not GameState.can_afford(4001), "покупка за пределом долга запрещена")
+	GameState.money = -2999
+	_check(not GameState.in_debt() == false, "минус — это долг")
+	_check(GameState.can_afford(1), "за долг можно добрать ровно до предела")
+	_check(not GameState.can_afford(2), "дальше предела не пускает")
+	# Принудительная трата (корм, лечение) не проваливает баланс ниже предела.
+	GameState.money = -2900
+	GameState.add_money(-500)
+	_eq(GameState.money, -3000, "принудительная трата упирается в предел долга")
+	GameState.money = 0
+	GameState.add_money(-3000)
+	_eq(GameState.money, -3000, "баланс не уходит ниже −3000")
+	_check(GameState.in_debt(), "отрицательный баланс считается долгом")
+
+	# --- продажа снаряжения как выход из долга ---
+	GameState.money = -3000
+	GameState.inventory.clear()
+	GameState.add_item(&"item_crate", 2)
+	var crate: ItemDef = Database.items[&"item_crate"]
+	var sell := GameState.sell_item(&"item_crate")
+	_check(bool(sell["ok"]), "снаряжение продаётся")
+	_eq(int(sell["price"]), int(round(float(crate.price) * 0.5)), "возвращается половина цены")
+	_eq(GameState.item_count(&"item_crate"), 1, "со склада ушла одна единица")
+	_check(GameState.money > -3000, "продажа выводит из долга")
+	_check(not bool(GameState.sell_item(&"item_crate", 5)["ok"]),
+		"нельзя продать больше, чем есть")
+	_check(not bool(GameState.sell_item(&"no_such_item")["ok"]),
+		"неизвестный предмет не продаётся")
+
+	# --- кулдаун событий ---
+	GameState.event_last_day.clear()
+	GameState.last_major_day = -999
+	var cool := EventDef.new()
+	cool.id = &"test_cooldown"
+	cool.cooldown_days = 10
+	cool.major = false
+	GameState.event_last_day["test_cooldown"] = 100
+	_check(not EventService.allowed(cool, 105), "кулдаун блокирует повтор через 5 дней")
+	_check(EventService.allowed(cool, 110), "через ровно кулдаун событие разрешено")
+	cool.cooldown_days = 0
+	_check(EventService.allowed(cool, 101), "без кулдауна событие разрешено всегда")
+
+	# --- лимит крупных событий ---
+	var major := EventDef.new()
+	major.id = &"test_major"
+	major.major = true
+	major.cooldown_days = 0
+	GameState.last_major_day = 100
+	_check(not EventService.allowed(major, 101), "крупное событие не выпадает на следующий день")
+	_check(not EventService.allowed(major, 102), "и через два дня тоже")
+	_check(EventService.allowed(major, 103), "через три дня крупное событие можно")
+	var minor := EventDef.new()
+	minor.id = &"test_minor"
+	minor.major = false
+	_check(EventService.allowed(minor, 101), "обычное событие лимитом не ограничено")
+
+	# Вспышка болезни и гроза помечены крупными, обычный день — нет.
+	var cough: EventDef = Database.events.get(&"event_kennel_cough")
+	var rainy: EventDef = Database.events.get(&"event_rainy_day")
+	_check(cough != null and cough.major, "вспышка болезни — крупное событие")
+	_check(rainy != null and not rainy.major, "дождливый день — обычное событие")
+
+	# Кулдаун переживает сохранение.
+	GameState.event_last_day["test_cooldown"] = 42
+	GameState.last_major_day = 41
+	SaveService.save_game(1)
+	GameState.event_last_day.clear()
+	GameState.last_major_day = -999
+	SaveService.load_game(1)
+	_eq(int(GameState.event_last_day.get("test_cooldown", 0)), 42,
+		"день события сохраняется")
+	_eq(GameState.last_major_day, 41, "день крупного события сохраняется")
+
+	# --- письма по годам ---
+	_eq(SalesService.LETTER_STAGES.size(), 3, "три письма на помёт")
+	GameState.letters.clear()
+	GameState.new_game(556)
+	var puppy := GameState.alive_dogs()[0]
+	puppy.born_day = GameState.day - 60
+	var sold := GameState.sell_puppy(puppy.id)
+	_check(bool(sold["ok"]), "щенок продаётся")
+	_eq(GameState.letters.size(), 3, "после продажи запланированы три письма")
+	var expected_days := [1 * Calendar.DAYS_PER_YEAR, 3 * Calendar.DAYS_PER_YEAR,
+		6 * Calendar.DAYS_PER_YEAR]
+	for i in GameState.letters.size():
+		var letter: Dictionary = GameState.letters[i]
+		_eq(int(letter["stage"]), [1, 3, 6][i], "письмо %d — этап %d" % [i + 1, [1, 3, 6][i]])
+		_eq(int(letter["due_day"]), GameState.day + expected_days[i],
+			"письмо %d приходит через %d лет" % [i + 1, [1, 3, 6][i]])
+		_check(not bool(letter["read"]), "письмо %d не прочитано" % [i + 1])
+
+	# Тексты писем разные по годам.
+	var bodies := {}
+	for stage in [1, 3, 6]:
+		bodies[stage] = LetterService.body_text({"stage": stage, "family_id": "", "dog_id": ""})
+		_check(not bodies[stage].contains("%"), "текст письма этапа %d без плейсхолдеров" % stage)
+	_check(bodies[1] != bodies[3] and bodies[3] != bodies[6],
+		"тексты писем отличаются по годам")
 
 
 # ---------------------------------------------------------------- данные

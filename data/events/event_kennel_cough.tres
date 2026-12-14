@@ -14,3 +14,4 @@ effects = {
 "illness_chance": 0.45
 }
 person = &"staff_vet"
+major = true

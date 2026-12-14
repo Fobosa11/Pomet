@@ -55,6 +55,11 @@ func _top_bar() -> PanelContainer:
 	var row := UIKit.hbox(16)
 	bar.add_child(row)
 	row.add_child(UIKit.icon_text(&"coin", UIKit.format_int(GameState.money), 32))
+	# Долг — красная плашка с подсказкой, как из него выйти.
+	if GameState.in_debt():
+		row.add_child(UIKit.chip(&"info",
+			UIStrings.tf("HUB_DEBT", "Долг %s", [UIKit.format_int(abs(GameState.money))]),
+			PometTheme.RED))
 	row.add_child(UIKit.icon_text(&"reputation", str(GameState.reputation), 32))
 	row.add_child(UIKit.icon_text(&"medal", str(_titles_count()), 32, PometTheme.INK_SOFT))
 	# Непрочитанные письма: сразу видно, что есть весточка от семьи.
