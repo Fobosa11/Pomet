@@ -365,7 +365,65 @@ letter spacing, readable at 200 px wide. No other text, no tagline, no frame.
 
 ---
 
-## 4. Что мне понадобится на входе
+## 4. Прощальные письма (иллюстрация)
+
+В игре письма показываются только текстом: панель «Письма» выводит строку
+«Письма из семьи», а сюжетной картинки к ним нет. По арт-листу §3.7 это позиция 11
+— «Письма на столе (эпилог)», и она же закрывает сцену прощания, когда семья
+забирает щенка.
+
+Нужен **один файл**, а не лист: он показывается целиком, поэтому сетка и
+прозрачность не нужны. Важнее композиция: письма лежат в нижней половине, чтобы
+верх оставался воздухом и текст интерфейса не спорил с рисунком.
+
+```text
+Warm painterly illustration for a cozy game: a wooden desk by a window in a kennel
+house, seen from a slight angle. On the desk lie three opened handwritten letters,
+one with a small brass paw-print seal, a worn leather collar with a brass tag, a
+framed black-and-white paw photograph, a cup of tea going cold, dried flowers in a
+small jar, and a folded cream envelope. Soft afternoon light falls from the window
+on the left, dust motes in the air, a hint of green yard blurred outside the glass.
+
+COMPOSITION: square 2048x2048. The letters and collar occupy the LOWER HALF, the
+upper third stays calm and open — wall, window frame, soft light — so interface
+text can sit there without fighting the picture. Nothing important within 120 px of
+any edge.
+
+STYLE: warm hand-painted gouache and watercolor, visible soft brush strokes, subtle
+paper grain, muted cozy palette of cream, ochre, terracotta and faded green, gentle
+outlines, soft diffuse light, no harsh shadows. Children's-book illustration,
+Spiritfarer-like warmth. Quiet, tender, a little sad but not dark.
+
+NO people, no hands, no dogs. No text on the letters — they are unreadable
+handwriting without letters or words. No legible writing anywhere. No UI, no
+frames, no watermark, no vignette, no border.
+```
+
+### Negative prompt
+
+```text
+legible text, letters, words, alphabet, handwriting that can be read, stamps, logos,
+people, hands, dogs, puppies, cats, dark mood, horror, blood, harsh shadows, high
+contrast, neon colors, photorealistic, 3D render, frame, border, vignette, watermark,
+signature, busy background, objects cut off at the borders
+```
+
+### Если нужна вторая картинка — сама сцена прощания
+
+Для момента, когда семья увозит щенка (арт-лист §3.7, позиция 6), тот же стиль,
+но с людьми. Её я режу как обычный спрайт-лист на белом, поэтому формат другой:
+
+```text
+Square 2048x2048 scene on a pure flat white background #FFFFFF: a farewell moment
+at a kennel gate — a young couple kneeling, the woman holding a small German
+Shepherd puppy, the man with a leash and a folded blanket. Warm hand-painted
+gouache, soft brush strokes, cream and ochre palette, gentle light from the left,
+quiet tender mood. The figures occupy the lower two thirds, centered, with at least
+80 px of empty white above and on both sides. No text, no letters, no logos, no
+frames, no shadows cast on the white, no background scenery.
+```
+
+## 5. Что мне понадобится на входе
 
 Когда пришлёте файлы, я жду:
 
